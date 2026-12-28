@@ -16,7 +16,7 @@ const POOL='H H H OH OH OH Ag Ag Ba Ba Ca Ca Cu Cu Fe NH4 Cl Cl Cl SO4 SO4 CO3 C
 const atoms=k=>k=='EV'||k=='FL'?[]:[...k.matchAll(/([A-Z][a-z]?)(\d?)/g)].flatMap(m=>Array(+m[2]||1).fill(m[1]));
 // 离子反应：[离子a, 离子b, 方程式, 效果, 沉淀, 沉淀颜色, 特效]
 const IR=[
-['H','OH','H⁺+OH⁻ → H₂O',{h:8},'','','water'],
+['H','OH','H⁺+OH⁻ → H₂O',{h:10},'','','water'],
 ['H','CO3','2H⁺+CO₃²⁻ → H₂O+CO₂↑',{d:9},'','','bubble'],
 ['NH4','OH','NH₄⁺+OH⁻ —Δ→ NH₃↑+H₂O',{p:4},'','','gas'],
 ['Ag','Cl','Ag⁺+Cl⁻ → AgCl↓',{d:6,q:1},'AgCl','#ffffff','crystal'],
@@ -40,7 +40,7 @@ IR.push(
 ['H','S','2H⁺+S²⁻ → H₂S↑',{p:4},'','','gas'],
 ['H','SO3','2H⁺+SO₃²⁻ → H₂O+SO₂↑',{d:4,p:3},'','','gas'],
 ['H','HCO3','H⁺+HCO₃⁻ → H₂O+CO₂↑',{d:8},'','','bubble'],
-['HCO3','OH','HCO₃⁻+OH⁻ → CO₃²⁻+H₂O',{h:6},'','','water','CO3'],
+['HCO3','OH','HCO₃⁻+OH⁻ → CO₃²⁻+H₂O',{h:6,r:2},'','','water','CO3'],
 ['Fe','SCN','Fe³⁺+3SCN⁻ → Fe(SCN)₃',{d:8,b:2},'','','boom'],
 ['Ag','SCN','Ag⁺+SCN⁻ → AgSCN↓',{d:7},'AgSCN','#ffffff','crystal'],
 ['Ag','PO4','3Ag⁺+PO₄³⁻ → Ag₃PO₄↓',{d:9},'Ag₃PO₄','#ffe25a','crystal'],
@@ -52,7 +52,7 @@ const SALT={'Ag SO4':'Ag₂SO₄','Ba Cl':'BaCl₂','Ba I':'BaI₂','Ca Cl':'CaC
 Object.assign(SALT,{'Mg Cl':'MgCl₂','Mg SO4':'MgSO₄','Mg NO3':'Mg(NO₃)₂','Al Cl':'AlCl₃','Al SO4':'Al₂(SO₄)₃','Al NO3':'Al(NO₃)₃','Pb NO3':'Pb(NO₃)₂',
 'K S':'K₂S','Na S':'Na₂S','K SO3':'K₂SO₃','Na SO3':'Na₂SO₃','K HCO3':'KHCO₃','Na HCO3':'NaHCO₃','K SCN':'KSCN','Na SCN':'NaSCN','NH4 SCN':'NH₄SCN','K PO4':'K₃PO₄','Na PO4':'Na₃PO₄'});
 const isAnion=k=>['OH','Cl','SO4','CO3','I','NO3','S','SO3','HCO3','SCN','PO4'].includes(k);
-const text=e=>[e.d&&`伤害 ${e.d}`,e.s&&`护盾 ${e.s}`,e.h&&`治疗 ${e.h}`,e.b&&`灼烧 ${e.b}`,e.p&&`中毒 ${e.p}`,e.q&&'夺牌 1'].filter(Boolean).join('，');
+const text=e=>[e.d&&`伤害 ${e.d}`,e.s&&`护盾 ${e.s}`,e.h&&`治疗 ${e.h}`,e.b&&`灼烧 ${e.b}`,e.p&&`中毒 ${e.p}`,e.r&&`持续回复 ${e.r} 回合`,e.q&&'夺牌 1'].filter(Boolean).join('，');
 // 纯计算：投入一张牌后烧瓶的变化
 function resolve(k,f){const ions=[...f.ions],ppt=[...f.ppt],steps=[];
 const take=x=>ions.splice(ions.indexOf(x),1);
@@ -65,8 +65,8 @@ if(k=='Na'){steps.push({eq:'2Na+2H₂O → 2Na⁺+2OH⁻+H₂↑',e:{d:6},fx:'bo
 else if(k=='Zn'){if(ions.includes('Cu')){take('Cu');ions.push('Zn');steps.push({eq:'Zn+Cu²⁺ → Zn²⁺+Cu',e:{d:7,s:6},fx:'flash'})}
 else if(ions.includes('H')){take('H');ions.push('Zn');steps.push({eq:'Zn+2H⁺ → Zn²⁺+H₂↑',e:{d:9},fx:'bubble'})}
 else if(ions.includes('Ag')){take('Ag');ions.push('Zn');steps.push({eq:'Zn+2Ag⁺ → Zn²⁺+2Ag',e:{d:10},fx:'flash'})}}
-else if(COMP[k]){if(k=='NaCl')steps.push({eq:'NaCl → Na⁺+Cl⁻',e:{h:6},fx:'water'});COMP[k].forEach(add)}
-else if(k=='CO2'){if(ions.includes('OH')){take('OH');steps.push({eq:'CO₂+2OH⁻ → CO₃²⁻+H₂O',e:{s:6},fx:'bubble'});add('CO3')}}
+else if(COMP[k]){if(k=='NaCl')steps.push({eq:'NaCl → Na⁺+Cl⁻',e:{h:8},fx:'water'});COMP[k].forEach(add)}
+else if(k=='CO2'){if(ions.includes('OH')){take('OH');steps.push({eq:'CO₂+2OH⁻ → CO₃²⁻+H₂O',e:{s:6,r:1},fx:'bubble'});add('CO3')}}
 else if(k=='EV'){const out=[];for(;;){let pair;for(const an of ions.filter(isAnion)){const cat=ions.find(x=>SALT[x+' '+an]);if(cat){pair=[cat,an];break}}if(!pair)break;out.push(SALT[pair.join(' ')]);pair.forEach(take)}
 if(out.length)steps.push({eq:'—Δ→ '+out.join('  '),e:{s:6*out.length,d:2*out.length,h:out.includes('NaCl')?5:0},fx:'crystal',col:'#cfe8ff',evap:1})}
 else if(k=='FL'){if(ppt.length){steps.push({eq:'▽ '+ppt.join('  '),e:{d:5*ppt.length},fx:'water',filter:1});ppt.length=0}}

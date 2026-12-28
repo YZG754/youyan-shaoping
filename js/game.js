@@ -2,7 +2,7 @@
 let me,foe,sel,acts,busy,uid=0,flask;
 const card=k=>({k,id:++uid,fresh:1});
 let dropping=false;
-const score=c=>resolve(c.k,flask).steps.reduce((v,{e})=>v+(e.d||0)+(e.s||0)*.6+(e.h&&foe.hp<48?e.h:0)+((e.b||0)+(e.p||0))*3+(e.q||0)*3,0)+Math.random()*4;
+const score=c=>resolve(c.k,flask).steps.reduce((v,{e})=>v+(e.d||0)+(e.s||0)*.6+(e.h&&foe.hp<48?e.h:0)+(e.r||0)*4+((e.b||0)+(e.p||0))*3+(e.q||0)*3,0)+Math.random()*4;
 const best=list=>list.map(c=>[score(c),c]).sort((a,b)=>b[0]-a[0])[0][1];
 const plan=()=>{foe.intent=C[best(foe.hand).k][3]};
 const KIND={阳:'阳离子',阴:'阴离子'};
@@ -13,23 +13,32 @@ function showFlask(){const chip=(t,h,c)=>`<i class="${c||''}" style="--h:${h}">$
 $('flask').innerHTML=flask.ions.map(k=>chip(SPEC[k]||C[k][0],SPEC[k]?210:C[k][2])).join('')+flask.ppt.map(p=>chip(p+'↓',0,'ppt')).join('')||'<span>瓶内是清水</span>';
 [...$('flask').children].forEach((el,i)=>el.onclick=()=>{if(!dropping||busy||i>=flask.ions.length)return;flask.ions.splice(i,1);dropping=false;me.drop=0;sfx('water');showFlask();render()});
 if(S){const k=flask.ions.find(k=>COL[k]);S.liquid(k?COL[k]:'#3fe0d0',flask.ppt.map(p=>(IR.find(r=>r[4]==p)||[])[5]||'#fff'))}}
-function start(){[me,foe]=[0,1].map(()=>({hp:60,s:0,b:0,p:0,hand:[]}));fill(me);fill(foe);flask={ions:[],ppt:[]};sel=[];acts=2;busy=false;dropping=false;me.chain=foe.chain=0;me.drop=1;plan();showFlask();$('ov').style.display='none';$('msg').textContent='离子会留在瓶里，谁引发反应，效果归谁。';render()}
-function panel(el,w,name){$(el).innerHTML=`<div class="row"><b>${name}</b><span class="st">${w.s?'护盾 '+w.s+' ':''}${w.b?'灼烧 '+w.b+' ':''}${w.p?'中毒 '+w.p:''}</span><span>${Math.max(0,w.hp)} / 60</span></div><div class="bar"><i></i></div>`;const i=$(el).querySelector('i');i.style.width=(w.last??w.hp)/.6+'%';i.offsetWidth;i.style.width=Math.max(0,w.hp)/.6+'%';w.last=Math.max(0,w.hp)}
+function start(){[me,foe]=[0,1].map(()=>({hp:60,s:0,b:0,p:0,r:0,hand:[]}));fill(me);fill(foe);flask={ions:[],ppt:[]};sel=[];acts=2;busy=false;dropping=false;me.chain=foe.chain=0;me.drop=1;plan();showFlask();$('ov').style.display='none';$('msg').textContent='离子会留在瓶里，谁引发反应，效果归谁。可连选 2–3 张离子牌预反应后一起投入（耗 2 行动）。';render()}
+function panel(el,w,name){$(el).innerHTML=`<div class="row"><b>${name}</b><span class="st">${w.s?'护盾 '+w.s+' ':''}${w.b?'灼烧 '+w.b+' ':''}${w.p?'中毒 '+w.p+' ':''}${w.r?'持续回复 '+w.r:''}</span><span>${Math.max(0,w.hp)} / 60</span></div><div class="bar"><i></i></div>`;const i=$(el).querySelector('i');i.style.width=(w.last??w.hp)/.6+'%';i.offsetWidth;i.style.width=Math.max(0,w.hp)/.6+'%';w.last=Math.max(0,w.hp)}
 function render(){panel('foe',foe,`对手 ${foe.hand.length} 张${busy?'':' · 想投：'+(KIND[foe.intent]||foe.intent)}`);panel('me',me,`你（行动 ${acts}）`);
 const h=$('hand'),old=new Map([...h.children].map(b=>[+b.dataset.id,b])),keep=new Set(me.hand.map(c=>c.id));
 old.forEach((b,id)=>{if(!keep.has(id)){b.remove();old.delete(id)}});
-let freshN=0;const selIdx=sel.length?me.hand.indexOf(sel[0]):-9;
+let freshN=0;const selIdx=sel.map(c=>me.hand.indexOf(c));
 me.hand.forEach((c,i)=>{let b=old.get(c.id);
 if(!b){const[f,n,hue]=C[c.k];b=document.createElement('button');b.className='card';b.style.setProperty('--h',hue);if(RARE.includes(c.k))b.classList.add('rare');
-b.innerHTML=`<b>${f}</b><span class="art"><span class="mol">${atoms(c.k).map(a=>`<i style="--a:${AC[a]}"></i>`).join('')||`<em>${f}</em>`}</span></span><small>${n}</small>`;
+b.innerHTML=`<span class="ord"></span><b>${f}</b><span class="art"><span class="mol">${atoms(c.k).map(a=>`<i style="--a:${AC[a]}"></i>`).join('')||`<em>${f}</em>`}</span></span><small>${n}</small>`;
 b.dataset.id=c.id;b.addEventListener('animationend',e=>{if(e.animationName=='deal'){b.classList.remove('deal');b.style.animationDelay=''}});if(c.fresh){b.classList.add('deal');b.style.animationDelay=(freshN++*.06)+'s'}}
-c.fresh=0;b.classList.toggle('sel',sel.includes(c));b.classList.toggle('near',Math.abs(i-selIdx)==1);
-b.onclick=()=>{if(busy)return;sfx('pick');sel=sel[0]==c?[]:[c];render()};
+c.fresh=0;b.classList.toggle('sel',sel.includes(c));b.classList.toggle('near',!sel.includes(c)&&selIdx.some(j=>Math.abs(i-j)==1));b.querySelector('.ord').textContent=sel.includes(c)?sel.indexOf(c)+1:'';
+b.onclick=()=>{if(busy)return;const ion=['阳','阴'].includes(C[c.k][3]),cap=acts>=2?3:1;
+if(sel.includes(c))sel=sel.filter(x=>x!=c);
+else if(!ion)sel=[c];
+else if(sel.length&&!['阳','阴'].includes(C[sel[0].k][3]))sel=[c];
+else if(sel.length>=cap){$('msg').textContent=acts>=2?'预反应最多选 3 张，再多一次就打穿了':'只剩 1 行动，只能单投 1 张';sfx('pick');return}
+else sel=[...sel,c];
+sfx('pick');render()};
 if(h.children[i]!==b)h.insertBefore(b,h.children[i]||null)});
 [...h.children].forEach((b,i,a)=>{const d=i-(a.length-1)/2,cw=b.offsetWidth,R=b.offsetHeight*2.7,gap=Math.min(cw*.62,(h.clientWidth-cw-72)/Math.max(1,a.length-1));b.style.setProperty('--a',d*gap/R*57.3+'deg');if(i)b.style.marginLeft=-cw+'px'});
 if(S){S.foe(foe.hand.length);if(!busy)S.show(sel.map(c=>c.k))}
 document.body.classList.toggle('low',me.hp<=20);
-$('pot').textContent=sel.length?'投入 '+C[sel[0].k][0]:'选 1 张牌';
+$('pot').textContent=!sel.length?'选牌（离子牌可连选 2–3 张预反应）':sel.length==1?'投入 '+C[sel[0].k][0]:`已选 ${sel.length} 张 · 预反应后投入（耗 2 行动）`;
+$('go').textContent=sel.length>1?'预反应投入':'投入反应';
+if(sel.length>1){let f={ions:[],ppt:[]},st=[];for(const c of sel){const o=resolve(c.k,f);f={ions:o.ions,ppt:o.ppt};st.push(...o.steps)}
+$('msg').textContent=st.length?'预反应预览：'+st.map(x=>x.eq).join('；')+'（'+st.map(x=>text(x.e)).filter(Boolean).join('，')+'）':'预反应预览：这几张之间不反应，投入后留在瓶里'}
 $('go').disabled=busy||!acts||!sel.length;$('drop').disabled=busy||!me.drop||!flask.ions.length;$('drop').textContent=dropping?'点离子吸走':'滴管 '+me.drop;
 $('flask').classList.toggle('pick',dropping);$('end').disabled=busy}
 // 粒子
@@ -75,13 +84,21 @@ function float(el,t,col){const[x,y]=mid($(el)),d=document.createElement('div');d
 function hurt(w,el,n){const block=Math.min(w.s,n);
 if(w==me&&n>block){$('blood').animate([{opacity:0},{opacity:1,offset:.12},{opacity:0}],{duration:900});$('app').animate([{transform:'translate(-9px,4px)'},{transform:'translate(8px,-3px)'},{transform:'translate(-5px,2px)'},{transform:'none'}],{duration:380})}sfx(block==n?'shield':'hurt');w.s-=block;w.hp-=n-block;float(el,block==n?'格挡':'−'+(n-block),'#ff8a7a')}
 function fly(from,color){sfx('throw');const[x,y]=from,[tx,ty]=pot3(),d=document.createElement('div');d.style.cssText=`position:fixed;z-index:6;left:${x-22}px;top:${y-30}px;width:44px;height:60px;border-radius:9px;background:${color};box-shadow:0 0 20px ${color}`;document.body.append(d);const trail=setInterval(()=>{const q=d.getBoundingClientRect();burst('fire',q.x+q.width/2,q.y+q.height/2,.06)},30);setTimeout(()=>clearInterval(trail),430);d.style.background=`var(--skin) 0 0/100% 100%,${color}`;return d.animate([{transform:'none',opacity:1},{transform:`translate(${(tx-x)*.5}px,${(ty-y)*.5-84}px) perspective(600px) rotateY(180deg) rotate(-6deg) scale(.82)`,opacity:1,offset:.55},{transform:`translate(${tx-x}px,${ty-y}px) perspective(600px) rotateY(360deg) rotate(6deg) scale(.34)`,opacity:.92}],{duration:580,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'}).finished.then(()=>d.remove())}
-async function play(w,c){const mine=w==me,o=mine?foe:me,me_=mine?'me':'foe',o_=mine?'foe':'me';
-const from=!mine&&S?S.at(0,.1,-3.1):mid(document.querySelector(`[data-id="${c.id}"]`)||$('foe'));
-w.hand=w.hand.filter(x=>x!=c);if(mine){sel=[];acts--}render();
-await fly(from,`hsl(${C[c.k][2]} 65% 50%)`);
-const out=resolve(c.k,flask),[x,y]=pot3();
-if(S){S.react([c.k],[],`hsl(${C[c.k][2]},70%,55%)`);S.lay([c.k],mine)}
-if(!out.steps.length){flask={ions:out.ions,ppt:out.ppt};showFlask();$('msg').textContent=(mine?'':'对手：')+C[c.k][0]+(c.k=='EV'||c.k=='FL'||c.k=='Zn'?' 没有作用':' 留在瓶中');await wait(500)}
+async function play(w,cards){const mine=w==me,o=mine?foe:me,me_=mine?'me':'foe',o_=mine?'foe':'me';
+const froms=cards.map(c=>!mine&&S?S.at(0,.1,-3.1):mid(document.querySelector(`[data-id="${c.id}"]`)||$('foe')));
+w.hand=w.hand.filter(x=>!cards.includes(x));if(mine){sel=[];acts-=cards.length>1?2:1}render();
+await Promise.all(cards.map((c,i)=>wait(i*130).then(()=>fly(froms[i],`hsl(${C[c.k][2]} 65% 50%)`))));
+let out;
+if(cards.length>1){let f={ions:[],ppt:[]},steps=[];
+for(const c of cards){const q=resolve(c.k,f);f={ions:q.ions,ppt:q.ppt};steps.push(...q.steps)}
+float('pot','预反应！','#ffd36a');
+let cur={ions:[...flask.ions],ppt:[...flask.ppt,...f.ppt].slice(-6)};
+for(const ion of f.ions){const q=resolve(ion,cur);cur={ions:q.ions,ppt:q.ppt};steps.push(...q.steps)}
+out={ions:cur.ions,ppt:cur.ppt,steps}}
+else out=resolve(cards[0].k,flask);
+const[x,y]=pot3();
+if(S){S.react(cards.map(c=>c.k),[],`hsl(${C[cards[0].k][2]},70%,55%)`);S.lay(cards.map(c=>c.k),mine)}
+if(!out.steps.length){flask={ions:out.ions,ppt:out.ppt};showFlask();$('msg').textContent=(mine?'':'对手：')+cards.map(c=>C[c.k][0]).join(' + ')+(cards.every(c=>['EV','FL','Zn'].includes(c.k))?' 没有作用':' 留在瓶中');await wait(500)}
 let n=0;for(const st of out.steps){const m=[1,1.5,2][Math.min(w.chain,2)],e={...st.e},type=st.fx;w.chain++;if(e.d)e.d=Math.round(e.d*m);
 if(n++||m>1){float('pot',m>1?'连锁 ×'+m:'连锁反应！','#ffd36a');await wait(500)}
 $('msg').textContent=(mine?'':'对手：')+st.eq;burst(type,x,y);sfx(type);flash(type);if(S)S.fx(type,st.col);if(st.evap&&S)S.fx('steam');
@@ -90,18 +107,28 @@ if(e.d){document.body.classList.remove('shake');document.body.offsetWidth;docume
 await wait(350);
 if(e.d)hurt(o,o_,e.d);
 if(e.s){sfx('shield');w.s+=e.s;float(me_,'护盾 +'+e.s,'#b9d8ff')}
-if(e.h){sfx('heal');w.hp=Math.min(60,w.hp+e.h);float(me_,'+'+e.h,'#8ff5a8')}
+if(e.h){sfx('heal');const got=Math.min(60-w.hp,e.h),overH=e.h-got;w.hp+=got;
+if(got)float(me_,'+'+got,'#8ff5a8');
+if(overH>=2){w.s+=Math.floor(overH/2);await wait(250);float(me_,'溢出转护盾 +'+Math.floor(overH/2),'#b9d8ff')}}
+if(e.r){w.r=Math.min(3,(w.r||0)+e.r);float(me_,'持续回复','#8ff5a8')}
 if(e.b)o.b+=e.b;if(e.p)o.p+=e.p;
 if(e.q&&o.hand.length){o.hand.splice(Math.random()*o.hand.length|0,1);float(o_,'手牌 −1','#dff')}
 render();await wait(1000)}
 flask={ions:out.ions,ppt:out.ppt};showFlask();render();await wait(300)}
 function over(){if(me.hp>0&&foe.hp>0)return false;busy=true;const win=foe.hp<=0;sfx(win?'win':'lose');$('ov').innerHTML=`<h2>${win?'反应完全，你赢了':'实验失败，对手获胜'}</h2><p>${win?'漂亮的配平。':'留意能生成新反应物的组合。'}</p><br><button class="btn go" onclick="start()">再来一局</button>`;$('ov').style.display='block';if(win){burst('flash',W/2,H/3);burst('crystal',W/2,H/2,2)}return true}
-function status(w,el){if(w.b){w.hp-=w.b;float(el,'灼烧 −'+w.b,'#ffb347');burst('fire',...mid($(el)),.3);w.b--}if(w.p){w.hp-=w.p;float(el,'中毒 −'+w.p,'#b7e34b');burst('gas',...mid($(el)),.3);w.p--}render()}
+function status(w,el){if(w.r&&w.hp>0){const got=Math.min(60-w.hp,4);w.hp+=got;w.r--;if(got){float(el,'回复 +'+got,'#8ff5a8');burst('water',...mid($(el)),.3)}}if(w.b){w.hp-=w.b;float(el,'灼烧 −'+w.b,'#ffb347');burst('fire',...mid($(el)),.3);w.b--}if(w.p){w.hp-=w.p;float(el,'中毒 −'+w.p,'#b7e34b');burst('gas',...mid($(el)),.3);w.p--}render()}
 async function foeTurn(){busy=true;banner('对手回合','','#ff6a5a',900);render();foe.s=0;status(foe,'foe');await wait(900);if(over())return;
 const pool=foe.hand.filter(c=>C[c.k][3]==foe.intent);
-foe.chain=0;await play(foe,best(pool.length?pool:foe.hand));if(over())return;
+foe.chain=0;
+let combo=null,comboScore=score(best(foe.hand))+6;
+const ions=foe.hand.filter(c=>['阳','阴'].includes(C[c.k][3]));
+for(const a of ions)for(const b of ions){if(a==b)continue;let f={ions:[],ppt:[]},st=[];
+for(const c of[a,b]){const q=resolve(c.k,f);f={ions:q.ions,ppt:q.ppt};st.push(...q.steps)}
+const v=st.reduce((t,{e})=>t+(e.d||0)+(e.s||0)*.6+(e.h&&foe.hp<48?e.h:0)+(e.r||0)*4+((e.b||0)+(e.p||0))*3,0);
+if(st.length&&v>comboScore){comboScore=v;combo=[a,b]}}
+await play(foe,combo||[best(pool.length?pool:foe.hand)]);if(over())return;
 fill(foe);me.s=0;status(me,'me');if(over())return;fill(me);acts=2;me.chain=0;me.drop=1;plan();busy=false;render();banner('你的回合','行动 2 次','#f1c76b',900)}
 $('drop').onclick=()=>{if(busy)return;dropping=!dropping;sfx('pick');render()};
-$('go').onclick=async()=>{if(busy||!acts||!sel.length)return;busy=true;await play(me,sel[0]);if(over())return;busy=false;render();if(!acts)foeTurn()};
+$('go').onclick=async()=>{if(busy||!acts||!sel.length)return;busy=true;await play(me,[...sel]);if(over())return;busy=false;render();if(!acts)foeTurn()};
 $('end').onclick=()=>{if(!busy){sel=[];dropping=false;foeTurn()}};
 start();

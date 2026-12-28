@@ -87,6 +87,42 @@ const stone=sharp(tex(2048,1024,g=>{g.fillStyle='#07070a';g.fillRect(0,0,2048,10
 for(let i=0;i<5;i++)stain(g,x+rn(20,230),y+rn(20,100),rn(15,60),Math.random()<.3?'rgba(60,90,40,.25)':'rgba(0,0,0,.35)')}specks(g,2048,1024,16000,['#0006','#ffffff12'],4)}));
 add(new T.PlaneGeometry(22,11),std({map:stone,bumpMap:stone,bumpScale:.12,roughness:.95}),0,1.5,-8.2);
 add(new T.BoxGeometry(9,.3,8),std({map:wood,bumpMap:wood,bumpScale:.02,roughness:.5,metalness:.08}),0,-1.84,-.6);
+// 桌下：围板、抽屉、横梁、车木桌腿、脚踏杆、地面
+const woodDark=std({map:wood,bumpMap:wood,bumpScale:.02,color:0x8f7460,roughness:.62,metalness:.05});
+const woodTrim=std({map:wood,color:0xc79a68,roughness:.48,metalness:.08});
+const brass=std({color:0xb8913f,metalness:.85,roughness:.32});
+add(new T.BoxGeometry(8.2,.58,.18),woodDark,0,-2.28,3.02);
+add(new T.BoxGeometry(8.2,.58,.18),woodDark,0,-2.28,-4.22);
+add(new T.BoxGeometry(.18,.58,7.2),woodDark,-4.08,-2.28,-.6);
+add(new T.BoxGeometry(.18,.58,7.2),woodDark,4.08,-2.28,-.6);
+add(new T.BoxGeometry(8.35,.09,.26),woodTrim,0,-2.6,3.02);
+add(new T.BoxGeometry(.26,.09,7.35),woodTrim,-4.08,-2.6,-.6);
+add(new T.BoxGeometry(.26,.09,7.35),woodTrim,4.08,-2.6,-.6);
+add(new T.BoxGeometry(7.6,.16,.5),woodDark,0,-2.08,1.4);
+add(new T.BoxGeometry(7.6,.16,.5),woodDark,0,-2.08,-2.6);
+// 正面抽屉：面板、内框、黄铜拉手与锁孔
+add(new T.BoxGeometry(2.5,.44,.07),woodTrim,0,-2.28,3.14);
+add(new T.BoxGeometry(2.24,.3,.04),woodDark,0,-2.28,3.18);
+add(new T.SphereGeometry(.075,16,12),brass,0,-2.28,3.26);
+add(new T.CylinderGeometry(.035,.035,.12,12),brass,0,-2.28,3.2).rotation.x=1.5708;
+add(new T.CylinderGeometry(.028,.028,.03,12),std({color:0x140c06,roughness:.6}),0,-2.42,3.21).rotation.x=1.5708;
+[-2.75,2.75].forEach(x=>{add(new T.BoxGeometry(1.9,.36,.05),woodDark,x,-2.28,3.13);add(new T.BoxGeometry(1.66,.22,.03),woodTrim,x,-2.28,3.16)});
+for(let i=0;i<11;i++)add(new T.SphereGeometry(.032,10,8),brass,-3.6+i*.72,-2.6,3.17);
+// 四条车木腿：方柱头、收腰、鼓肚、球脚、黄铜脚环
+const legProfile=[[0,0],[.3,0],[.33,.07],[.19,.17],[.16,.48],[.25,.82],[.18,1.18],[.15,1.66],[.24,1.98],[.27,2.28],[0,2.28]].map(q=>new T.Vector2(...q));
+[[-3.85,2.75],[3.85,2.75],[-3.85,-3.95],[3.85,-3.95]].forEach(([x,z])=>{
+add(new T.LatheGeometry(legProfile,24),woodDark,x,-4.3,z);
+add(new T.BoxGeometry(.58,.62,.58),woodDark,x,-2.3,z);
+add(new T.TorusGeometry(.29,.035,10,28),brass,x,-4.22,z).rotation.x=1.5708;
+add(new T.SphereGeometry(.2,18,12),woodTrim,x,-4.34,z).scale.y=.62;});
+// 侧撑与正面黄铜脚踏杆
+add(new T.BoxGeometry(.14,.18,6.5),woodDark,-3.85,-3.92,-.6);
+add(new T.BoxGeometry(.14,.18,6.5),woodDark,3.85,-3.92,-.6);
+add(new T.BoxGeometry(7.5,.16,.14),woodDark,0,-3.92,-3.95);
+add(new T.CylinderGeometry(.045,.045,7.5,14),brass,0,-3.82,2.75).rotation.z=1.5708;
+const underGlow=new T.PointLight(0xffb36b,.55,8);underGlow.position.set(0,-3.1,4.6);sc.add(underGlow);
+const floorTex=wood.clone();floorTex.wrapS=floorTex.wrapT=1000;floorTex.repeat.set(3,2);floorTex.needsUpdate=true;
+add(new T.PlaneGeometry(24,15),std({map:floorTex,bumpMap:floorTex,bumpScale:.03,color:0x6e5a4c,roughness:.8}),0,-4.42,-1).rotation.x=-1.5708;
 add(new T.CircleGeometry(2.7,128),std({map:felt,bumpMap:felt,bumpScale:.008,roughness:.92}),0,-1.68,-.4).rotation.x=-1.5708;
 add(new T.TorusGeometry(2.72,.06,20,160),std({color:0xb8913f,metalness:.85,roughness:.32}),0,-1.67,-.4).rotation.x=-1.5708;
 for(let i=0;i<36;i++){const a=i/36*6.2832;add(new T.SphereGeometry(.035,12,8),std({color:0xf0d488,metalness:.9,roughness:.25}),Math.cos(a)*2.72,-1.61,-.4+Math.sin(a)*2.72)}
