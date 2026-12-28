@@ -16,11 +16,16 @@ if(S){const k=flask.ions.find(k=>COL[k]);S.liquid(k?COL[k]:'#3fe0d0',flask.ppt.m
 function start(){[me,foe]=[0,1].map(()=>({hp:60,s:0,b:0,p:0,hand:[]}));fill(me);fill(foe);flask={ions:[],ppt:[]};sel=[];acts=2;busy=false;dropping=false;me.chain=foe.chain=0;me.drop=1;plan();showFlask();$('ov').style.display='none';$('msg').textContent='离子会留在瓶里，谁引发反应，效果归谁。';render()}
 function panel(el,w,name){$(el).innerHTML=`<div class="row"><b>${name}</b><span class="st">${w.s?'护盾 '+w.s+' ':''}${w.b?'灼烧 '+w.b+' ':''}${w.p?'中毒 '+w.p:''}</span><span>${Math.max(0,w.hp)} / 60</span></div><div class="bar"><i></i></div>`;const i=$(el).querySelector('i');i.style.width=(w.last??w.hp)/.6+'%';i.offsetWidth;i.style.width=Math.max(0,w.hp)/.6+'%';w.last=Math.max(0,w.hp)}
 function render(){panel('foe',foe,`对手 ${foe.hand.length} 张${busy?'':' · 想投：'+(KIND[foe.intent]||foe.intent)}`);panel('me',me,`你（行动 ${acts}）`);
-const h=$('hand');h.innerHTML='';
-for(const c of me.hand){const[f,n,hue]=C[c.k],b=document.createElement('button');b.className='card';b.style.setProperty('--h',hue);if(RARE.includes(c.k))b.classList.add('rare');
+const h=$('hand'),old=new Map([...h.children].map(b=>[+b.dataset.id,b])),keep=new Set(me.hand.map(c=>c.id));
+old.forEach((b,id)=>{if(!keep.has(id)){b.remove();old.delete(id)}});
+let freshN=0;const selIdx=sel.length?me.hand.indexOf(sel[0]):-9;
+me.hand.forEach((c,i)=>{let b=old.get(c.id);
+if(!b){const[f,n,hue]=C[c.k];b=document.createElement('button');b.className='card';b.style.setProperty('--h',hue);if(RARE.includes(c.k))b.classList.add('rare');
 b.innerHTML=`<b>${f}</b><span class="art"><span class="mol">${atoms(c.k).map(a=>`<i style="--a:${AC[a]}"></i>`).join('')||`<em>${f}</em>`}</span></span><small>${n}</small>`;
-if(c.fresh){b.classList.add('deal');b.style.animationDelay=(h.children.length*.07)+'s'}c.fresh=0;if(sel.includes(c))b.classList.add('sel');
-b.dataset.id=c.id;b.onclick=()=>{if(busy)return;sfx('pick');sel=sel[0]==c?[]:[c];render()};h.append(b)}
+b.dataset.id=c.id;b.addEventListener('animationend',e=>{if(e.animationName=='deal'){b.classList.remove('deal');b.style.animationDelay=''}});if(c.fresh){b.classList.add('deal');b.style.animationDelay=(freshN++*.06)+'s'}}
+c.fresh=0;b.classList.toggle('sel',sel.includes(c));b.classList.toggle('near',Math.abs(i-selIdx)==1);
+b.onclick=()=>{if(busy)return;sfx('pick');sel=sel[0]==c?[]:[c];render()};
+if(h.children[i]!==b)h.insertBefore(b,h.children[i]||null)});
 [...h.children].forEach((b,i,a)=>{const d=i-(a.length-1)/2,cw=b.offsetWidth,R=b.offsetHeight*2.7,gap=Math.min(cw*.62,(h.clientWidth-cw-72)/Math.max(1,a.length-1));b.style.setProperty('--a',d*gap/R*57.3+'deg');if(i)b.style.marginLeft=-cw+'px'});
 if(S){S.foe(foe.hand.length);if(!busy)S.show(sel.map(c=>c.k))}
 document.body.classList.toggle('low',me.hp<=20);
@@ -69,7 +74,7 @@ const mid=el=>{const r=el.getBoundingClientRect();return[r.x+r.width/2,r.y+r.hei
 function float(el,t,col){const[x,y]=mid($(el)),d=document.createElement('div');d.className='float';d.textContent=t;d.style.cssText=`left:${x}px;top:${y-20}px;color:${col}`;document.body.append(d);d.animate([{opacity:0,marginTop:'10px'},{opacity:1,marginTop:'-10px',offset:.2},{opacity:0,marginTop:'-55px'}],{duration:1100}).onfinish=()=>d.remove()}
 function hurt(w,el,n){const block=Math.min(w.s,n);
 if(w==me&&n>block){$('blood').animate([{opacity:0},{opacity:1,offset:.12},{opacity:0}],{duration:900});$('app').animate([{transform:'translate(-9px,4px)'},{transform:'translate(8px,-3px)'},{transform:'translate(-5px,2px)'},{transform:'none'}],{duration:380})}sfx(block==n?'shield':'hurt');w.s-=block;w.hp-=n-block;float(el,block==n?'格挡':'−'+(n-block),'#ff8a7a')}
-function fly(from,color){sfx('throw');const[x,y]=from,[tx,ty]=pot3(),d=document.createElement('div');d.style.cssText=`position:fixed;z-index:6;left:${x-22}px;top:${y-30}px;width:44px;height:60px;border-radius:9px;background:${color};box-shadow:0 0 20px ${color}`;document.body.append(d);const trail=setInterval(()=>{const q=d.getBoundingClientRect();burst('fire',q.x+q.width/2,q.y+q.height/2,.06)},30);setTimeout(()=>clearInterval(trail),430);d.style.background=`var(--skin) 0 0/100% 100%,${color}`;return d.animate([{transform:'none'},{transform:`translate(${tx-x}px,${ty-y}px) perspective(500px) rotateY(540deg) rotate(120deg) scale(.3)`}],{duration:420,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'}).finished.then(()=>d.remove())}
+function fly(from,color){sfx('throw');const[x,y]=from,[tx,ty]=pot3(),d=document.createElement('div');d.style.cssText=`position:fixed;z-index:6;left:${x-22}px;top:${y-30}px;width:44px;height:60px;border-radius:9px;background:${color};box-shadow:0 0 20px ${color}`;document.body.append(d);const trail=setInterval(()=>{const q=d.getBoundingClientRect();burst('fire',q.x+q.width/2,q.y+q.height/2,.06)},30);setTimeout(()=>clearInterval(trail),430);d.style.background=`var(--skin) 0 0/100% 100%,${color}`;return d.animate([{transform:'none',opacity:1},{transform:`translate(${(tx-x)*.5}px,${(ty-y)*.5-84}px) perspective(600px) rotateY(180deg) rotate(-6deg) scale(.82)`,opacity:1,offset:.55},{transform:`translate(${tx-x}px,${ty-y}px) perspective(600px) rotateY(360deg) rotate(6deg) scale(.34)`,opacity:.92}],{duration:580,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'}).finished.then(()=>d.remove())}
 async function play(w,c){const mine=w==me,o=mine?foe:me,me_=mine?'me':'foe',o_=mine?'foe':'me';
 const from=!mine&&S?S.at(0,.1,-3.1):mid(document.querySelector(`[data-id="${c.id}"]`)||$('foe'));
 w.hand=w.hand.filter(x=>x!=c);if(mine){sel=[];acts--}render();
