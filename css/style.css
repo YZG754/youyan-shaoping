@@ -331,3 +331,5 @@ animation:endIn .6s cubic-bezier(.22,1,.36,1)}
 .cmp{display:flex;gap:8px;align-items:baseline;padding:3px 2px;font-size:12.5px;border-bottom:1px solid #ffffff0d}
 .cmp span{flex:1;color:#cbbd9d}.cmp b{font:700 15px Georgia,serif;color:#f4ead6;min-width:34px;text-align:center}
 .cmp i{color:#8a7a55;font-style:normal}
+
+.rkind{display:inline-block;padding:1px 7px;border-radius:99px;border:1px solid #f1c76b88;color:#f1c76b;font:600 10.5px system-ui;vertical-align:2px}
