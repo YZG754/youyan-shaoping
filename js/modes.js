@@ -65,7 +65,21 @@ const mine=log.filter(x=>x.who=='你'),eqs=[...new Map(log.flatMap(x=>x.steps).m
 fails=mine.filter(x=>!x.steps.length&&x.act.startsWith('投入')||mine.includes(x)&&!x.steps.length&&x.act.startsWith('过量')),
 rate=me.plays?Math.round(me.hit/me.plays*100):0,
 grade=!win?'—':me.hp>=40&&rate>=70?'S':me.hp>=25?'A':me.hp>=12?'B':'C',
-kind=s=>/⚡|电解/.test(s.eq+s.see)?'电解':/Δ|加热|高温|点燃|光照|催化|冰浴|燃烧/.test(s.eq+s.see)?'需条件':s.eq.includes('↓')?'沉淀':s.eq.includes('↑')?'气体':'其他',
+kind=s=>{const e=s.eq,t=e+s.see;
+if(/⚡|电解/.test(t))return'电解';
+if(/H⁺\+OH⁻|中和|pH = 7/.test(t))return'中和';
+if(/双水解/.test(t))return'双水解';
+if(/\[Cu\(NH₃\)|\[Ag\(NH₃\)|络合|配合/.test(t))return'络合';
+if(/钝化/.test(t))return'钝化';
+if(/⇌|平衡/.test(t))return'化学平衡';
+if(/SCN|显色|血红/.test(t))return'显色';
+if(/^(Zn|Fe|Mg|Cu|Al|Na|C)\+|\+Cu²⁺|\+Ag⁺|置换/.test(e))return'置换';
+if(/燃烧|点燃|—燃→/.test(t))return'燃烧';
+if(/分解|—Δ→.*↑|—cat→/.test(t)&&e.includes('↑'))return'分解';
+if(e.includes('↓'))return'沉淀（复分解）';
+if(e.includes('↑'))return'产气';
+if(/Δ|加热|高温|光照|催化|冰浴/.test(t))return'需条件';
+return'其他'},
 kinds={};eqs.forEach(s=>kinds[kind(s)]=(kinds[kind(s)]||0)+1),
 cmp=(l,a,b)=>`<div class="cmp"><span>${l}</span><b>${a}</b><i>:</i><b>${b}</b></div>`;
 const stat=(v,l)=>`<div class="end-stat"><b>${v}</b><span>${l}</span></div>`;
@@ -83,7 +97,7 @@ ${foe.bestEq?`<p class="see">${cfg.name} 最重一击：${foe.bestEq}（伤害 $
 <p class="see">终局瓶内：${bottleText(flask)}｜pH ${ph(flask)[2].toFixed(1)}｜瓶温 ${flask.t>0?'加热 +'+flask.t:flask.t<0?'冰浴 '+flask.t:'常温'}</p></div>
 ${story&&win?`<div class="quiz"><p><b>战后一问</b>　${c.quiz[0]}</p><div class="seg" id="quiz"></div><p class="see" id="why"></p></div>`:''}
 <div class="end-review"><div class="end-review-head">对局过程</div>${turnsHTML()}</div>
-<div class="end-review"><div class="end-review-head">本局出现的反应 · ${eqs.length} 个${Object.keys(kinds).length?'（'+Object.entries(kinds).map(([k,v])=>k+' '+v).join(' · ')+'）':''}</div>${['电解','需条件','沉淀','气体','其他'].filter(k=>kinds[k]).map(k=>`<p class="see">— ${k} —</p>`+eqs.filter(s=>kind(s)==k).map(s=>`<div class="step"><span class="eq">${s.eq}</span><span class="see">${s.see||''}</span></div>`).join('')).join('')||'<p class="sub">无</p>'}</div>
+<div class="end-review"><div class="end-review-head">本局反应顺序 · 共 ${log.flatMap(x=>x.steps).length} 次（${eqs.length} 种）${Object.keys(kinds).length?'（'+Object.entries(kinds).map(([k,v])=>k+' '+v).join(' · ')+'）':''}</div>${log.flatMap(x=>x.steps.map(st=>({...st,who:x.who,turn:x.turn}))).map((s,i)=>`<div class="step"><span class="eq"><b class="ord">${i+1}</b> <span class="rkind">${kind(s)}</span> ${s.eq}</span><span class="see">第 ${s.turn} 回合 · ${s.who} ${s.see?' · '+s.see:''}</span></div>`).join('')||'<p class="sub">无</p>'}</div>
 ${fails.length?`<div class="end-review"><div class="end-review-head">没反应的出牌（下次想一想）</div>${fails.map(x=>`<div class="step"><span class="eq">第 ${x.turn} 回合：${x.act}</span><span class="see">${x.note}</span></div>`).join('')}</div>`:''}
 <div class="end-btns">${story&&win&&cfg.i+1<CHAPTERS.length?'<button class="btn go big" id="end-next">下一章</button>':''}<button class="btn big" id="end-again">再来一局</button><button class="btn big" id="end-copy">复制战报</button><button class="btn big" id="end-atlas">✦ 反应图鉴</button><button class="btn big" id="end-home">⌂ 回首页</button></div></div>`;
 $('ov').style.display='flex';$('ov').scrollTop=0;
