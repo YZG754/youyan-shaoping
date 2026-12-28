@@ -166,17 +166,29 @@ body.rough .card::before{opacity:.28}
 .btn.big{width:min(300px,80vw);padding:13px 18px;font-size:16px;border-radius:12px}
 /* 横屏排版优化：牌缩小、按钮列靠右、提示不挡对手 */
 @media(orientation:landscape) and (max-height:600px){
-:root{--cw:clamp(42px,min(8.5vw,17vh),62px)}
+:root{--cw:clamp(58px,min(11.5vw,25vh),94px)}
 #app{gap:2px;padding:4px max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left))}
 #foe,#me{width:27%;padding:4px 10px;font-size:12px}
 #mid{gap:2px}
 #pot{font-size:12px;padding:3px 14px}
 #msg{font-size:12px;min-height:0;max-width:74%}
 #flask i{font-size:11px;padding:0 6px}
-#hand{width:calc(100% - 122px);margin:0 auto 0 0;padding-bottom:20px;min-height:calc(var(--cw)*1.42 + 36px)}
+#hand{width:100%;margin:0 auto;justify-content:center;padding-bottom:14px;min-height:calc(var(--cw)*1.42 + 30px)}
 #ctl{width:108px}
 #ctl .btn{width:100%;padding:9px 6px;font-size:13px}
 .home-box{gap:8px;padding:10px}
 .home-box h1{font-size:38px}
 .btn.big{padding:9px 14px;font-size:14px;width:min(260px,70vw)}
+}
+
+
+/* 竖屏：双方状态条并到顶部两角，中间整片留给烧瓶和对手 */
+@media(orientation:portrait){
+#foe,#me{position:absolute;top:max(6px,env(safe-area-inset-top));width:47.5%;font-size:11.5px;padding:4px 9px;z-index:5}
+#foe{left:max(6px,env(safe-area-inset-left))}
+#me{right:max(6px,env(safe-area-inset-right))}
+#mid{margin-top:46px}
+#pot{font-size:12.5px;padding:3px 14px}
+#msg{font-size:12px;max-width:94%}
+#flask i{font-size:11.5px;padding:0 7px}
 }
