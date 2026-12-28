@@ -11,6 +11,8 @@ CO2:['CO₂','二氧化碳',175,'气体'],
 Na:['Na','钠',45,'单质'],Zn:['Zn','锌',210,'单质'],EV:['Δ','蒸发',15,'操作'],FL:['▽','过滤',190,'操作']};
 const RARE=['Na','EV','FL','Ag','AgNO3','H2SO4'];
 const COMP={NaCl:['Na','Cl'],NaOH:['Na','OH'],HCl:['H','Cl'],H2SO4:['H','SO4'],Na2CO3:['Na','CO3'],BaCl2:['Ba','Cl'],AgNO3:['Ag','NO3'],CuSO4:['Cu','SO4'],CaCl2:['Ca','Cl'],FeCl3:['Fe','Cl'],KI:['K','I'],NH4Cl:['NH4','Cl']};
+const SYNTH={H2SO4:['H','H','SO4'],HCl:['H','Cl'],NaOH:['Na','OH'],NaCl:['Na','Cl'],Na2CO3:['Na','Na','CO3'],BaCl2:['Ba','Cl','Cl'],AgNO3:['Ag','NO3'],CuSO4:['Cu','SO4'],CaCl2:['Ca','Cl','Cl'],KI:['K','I'],NH4Cl:['NH4','Cl']};
+const synthOf=keys=>Object.keys(SYNTH).find(k=>SYNTH[k].length==keys.length&&[...SYNTH[k]].sort().join()==[...keys].sort().join());
 const SPEC={Na:'Na⁺',Zn:'Zn²⁺'};
 const POOL='H H H OH OH OH Ag Ag Ba Ba Ca Ca Cu Cu Fe NH4 Cl Cl Cl SO4 SO4 CO3 CO3 CO3 I Na Zn EV EV FL FL NaCl NaCl NaCl NaOH NaOH HCl HCl H2SO4 Na2CO3 Na2CO3 BaCl2 AgNO3 CuSO4 CaCl2 FeCl3 KI NH4Cl CO2 CO2 K NO3 NO3 Mg Mg Al Al Pb Pb S S SO3 SO3 HCO3 HCO3 SCN SCN PO4 PO4'.split(' ');
 const atoms=k=>k=='EV'||k=='FL'?[]:[...k.matchAll(/([A-Z][a-z]?)(\d?)/g)].flatMap(m=>Array(+m[2]||1).fill(m[1]));

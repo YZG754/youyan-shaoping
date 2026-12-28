@@ -1,5 +1,5 @@
 // 游戏流程/UI/粒子（玩法与原版一致）
-let me,foe,sel,acts,busy,uid=0,flask;
+let me,foe,sel,acts,busy,uid=0,flask,log=[];
 const card=k=>({k,id:++uid,fresh:1});
 let dropping=false;
 const score=c=>resolve(c.k,flask).steps.reduce((v,{e})=>v+(e.d||0)+(e.s||0)*.6+(e.h&&foe.hp<48?e.h:0)+(e.r||0)*4+((e.b||0)+(e.p||0))*3+(e.q||0)*3,0)+Math.random()*4;
@@ -10,10 +10,12 @@ const draw=(w,n)=>{while(n-->0&&w.hand.length<7)w.hand.push(card(POOL[Math.rando
 const fill=w=>draw(w,7-w.hand.length);
 const COL={Cu:'#2f9cff',Fe:'#d8962a',I:'#a0602a'};
 function showFlask(){const chip=(t,h,c)=>`<i class="${c||''}" style="--h:${h}">${t}</i>`;
-$('flask').innerHTML=flask.ions.map(k=>chip(SPEC[k]||C[k][0],SPEC[k]?210:C[k][2])).join('')+flask.ppt.map(p=>chip(p+'↓',0,'ppt')).join('')||'<span>瓶内是清水</span>';
-[...$('flask').children].forEach((el,i)=>el.onclick=()=>{if(!dropping||busy||i>=flask.ions.length)return;flask.ions.splice(i,1);dropping=false;me.drop=0;sfx('water');showFlask();render()});
+const cnt=a=>[...a.reduce((m,x)=>m.set(x,(m.get(x)||0)+1),new Map())];
+$('flask').innerHTML=cnt(flask.ions).map(([k,n])=>chip((n>1?n:'')+(SPEC[k]||C[k][0]),SPEC[k]?210:C[k][2])).join('')
++cnt(flask.ppt).map(([p2,n])=>chip((n>1?n:'')+p2+'↓',0,'ppt')).join('')||'<span>瓶内是清水</span>';
+[...$('flask').children].forEach((el,i)=>{const keys=cnt(flask.ions).map(x=>x[0]);el.onclick=()=>{if(!dropping||busy||i>=keys.length)return;flask.ions.splice(flask.ions.indexOf(keys[i]),1);dropping=false;me.drop=0;sfx('water');showFlask();render()}});
 if(S){const k=flask.ions.find(k=>COL[k]);S.liquid(k?COL[k]:'#3fe0d0',flask.ppt.map(p=>(IR.find(r=>r[4]==p)||[])[5]||'#fff'))}}
-function start(){[me,foe]=[0,1].map(()=>({hp:60,s:0,b:0,p:0,r:0,hand:[]}));fill(me);fill(foe);flask={ions:[],ppt:[]};sel=[];acts=2;busy=false;dropping=false;me.chain=foe.chain=0;me.drop=1;plan();showFlask();$('ov').style.display='none';$('msg').textContent='离子会留在瓶里，谁引发反应，效果归谁。可连选 2–3 张离子牌预反应后一起投入（耗 2 行动）。';render()}
+function start(){[me,foe]=[0,1].map(()=>({hp:60,s:0,b:0,p:0,r:0,rx:0,dmg:0,hand:[]}));fill(me);fill(foe);flask={ions:[],ppt:[]};sel=[];log=[];acts=2;busy=false;dropping=false;me.chain=foe.chain=0;me.drop=1;plan();showFlask();$('ov').style.display='none';$('msg').textContent='离子会留在瓶里，谁引发反应，效果归谁。可连选 2–3 张离子牌预反应后一起投入（耗 2 行动）。';render()}
 function panel(el,w,name){$(el).innerHTML=`<div class="row"><b>${name}</b><span class="st">${w.s?'护盾 '+w.s+' ':''}${w.b?'灼烧 '+w.b+' ':''}${w.p?'中毒 '+w.p+' ':''}${w.r?'持续回复 '+w.r:''}</span><span>${Math.max(0,w.hp)} / 60</span></div><div class="bar"><i></i></div>`;const i=$(el).querySelector('i');i.style.width=(w.last??w.hp)/.6+'%';i.offsetWidth;i.style.width=Math.max(0,w.hp)/.6+'%';w.last=Math.max(0,w.hp)}
 function render(){panel('foe',foe,`对手 ${foe.hand.length} 张${busy?'':' · 想投：'+(KIND[foe.intent]||foe.intent)}`);panel('me',me,`你（行动 ${acts}）`);
 const h=$('hand'),old=new Map([...h.children].map(b=>[+b.dataset.id,b])),keep=new Set(me.hand.map(c=>c.id));
@@ -32,13 +34,13 @@ else if(sel.length>=cap){if(cap==1)sel=[c];else{$('msg').textContent='预反应�
 else sel=[...sel,c];
 sfx('pick');render()};
 if(h.children[i]!==b)h.insertBefore(b,h.children[i]||null)});
-[...h.children].forEach((b,i,a)=>{const d=i-(a.length-1)/2,cw=b.offsetWidth,R=b.offsetHeight*2.7,gap=Math.min(cw*.62,(h.clientWidth-cw-72)/Math.max(1,a.length-1));b.style.setProperty('--a',d*gap/R*57.3+'deg');if(i)b.style.marginLeft=-cw+'px'});
+[...h.children].forEach((b,i,a)=>{const d=i-(a.length-1)/2,cw=b.offsetWidth,R=b.offsetHeight*2.7,gap=Math.min(cw*.62,(h.clientWidth-cw-72)/Math.max(1,a.length-1));b.style.setProperty('--a',d*gap/R*57.3+'deg');b.style.marginLeft=i?(-cw+gap)+'px':'0px'});
 if(S){S.foe(foe.hand.length);if(!busy)S.show(sel.map(c=>c.k))}
 document.body.classList.toggle('low',me.hp<=20);
 $('pot').textContent=!sel.length?'选牌（离子牌可连选 2–3 张预反应）':sel.length==1?'投入 '+C[sel[0].k][0]:`已选 ${sel.length} 张 · 预反应后投入（耗 2 行动）`;
-$('go').textContent=sel.length>1?'预反应投入':'投入反应';
+const syn=sel.length>1?synthOf(sel.map(c=>c.k)):null;$('go').textContent=syn?'合成 '+C[syn][0]:sel.length>1?'预反应投入':'投入反应';
 if(sel.length>1){let f={ions:[],ppt:[]},st=[];for(const c of sel){const o=resolve(c.k,f);f={ions:o.ions,ppt:o.ppt};st.push(...o.steps)}
-$('msg').textContent=st.length?'预反应预览：'+st.map(x=>x.eq).join('；')+'（'+st.map(x=>text(x.e)).filter(Boolean).join('，')+'）':'预反应预览：这几张之间不反应，投入后留在瓶里'}
+$('msg').textContent=syn?'合成预览：'+sel.map(c=>C[c.k][0]).join(' + ')+' → '+C[syn][0]+'（'+C[syn][1]+'），合成牌回到手牌，耗 2 行动':st.length?'预反应预览：'+st.map(x=>x.eq).join('；')+'（'+st.map(x=>text(x.e)).filter(Boolean).join('，')+'）':'预反应预览：这几张之间不反应，投入后留在瓶里'}
 $('go').disabled=busy||!acts||!sel.length;$('drop').disabled=busy||!me.drop||!flask.ions.length;$('drop').textContent=dropping?'点离子吸走':'滴管 '+me.drop;
 $('flask').classList.toggle('pick',dropping);$('end').disabled=busy}
 // 粒子
@@ -87,6 +89,10 @@ function fly(from,color){sfx('throw');const[x,y]=from,[tx,ty]=pot3(),d=document.
 async function play(w,cards){const mine=w==me,o=mine?foe:me,me_=mine?'me':'foe',o_=mine?'foe':'me';
 const froms=cards.map(c=>!mine&&S?S.at(0,.1,-3.1):mid(document.querySelector(`[data-id="${c.id}"]`)||$('foe')));
 w.hand=w.hand.filter(x=>!cards.includes(x));if(mine){sel=[];acts-=cards.length>1?2:1}render();
+const syn=cards.length>1?synthOf(cards.map(c=>c.k)):null;
+if(syn){await Promise.all(cards.map((c,i)=>wait(i*130).then(()=>fly(froms[i],`hsl(${C[c.k][2]} 65% 50%)`))));
+w.hand.push(card(syn));float('pot','合成 '+C[syn][0],'#ffd36a');banner(cards.map(c=>C[c.k][0]).join(' + ')+' → '+C[syn][0],'合成牌回到手牌',mine?'#f4ead6':'#ff9a8a');
+log.push({who:mine?'你':'对手',eq:cards.map(c=>C[c.k][0]).join(' + ')+' → '+C[syn][0],eff:'合成'});sfx('crystal');burst('crystal',...pot3());$('msg').textContent=(mine?'':'对手：')+'合成 '+C[syn][0];render();await wait(700);return}
 await Promise.all(cards.map((c,i)=>wait(i*130).then(()=>fly(froms[i],`hsl(${C[c.k][2]} 65% 50%)`))));
 let out;
 if(cards.length>1){let f={ions:[],ppt:[]},steps=[];
@@ -99,7 +105,7 @@ else out=resolve(cards[0].k,flask);
 const[x,y]=pot3();
 if(S){S.react(cards.map(c=>c.k),[],`hsl(${C[cards[0].k][2]},70%,55%)`);S.lay(cards.map(c=>c.k),mine)}
 if(!out.steps.length){flask={ions:out.ions,ppt:out.ppt};showFlask();$('msg').textContent=(mine?'':'对手：')+cards.map(c=>C[c.k][0]).join(' + ')+(cards.every(c=>['EV','FL','Zn'].includes(c.k))?' 没有作用':' 留在瓶中');await wait(500)}
-let n=0;for(const st of out.steps){const m=[1,1.5,2][Math.min(w.chain,2)],e={...st.e},type=st.fx;w.chain++;if(e.d)e.d=Math.round(e.d*m);
+let n=0;for(const st of out.steps){w.rx++;if(st.e.d)w.dmg+=st.e.d;log.push({who:mine?'你':'对手',eq:st.eq,eff:text(st.e)});const m=[1,1.5,2][Math.min(w.chain,2)],e={...st.e},type=st.fx;w.chain++;if(e.d)e.d=Math.round(e.d*m);
 if(n++||m>1){float('pot',m>1?'连锁 ×'+m:'连锁反应！','#ffd36a');await wait(500)}
 $('msg').textContent=(mine?'':'对手：')+st.eq;burst(type,x,y);sfx(type);flash(type);if(S)S.fx(type,st.col);if(st.evap&&S)S.fx('steam');
 banner(st.eq,(mine?'':'对手 · ')+text(e),mine?'#f4ead6':'#ff9a8a');navigator.vibrate&&vibOn&&navigator.vibrate(type=='boom'?[60,40,90]:30);
@@ -115,7 +121,25 @@ if(e.b)o.b+=e.b;if(e.p)o.p+=e.p;
 if(e.q&&o.hand.length){o.hand.splice(Math.random()*o.hand.length|0,1);float(o_,'手牌 −1','#dff')}
 render();await wait(1000)}
 flask={ions:out.ions,ppt:out.ppt};showFlask();render();await wait(300)}
-function over(){if(me.hp>0&&foe.hp>0)return false;busy=true;const win=foe.hp<=0;sfx(win?'win':'lose');$('ov').innerHTML=`<h2>${win?'反应完全，你赢了':'实验失败，对手获胜'}</h2><p>${win?'漂亮的配平。':'留意能生成新反应物的组合。'}</p><br><button class="btn go" onclick="start()">再来一局</button>`;$('ov').style.display='block';if(win){burst('flash',W/2,H/3);burst('crystal',W/2,H/2,2)}return true}
+function over(){if(me.hp>0&&foe.hp>0)return false;busy=true;const win=foe.hp<=0;sfx(win?'win':'lose');
+const stat=(v,l)=>`<div class="end-stat"><b>${v}</b><span>${l}</span></div>`;
+$('ov').innerHTML=`<div class="end-box ${win?'win':'lose'}">
+<div class="atlas-orn">✦ ✦ ✦</div>
+<div class="end-flask">${win?'⚗':'☠'}</div>
+<h1 class="small">${win?'反应完全，你赢了':'实验失败，对手获胜'}</h1>
+<p class="sub">${win?'漂亮的配平。瓶中最后一缕幽焰，为你而燃。':'留意能生成新反应物的组合，下一瓶会更好。'}</p>
+<div class="end-stats">${stat(Math.max(0,me.hp),'你的剩余生命')}${stat(me.rx,'你引发的反应')}${stat(me.dmg,'你造成的伤害')}${stat(flask.ppt.length,'瓶中沉淀')}</div>
+<div class="end-review"><div class="end-review-head">本局反应复盘 · 共 ${log.length} 次</div>
+${log.map((x,i)=>`<div class="end-row ${x.who=='你'?'mine':'foe'}"><span class="end-no">${i+1}</span><span class="end-who">${x.who}</span><span class="end-eq">${x.eq}</span><span class="end-eff">${x.eff}</span></div>`).join('')||'<p class="sub">本局没有发生反应</p>'}</div>
+<p class="end-flaskline">终局瓶中：${[...flask.ions.map(k=>SPEC[k]||C[k][0]),...flask.ppt.map(p=>p+'↓')].join(' · ')||'一瓶清水'}</p>
+<div class="end-btns"><button class="btn go big" id="end-again">再来一局</button>
+<button class="btn big" id="end-atlas">✦ 反应图鉴</button>
+<button class="btn big" id="end-home">⌂ 回首页</button></div></div>`;
+$('ov').style.display='flex';
+$('end-again').onclick=()=>{$('ov').style.display='none';start()};
+$('end-atlas').onclick=()=>{renderAtlas();$('atlas').style.display='flex'};
+$('end-home').onclick=()=>{$('ov').style.display='none';$('home').style.display='flex';busy=true};
+if(win){burst('flash',W/2,H/3);burst('crystal',W/2,H/2,2)}return true}
 function status(w,el){if(w.r&&w.hp>0){const got=Math.min(60-w.hp,4);w.hp+=got;w.r--;if(got){float(el,'回复 +'+got,'#8ff5a8');burst('water',...mid($(el)),.3)}}if(w.b){w.hp-=w.b;float(el,'灼烧 −'+w.b,'#ffb347');burst('fire',...mid($(el)),.3);w.b--}if(w.p){w.hp-=w.p;float(el,'中毒 −'+w.p,'#b7e34b');burst('gas',...mid($(el)),.3);w.p--}render()}
 async function foeTurn(){busy=true;banner('对手回合','','#ff6a5a',900);render();foe.s=0;status(foe,'foe');await wait(900);if(over())return;
 const pool=foe.hand.filter(c=>C[c.k][3]==foe.intent);
