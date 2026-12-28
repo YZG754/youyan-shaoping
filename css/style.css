@@ -21,7 +21,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
 .mol{display:flex;margin-bottom:4px}.mol i{width:15px;height:15px;margin:0 -2px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,var(--a) 45%,#000 130%);box-shadow:0 2px 4px #0008}.mol i:nth-child(even){transform:translateY(-5px)}
 #msg{min-height:40px;color:var(--mute)}
 #hand{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;min-height:100px}
-.card{position:relative;width:66px;height:96px;border-radius:10px;border:1px solid #ffffff55;cursor:pointer;color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,hsl(var(--h) 62% 48%),hsl(var(--h) 65% 17%));box-shadow:inset 0 1px 0 #fff6,0 6px 14px #0007;text-shadow:0 1px 3px #000a;transition:transform .2s,box-shadow .2s;animation:in .35s backwards}
+.card{position:relative;width:66px;height:96px;border-radius:10px;border:1px solid #ffffff55;cursor:pointer;color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,hsl(var(--h) 62% 48%),hsl(var(--h) 65% 17%));box-shadow:inset 0 1px 0 #fff6,0 6px 14px #0007;text-shadow:0 1px 3px #000a;transition:transform .2s,box-shadow .2s}
 .card b{font:700 19px Georgia,serif}.card small{font-size:11px;opacity:.85}
 .card:hover{transform:translateY(-8px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.06);z-index:2}
 .card.sel{transform:translateY(-10px);box-shadow:0 0 0 2px var(--gold),0 0 20px var(--gold)}
@@ -136,3 +136,17 @@ body.rough .card::before{opacity:.28}
 #flask.pick i:not(.ppt){cursor:pointer;box-shadow:0 0 10px var(--gold);border-color:var(--gold);padding:4px 10px}
 #flask{pointer-events:auto;position:relative;z-index:3}
 #ctl .btn{padding:12px 9px}
+
+
+/* 丝滑拿牌：只动选中的牌，邻牌轻轻让开，不整手重播入场 */
+#hand{perspective:900px}
+#hand .card{will-change:transform;backface-visibility:hidden;transition:transform .48s cubic-bezier(.22,1,.36,1),box-shadow .48s cubic-bezier(.22,1,.36,1),margin-left .48s cubic-bezier(.22,1,.36,1),filter .48s ease}
+#hand .card::after{animation:none;opacity:.38;background-position:100% 0}
+#hand .card.near{transform:rotate(var(--a)) translateY(5px) scale(.985);filter:brightness(.9) saturate(.94)}
+#hand .card.sel{animation:none;transform:rotate(calc(var(--a)*.32)) translateY(-36px) scale(1.07);filter:brightness(1.08);box-shadow:0 0 0 2px var(--gold),0 20px 36px rgba(0,0,0,.55),0 0 30px rgba(241,199,107,.5)}
+#hand .card.sel::after{animation:shine 1.7s ease .08s 1;opacity:.8}
+#hand .card:active{transform:rotate(var(--a)) translateY(-7px) scale(.985)}
+#hand .card.sel:active{transform:rotate(calc(var(--a)*.32)) translateY(-32px) scale(1.035)}
+#hand .card.deal{animation:deal .68s cubic-bezier(.22,1,.36,1) backwards}
+@keyframes deal{from{opacity:0;transform:translate(92px,-148px) rotate(17deg) rotateY(68deg) scale(.7)}60%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#hand .card{transition:none}}
