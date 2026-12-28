@@ -204,6 +204,7 @@ body.rough .card::before{opacity:.28}
 #quest{font-size:11px}
 #ctl{width:92px;opacity:.94}
 #ctl .btn{padding:8px 4px;font-size:12.5px;background:#14100cd9}
+#ctl .btn.go{background:linear-gradient(180deg,#e8c77a,#b8913f);color:#2a1c08}
 #hand{padding-bottom:8px;margin-top:auto}
 #app{justify-content:flex-end}
 }
