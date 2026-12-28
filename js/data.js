@@ -15,7 +15,7 @@ const SYNTH={H2SO4:['H','H','SO4'],HCl:['H','Cl'],NaOH:['Na','OH'],NaCl:['Na','C
 const synthOf=keys=>Object.keys(SYNTH).find(k=>SYNTH[k].length==keys.length&&[...SYNTH[k]].sort().join()==[...keys].sort().join());
 const SPEC={Na:'Na⁺',Zn:'Zn²⁺'};
 const POOL='H H H OH OH OH Ag Ag Ba Ba Ca Ca Cu Cu Fe NH4 Cl Cl Cl SO4 SO4 CO3 CO3 CO3 I Na Zn EV EV FL FL NaCl NaCl NaCl NaOH NaOH HCl HCl H2SO4 Na2CO3 Na2CO3 BaCl2 AgNO3 CuSO4 CaCl2 FeCl3 KI NH4Cl CO2 CO2 K NO3 NO3 Mg Mg Al Al Pb Pb S S SO3 SO3 HCO3 HCO3 SCN SCN PO4 PO4'.split(' ');
-const atoms=k=>k=='EV'||k=='FL'?[]:[...k.matchAll(/([A-Z][a-z]?)(\d?)/g)].flatMap(m=>Array(+m[2]||1).fill(m[1]));
+const atoms=k=>/^(EV|FL|HT|IG|HI|CAT|LT|EL|ICE)$/.test(k)?[]:[...k.matchAll(/([A-Z][a-z]?)(\d?)/g)].flatMap(m=>Array(+m[2]||1).fill(m[1]));
 // 离子反应：[离子a, 离子b, 方程式, 效果, 沉淀, 沉淀颜色, 特效]
 const IR=[
 ['H','OH','H⁺+OH⁻ → H₂O',{h:10},'','','water'],
@@ -90,30 +90,29 @@ IR.push(
 ['Al','SO3','2Al³⁺+3SO₃²⁻+3H₂O → 2Al(OH)₃↓+3SO₂↑',{d:9,p:2},'Al(OH)₃','#e6f0ee','gas'],
 ['Ag','HCO3','2Ag⁺+2HCO₃⁻ → Ag₂CO₃↓+CO₂↑+H₂O',{d:8,q:1},'Ag₂CO₃','#f3e7b0','bubble'],
 ['Fe','I','2Fe³⁺+2I⁻ → 2Fe²⁺+I₂',{d:9,b:2},'','','boom']);
+// 化学修正：Fe³⁺ 无 FeCO₃；分步反应；氧化还原
+for(let i=IR.length;i--;){const r=IR[i];if(r[4]=='FeCO₃'||(r[0]=='H'&&r[1]=='CO3')||(r[0]=='Cu'&&/CO3/.test(r[1]))||(r[0]=='Fe'&&['S','I','SCN'].includes(r[1])))IR.splice(i,1)}
+IR.push(
+['H','CO3','H⁺+CO₃²⁻ → HCO₃⁻（第一步无气泡）',{s:4},'','','water','HCO3'],
+['H','PO4','H⁺+PO₄³⁻ → HPO₄²⁻',{s:3},'','','water','HPO4'],
+['H','AlO2','AlO₂⁻+H⁺+H₂O → Al(OH)₃↓',{s:6},'Al(OH)₃','#e6f0ee','water'],
+['H','ZnO2','ZnO₂²⁻+2H⁺ → Zn(OH)₂↓',{s:6},'Zn(OH)₂','#eef2f6','water'],
+['Cu','CO3','2Cu²⁺+2CO₃²⁻+H₂O → Cu₂(OH)₂CO₃↓+CO₂↑',{d:9},'Cu₂(OH)₂CO₃','#2f9c78','bubble'],
+['Cu','HCO3','2Cu²⁺+4HCO₃⁻ → Cu₂(OH)₂CO₃↓+3CO₂↑+H₂O',{d:9},'Cu₂(OH)₂CO₃','#2f9c78','bubble'],
+['Fe','S','2Fe³⁺+S²⁻ → 2Fe²⁺+S↓',{d:9},'S','#f2dc5a','flash','Fe2'],
+['Fe','I','2Fe³⁺+2I⁻ → 2Fe²⁺+I₂',{d:9,b:2},'','','boom',['Fe2','I2']],
+['Fe','SO3','2Fe³⁺+SO₃²⁻+H₂O → 2Fe²⁺+SO₄²⁻+2H⁺',{d:8},'','','flash',['Fe2','SO4']],
+['Fe','SCN','Fe³⁺+3SCN⁻ ⇌ Fe(SCN)₃（血红色）',{d:8,b:2},'','','boom','FeSCN'],
+['Fe2','OH','Fe²⁺+2OH⁻→Fe(OH)₂↓，遇O₂变红褐Fe(OH)₃',{d:7,b:1},'Fe(OH)₃','#c8602a','crystal'],
+['Fe2','S','Fe²⁺+S²⁻ → FeS↓',{d:8},'FeS','#26241f','crystal'],
+['Fe2','CO3','Fe²⁺+CO₃²⁻ → FeCO₃↓',{d:7},'FeCO₃','#b8b8a0','crystal']);
+Object.assign(C,{Fe2:['Fe²⁺','亚铁离子',110,'阳'],I2:['I₂','碘',30,'产物'],FeSCN:['Fe(SCN)₃','硫氰化铁',355,'产物'],AlO2:['AlO₂⁻','偏铝酸根',190,'阴'],ZnO2:['ZnO₂²⁻','锌酸根',200,'阴'],HPO4:['HPO₄²⁻','磷酸一氢根',40,'阴']});
 // 酸溶解沉淀：沉淀被 H⁺ 吃掉并放回离子
 const DIS={'Mg(OH)₂':['Mg','Mg(OH)₂+2H⁺ → Mg²⁺+2H₂O'],'Al(OH)₃':['Al','Al(OH)₃+3H⁺ → Al³⁺+3H₂O'],'CaCO₃':['Ca','CaCO₃+2H⁺ → Ca²⁺+H₂O+CO₂↑'],'BaCO₃':['Ba','BaCO₃+2H⁺ → Ba²⁺+H₂O+CO₂↑'],'Cu(OH)₂':['Cu','Cu(OH)₂+2H⁺ → Cu²⁺+2H₂O'],'Fe(OH)₃':['Fe','Fe(OH)₃+3H⁺ → Fe³⁺+3H₂O'],'PbCO₃':['Pb','PbCO₃+2H⁺ → Pb²⁺+H₂O+CO₂↑'],'MgCO₃':['Mg','MgCO₃+2H⁺ → Mg²⁺+H₂O+CO₂↑'],'ZnCO₃':['Zn','ZnCO₃+2H⁺ → Zn²⁺+H₂O+CO₂↑'],'Zn(OH)₂':['Zn','Zn(OH)₂+2H⁺ → Zn²⁺+2H₂O'],'Pb(OH)₂':['Pb','Pb(OH)₂+2H⁺ → Pb²⁺+2H₂O']};
 const SALT={'Ag SO4':'Ag₂SO₄','Ba Cl':'BaCl₂','Ba I':'BaI₂','Ca Cl':'CaCl₂','Ca SO4':'CaSO₄','Ca I':'CaI₂','Cu Cl':'CuCl₂','Cu SO4':'CuSO₄','Fe Cl':'FeCl₃','Fe SO4':'Fe₂(SO₄)₃','NH4 Cl':'NH₄Cl','NH4 SO4':'(NH₄)₂SO₄','NH4 I':'NH₄I','Na Cl':'NaCl','Na SO4':'Na₂SO₄','Na CO3':'Na₂CO₃','Na I':'NaI','Zn Cl':'ZnCl₂','Zn SO4':'ZnSO₄','Zn I':'ZnI₂','K Cl':'KCl','K SO4':'K₂SO₄','K CO3':'K₂CO₃','K I':'KI','K NO3':'KNO₃','Na NO3':'NaNO₃','Ag NO3':'AgNO₃','Ba NO3':'Ba(NO₃)₂','Ca NO3':'Ca(NO₃)₂','Cu NO3':'Cu(NO₃)₂','Fe NO3':'Fe(NO₃)₃','NH4 NO3':'NH₄NO₃','Zn NO3':'Zn(NO₃)₂'};
 Object.assign(SALT,{'Mg Cl':'MgCl₂','Mg SO4':'MgSO₄','Mg NO3':'Mg(NO₃)₂','Al Cl':'AlCl₃','Al SO4':'Al₂(SO₄)₃','Al NO3':'Al(NO₃)₃','Pb NO3':'Pb(NO₃)₂',
 'K S':'K₂S','Na S':'Na₂S','K SO3':'K₂SO₃','Na SO3':'Na₂SO₃','K HCO3':'KHCO₃','Na HCO3':'NaHCO₃','K SCN':'KSCN','Na SCN':'NaSCN','NH4 SCN':'NH₄SCN','K PO4':'K₃PO₄','Na PO4':'Na₃PO₄'});
-const isAnion=k=>['OH','Cl','SO4','CO3','I','NO3','S','SO3','HCO3','SCN','PO4'].includes(k);
+Object.assign(DIS,{'Ag₂CO₃':['Ag','Ag₂CO₃+2H⁺ → 2Ag⁺+H₂O+CO₂↑'],'CaSO₃':['Ca','CaSO₃+2H⁺ → Ca²⁺+H₂O+SO₂↑'],'BaSO₃':['Ba','BaSO₃+2H⁺ → Ba²⁺+H₂O+SO₂↑'],'Ca(OH)₂':['Ca','Ca(OH)₂+2H⁺ → Ca²⁺+2H₂O'],'Ca₃(PO₄)₂':['Ca','Ca₃(PO₄)₂+4H⁺ → 3Ca²⁺+2H₂PO₄⁻'],'Cu₂(OH)₂CO₃':['Cu','Cu₂(OH)₂CO₃+4H⁺ → 2Cu²⁺+CO₂↑+3H₂O'],'FeS':['Fe2','FeS+2H⁺ → Fe²⁺+H₂S↑'],'FeCO₃':['Fe2','FeCO₃+2H⁺ → Fe²⁺+H₂O+CO₂↑']});
+Object.assign(SALT,{'Na AlO2':'NaAlO₂','K AlO2':'KAlO₂','Na ZnO2':'Na₂ZnO₂','K ZnO2':'K₂ZnO₂','Na HPO4':'Na₂HPO₄','K HPO4':'K₂HPO₄','Fe2 SO4':'FeSO₄'});
+const isAnion=k=>['AlO2','ZnO2','HPO4','SiO3','Br','CrO4','Cr2O7','HSO3','ClO','NO2i','OH','Cl','SO4','CO3','I','NO3','S','SO3','HCO3','SCN','PO4'].includes(k);
 const text=e=>[e.d&&`伤害 ${e.d}`,e.s&&`护盾 ${e.s}`,e.h&&`治疗 ${e.h}`,e.b&&`灼烧 ${e.b}`,e.p&&`中毒 ${e.p}`,e.r&&`持续回复 ${e.r} 回合`,e.q&&'夺牌 1'].filter(Boolean).join('，');
-// 纯计算：投入一张牌后烧瓶的变化
-function resolve(k,f){const ions=[...f.ions],ppt=[...f.ppt],steps=[];
-const take=x=>ions.splice(ions.indexOf(x),1);
-const add=x=>{
-if(x=='H'){const i=ppt.findIndex(p=>DIS[p]);if(i>=0&&!['OH','CO3','HCO3','S','SO3'].some(a=>ions.includes(a))){const[back,eq]=DIS[ppt[i]];ppt.splice(i,1);steps.push({eq,e:{d:6},fx:'bubble'});add(back);return}}
-const r=IR.find(r=>r[0]==x&&ions.includes(r[1])||r[1]==x&&ions.includes(r[0]));
-if(!r){ions.push(x);return}
-take(r[0]==x?r[1]:r[0]);if(r[4])ppt.push(r[4]);steps.push({eq:r[2],e:r[3],fx:r[6],col:r[5]});if(r[7])add(r[7])};
-if(k=='Na'){steps.push({eq:'2Na+2H₂O → 2Na⁺+2OH⁻+H₂↑',e:{d:6},fx:'boom'});ions.push('Na');add('OH')}
-else if(k=='Zn'){if(ions.includes('Cu')){take('Cu');ions.push('Zn');steps.push({eq:'Zn+Cu²⁺ → Zn²⁺+Cu',e:{d:7,s:6},fx:'flash'})}
-else if(ions.includes('H')){take('H');ions.push('Zn');steps.push({eq:'Zn+2H⁺ → Zn²⁺+H₂↑',e:{d:9},fx:'bubble'})}
-else if(ions.includes('Ag')){take('Ag');ions.push('Zn');steps.push({eq:'Zn+2Ag⁺ → Zn²⁺+2Ag',e:{d:10},fx:'flash'})}}
-else if(COMP[k]){if(k=='NaCl')steps.push({eq:'NaCl → Na⁺+Cl⁻',e:{h:8},fx:'water'});COMP[k].forEach(add)}
-else if(k=='CO2'){if(ions.includes('OH')){take('OH');steps.push({eq:'CO₂+2OH⁻ → CO₃²⁻+H₂O',e:{s:6,r:1},fx:'bubble'});add('CO3')}}
-else if(k=='EV'){const out=[];for(;;){let pair;for(const an of ions.filter(isAnion)){const cat=ions.find(x=>SALT[x+' '+an]);if(cat){pair=[cat,an];break}}if(!pair)break;out.push(SALT[pair.join(' ')]);pair.forEach(take)}
-if(out.length)steps.push({eq:'—Δ→ '+out.join('  '),e:{s:6*out.length,d:2*out.length,h:out.includes('NaCl')?5:0},fx:'crystal',col:'#cfe8ff',evap:1})}
-else if(k=='FL'){if(ppt.length){steps.push({eq:'▽ '+ppt.join('  '),e:{d:5*ppt.length},fx:'water',filter:1});ppt.length=0}}
-else add(k);
-while(ions.length>10){const i=ions.findIndex(x=>x=='Na'||x=='K'||x=='NO3');ions.splice(Math.max(0,i),1)}while(ppt.length>6)ppt.shift();
-return{ions,ppt,steps}}
