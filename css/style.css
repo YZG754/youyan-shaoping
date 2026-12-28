@@ -155,3 +155,28 @@ body.rough .card::before{opacity:.28}
 /* 多选预反应：顺序角标 */
 #hand .card .ord{position:absolute;top:4px;right:4px;z-index:3;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#190f02;font:800 12px/20px system-ui;text-align:center;box-shadow:0 2px 6px #000a;display:none}
 #hand .card.sel .ord{display:block}
+
+
+/* 首页 / 设置 */
+.ov.home{inset:0;max-width:none;margin:0;border:0;border-radius:0;background:radial-gradient(ellipse at 50% 38%,transparent 30%,#020304cc 82%);display:flex;align-items:center;justify-content:center;z-index:10;overflow:auto}
+.home-box{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px 18px;text-align:center;max-width:min(92vw,420px)}
+.home-box h1{font:700 clamp(40px,9vw,64px) Georgia,"PingFang SC",serif;color:#f4ead6;text-shadow:0 0 26px #3fe0d088,0 3px 8px #000;letter-spacing:.08em}
+.home-box h1.small{font-size:32px}
+.home-box .sub,.home-box .tip{color:#d8c9a6;text-shadow:0 1px 4px #000;font-size:13px}
+.btn.big{width:min(300px,80vw);padding:13px 18px;font-size:16px;border-radius:12px}
+/* 横屏排版优化：牌缩小、按钮列靠右、提示不挡对手 */
+@media(orientation:landscape) and (max-height:600px){
+:root{--cw:clamp(42px,min(8.5vw,17vh),62px)}
+#app{gap:2px;padding:4px max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left))}
+#foe,#me{width:27%;padding:4px 10px;font-size:12px}
+#mid{gap:2px}
+#pot{font-size:12px;padding:3px 14px}
+#msg{font-size:12px;min-height:0;max-width:74%}
+#flask i{font-size:11px;padding:0 6px}
+#hand{width:calc(100% - 122px);margin:0 auto 0 0;padding-bottom:20px;min-height:calc(var(--cw)*1.42 + 36px)}
+#ctl{width:108px}
+#ctl .btn{width:100%;padding:9px 6px;font-size:13px}
+.home-box{gap:8px;padding:10px}
+.home-box h1{font-size:38px}
+.btn.big{padding:9px 14px;font-size:14px;width:min(260px,70vw)}
+}
