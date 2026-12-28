@@ -208,3 +208,35 @@ body.rough .card::before{opacity:.28}
 #hand{padding-bottom:8px;margin-top:auto}
 #app{justify-content:flex-end}
 }
+
+
+/* 反应图鉴 */
+.atlas-box{width:min(920px,94vw);max-height:94dvh;display:flex;flex-direction:column;gap:12px;padding:20px 18px 16px;border-radius:18px;
+background:linear-gradient(165deg,#171226e8,#0a0f1cf2 55%,#0d1a24f2);border:1px solid #c9a45c66;
+box-shadow:0 0 0 1px #0009,0 24px 60px #000c,inset 0 1px 0 #ffe9b833;backdrop-filter:blur(8px)}
+.atlas-head{text-align:center;display:flex;flex-direction:column;align-items:center;gap:7px}
+.atlas-orn{color:#c9a45c;letter-spacing:.6em;font-size:11px;text-indent:.6em}
+#atlas-q{width:min(480px,88%);padding:10px 16px;border-radius:99px;border:1px solid #c9a45c55;background:#060a14cc;color:#f0e6cc;font:inherit;text-align:center;outline:none}
+#atlas-q:focus{border-color:#e8c77a;box-shadow:0 0 0 3px #e8c77a33}
+.atlas-tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.atlas-tabs .tab{padding:5px 14px;border-radius:99px;border:1px solid #ffffff2a;background:#ffffff0d;color:#d8c9a6;font:inherit;font-size:12.5px;cursor:pointer;transition:.25s}
+.atlas-tabs .tab.on{background:linear-gradient(180deg,#e8c77a,#b8913f);color:#2a1c08;border-color:#e8c77a;font-weight:700}
+.atlas-grid{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;padding:2px;scrollbar-width:thin}
+.atlas-card{position:relative;padding:13px 14px 11px;border-radius:13px;border:1px solid #ffffff1f;
+background:linear-gradient(155deg,#ffffff12,#ffffff04 60%);transition:transform .25s,border-color .25s,box-shadow .25s}
+.atlas-card:hover{transform:translateY(-2px);border-color:#c9a45c88;box-shadow:0 10px 24px #0009}
+.atlas-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.atlas-chips .plus{color:#c9a45c;font-weight:700}
+.chip{display:inline-flex;align-items:baseline;gap:5px;padding:2px 10px;border-radius:99px;font:700 13px Georgia,serif;color:#fff;
+background:linear-gradient(160deg,hsl(var(--h) 55% 42%),hsl(var(--h) 60% 20%));border:1px solid hsl(var(--h) 70% 65%/.6);text-shadow:0 1px 2px #000a}
+.chip small{font:400 10px system-ui;opacity:.85}
+.ppt-dot{margin-left:auto;width:14px;height:14px;border-radius:50%;border:1px solid #fff9;box-shadow:0 0 8px #fff5}
+.atlas-eq{font:700 14.5px Georgia,"PingFang SC",serif;color:#f4ead6;line-height:1.45}
+.atlas-eff{margin-top:5px;font-size:12.5px;color:#9ff5e4}
+.atlas-cat{position:absolute;right:10px;bottom:9px;font-size:10px;color:#c9a45c;border:1px solid #c9a45c55;padding:0 7px;border-radius:99px}
+#atlas-close{align-self:center}
+@media(orientation:landscape) and (max-height:600px){.atlas-box{max-height:96dvh;padding:10px 14px 8px;gap:6px}
+.atlas-orn,.atlas-head .sub{display:none}.atlas-head{gap:4px}.atlas-head h1{font-size:22px}
+#atlas-q{padding:5px 14px}.atlas-tabs .tab{padding:2px 11px}
+.atlas-card{padding:9px 12px 8px}#atlas-close{padding:6px 14px;font-size:13px}
+.atlas-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
