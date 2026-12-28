@@ -240,3 +240,33 @@ background:linear-gradient(160deg,hsl(var(--h) 55% 42%),hsl(var(--h) 60% 20%));b
 #atlas-q{padding:5px 14px}.atlas-tabs .tab{padding:2px 11px}
 .atlas-card{padding:9px 12px 8px}#atlas-close{padding:6px 14px;font-size:13px}
 .atlas-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
+
+
+/* 结算页 */
+#ov{inset:0;max-width:none;margin:0;border:0;border-radius:0;z-index:12;align-items:center;justify-content:center;
+background:radial-gradient(ellipse at 50% 38%,transparent 25%,#020304d9 85%);overflow:auto}
+.end-box{width:min(560px,92vw);text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;
+padding:28px 24px 22px;border-radius:18px;border:1px solid #c9a45c66;backdrop-filter:blur(8px);
+background:linear-gradient(165deg,#171226e8,#0a0f1cf2 55%,#0d1a24f2);box-shadow:0 24px 60px #000c,inset 0 1px 0 #ffe9b833;
+animation:endIn .6s cubic-bezier(.22,1,.36,1)}
+@keyframes endIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.end-flask{font-size:52px;line-height:1;filter:drop-shadow(0 0 18px #3fe0d088)}
+.end-box.lose .end-flask{filter:drop-shadow(0 0 18px #ff5a4a66)}
+.end-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.end-stat{padding:10px 4px;border-radius:12px;border:1px solid #ffffff1f;background:#ffffff0a}
+.end-stat b{display:block;font:800 22px Georgia,serif;color:#f1c76b}
+.end-stat span{font-size:11px;color:#cbbd9d}
+.end-flaskline{font-size:12.5px;color:#9fb8c8;line-height:1.6}
+.end-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+@media(max-width:520px){.end-stats{grid-template-columns:repeat(2,1fr)}}
+
+.end-review{width:100%;max-height:32dvh;overflow-y:auto;text-align:left;border:1px solid #ffffff1f;border-radius:12px;background:#060a14aa;padding:8px 10px;scrollbar-width:thin}
+.end-review-head{text-align:center;color:#c9a45c;font-size:12px;letter-spacing:.25em;margin-bottom:6px}
+.end-row{display:flex;gap:7px;align-items:baseline;padding:4px 2px;border-bottom:1px solid #ffffff0d;font-size:12.5px}
+.end-row:last-child{border-bottom:0}
+.end-no{color:#8a7a55;font:700 11px Georgia,serif;min-width:18px;text-align:right}
+.end-who{flex:none;font-size:11px;padding:0 7px;border-radius:99px;border:1px solid}
+.end-row.mine .end-who{color:#8ff5a8;border-color:#8ff5a866}
+.end-row.foe .end-who{color:#ff9a8a;border-color:#ff9a8a66}
+.end-eq{flex:1;font-family:Georgia,"PingFang SC",serif;color:#f4ead6}
+.end-eff{color:#9ff5e4;font-size:11.5px;white-space:nowrap}
