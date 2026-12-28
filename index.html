@@ -9,7 +9,9 @@
 <script defer src="vendor/three.min.js"></script>
 <script defer src="js/scene.js"></script>
 <script defer src="js/data.js"></script>
+<script defer src="js/chem.js"></script>
 <script defer src="js/audio.js"></script>
+<script defer src="js/modes.js"></script>
 <script defer src="js/game.js"></script>
 </head><body>
 <div id="dark"></div><div id="blood"></div><div id="flash"></div><div id="banner"></div><canvas id="fx"></canvas>
@@ -18,15 +20,17 @@
 <div id="mid"><div id="stage"></div><div id="flask"></div><div id="pot"></div><div id="msg"></div><div id="quest"></div></div>
 <div class="who" id="me"></div>
 <div id="hand"></div>
-<div id="ctl"><button class="btn go" id="go">投入反应</button><button class="btn" id="drop">滴管 1</button><button class="btn" id="end">结束回合</button><button class="btn" id="set">⚙ 设置</button></div>
+<div id="ctl"><button class="btn go" id="go">投入反应</button><button class="btn" id="ex">适量</button><button class="btn" id="drop">滴管 1</button><button class="btn" id="swap">换牌</button><button class="btn" id="dump">倒瓶</button><button class="btn" id="end">结束回合</button><button class="btn" id="set">⚙</button></div>
 </div>
 <div class="ov" id="ov"></div>
+<div class="ov home" id="menu" style="display:none"></div>
 <div class="ov home" id="home"><div class="home-box">
-<h1>幽焰烧瓶</h1><p class="sub">化学反应卡牌对战 · 离子会留在瓶里，谁引发反应，效果归谁</p>
-<button class="btn go big" id="home-start">开始对局</button>
+<h1>幽焰烧瓶</h1><p class="sub">物质会留在瓶里 · 谁引发反应，效果归谁</p>
+<button class="btn go big" id="home-story">剧情模式</button>
+<button class="btn go big" id="home-free">自由对战</button>
 <button class="btn big" id="home-atlas">✦ 反应图鉴</button>
 <button class="btn big" id="home-set">⚙ 设置</button>
-<p class="tip">连选 2–3 张离子牌可预反应后一起投入（耗 2 行动）</p>
+<p class="tip">连选离子牌可预反应 · 切换“过量”会改变产物</p>
 </div></div>
 <div class="ov home" id="atlas" style="display:none"><div class="atlas-box">
 <div class="atlas-head"><div class="atlas-orn">✦ ✦ ✦</div><h1 class="small">反应图鉴</h1>
