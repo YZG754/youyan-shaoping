@@ -227,13 +227,13 @@ parts=parts.filter(p=>{p.t+=dt;if(p.t<0){p.m.visible=false;return true}p.m.visib
 p.v.y+=p.g*dt;p.m.position.addScaledVector(p.v,dt);if(p.floor&&p.m.position.y<-1.55){p.m.position.y=-1.55;p.v.set(0,0,0)}
 if(p.ring){p.m.scale.setScalar(.4+p.grow*(1-(1-q)**3))}else if(p.spike){p.m.scale.setScalar(Math.min(1,p.t*5))}else if(p.m.isSprite)p.m.scale.setScalar(p.s*(1+p.grow*q)*Math.min(1,.2+p.t*8));
 p.m.material.opacity=p.a*(p.line?(Math.random()<.3?0:1-q):Math.min(1,(1-q)*2));return true})};
-const wax=std({color:0xd8caa6,roughness:.55,emissive:0x2a1606});
+const wax=std({color:0x8f7f63,roughness:.85,emissive:0x140b04});
 const candles=[[-1.05,-2.55,.75],[1.15,-2.6,.55],[-2.15,.25,.5],[2.15,.35,.65]].map(([x,z,h],i)=>{const y=-1.68;
 add(new T.CylinderGeometry(.11,.13,h,24),wax,x,y+h/2,z);
 for(let k=0;k<6;k++){const a=k*1.7+i;add(new T.SphereGeometry(.035,8,8),wax,x+Math.cos(a)*.11,y+h-rnd(.08)-.08,z+Math.sin(a)*.11).scale.y=2.6}
 const f=new T.Sprite(new T.SpriteMaterial({map:soft,color:0xffa030,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));f.position.set(x,y+h+.14,z);sc.add(f);
-const halo2=new T.Sprite(f.material.clone());halo2.material.opacity=.22;halo2.position.copy(f.position);halo2.scale.setScalar(1.3);sc.add(halo2);
-const l=i<3?new T.PointLight(0xff8a2a,.65,3.6,1.8):null;if(l){l.position.set(x,y+h+.3,z);sc.add(l)}return{f,halo2,l,p:i*2.3}});
+const halo2=new T.Sprite(f.material.clone());halo2.material.opacity=.11;halo2.position.copy(f.position);halo2.scale.setScalar(.85);sc.add(halo2);
+const l=i<3?new T.PointLight(0xff8a2a,.42,3.2,1.8):null;if(l){l.position.set(x,y+h+.3,z);sc.add(l)}return{f,halo2,l,p:i*2.3}});
 const bone=std({color:0xbfb496,roughness:.7}),hole=new T.MeshBasicMaterial({color:0x050302});
 const skull=new T.Group();skull.position.set(1.05,-1.42,-1.85);skull.rotation.y=-.35;sc.add(skull);
 add(new T.SphereGeometry(.25,32,24),bone,0,.06,0,skull).scale.set(1,.95,1.05);add(new T.BoxGeometry(.24,.13,.2),bone,0,-.17,.08,skull);
@@ -244,7 +244,7 @@ const iron=std({color:0x3a3a40,metalness:.85,roughness:.45});
 const mists=Array.from({length:16},(_,i)=>{const m=new T.Sprite(new T.SpriteMaterial({map:soft,color:i%3?0x44506a:0x3a5a48,transparent:true,opacity:.1,depthWrite:false}));m.position.set(rnd(19),-1.5+Math.random()*.5,-6+Math.random()*7);m.scale.set(2.6+Math.random()*2,.9,1);m.userData.v=.08+Math.random()*.18;sc.add(m);return m});
 let nextBolt=7000,boltT=0;
 mood=function(dt,now){const s2=now/1000;
-candles.forEach(c=>{const k=1+Math.sin(s2*13+c.p)*.08+Math.sin(s2*31+c.p*3)*.06+(Math.random()<.03?-.25:0);c.f.scale.set(.2*k,.42*k,1);c.halo2.scale.setScalar(1.3*k);if(c.l)c.l.intensity=.65*k});
+candles.forEach(c=>{const k=1+Math.sin(s2*13+c.p)*.08+Math.sin(s2*31+c.p*3)*.06+(Math.random()<.03?-.25:0);c.f.scale.set(.2*k,.42*k,1);c.halo2.scale.setScalar(.85*k);if(c.l)c.l.intensity=.42*k});
 mists.forEach(m=>{m.position.x+=m.userData.v*dt;if(m.position.x>10)m.position.x=-10});
 spot.position.x=Math.sin(s2*.8)*.55;spot.target.position.x=-Math.sin(s2*.8)*.35;
 if(now>nextBolt){boltT=.5;nextBolt=now+9000+Math.random()*12000;thunder()}
