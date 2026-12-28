@@ -1,4 +1,4 @@
-// 音频：真实采样音效（CC0，见 README 映射表）+ BGM《余温》
+// 音频：真实采样音效（CC0，见 README 映射表）+ BGM 三首轮播（Kevin MacLeod，CC BY 4.0，见 README）
 // 加载策略：首屏零音频请求；首次交互后并行预载小音效（合计约 250KB），
 // 音乐 preload=none 流式播放不预载全曲。file:// 双击可用（普通 Audio 相对路径）。
 let mute = false; try { mute = localStorage.getItem('mute') == '1' } catch (e) {}
@@ -18,9 +18,15 @@ function startAudio() {
   if (audioReady) { if (!mute && music && music.paused) music.play().catch(()=>{}); return; }
   audioReady = true;
   preloadSfx();
-  music = makeAudio('assets/music/yuwen.mp3', 0.32, true);   // 《余温》循环，压低不盖音效
+  // BGM 三首轮播：随机起播、播完切下一首，各首音量按响度对齐不盖音效
+  const tracks=[['goblin-king',.5],['oppressive-gloom',.28],['mystery-bazaar',.4]];
+  let ti=Math.random()*tracks.length|0;
+  const playTrack=()=>{music=makeAudio('assets/music/'+tracks[ti][0]+'.mp3',tracks[ti][1],false);
+    music.onended=()=>{ti=(ti+1)%tracks.length;playTrack();if(!mute)music.play().catch(()=>{})};
+    if(!mute)music.play().catch(()=>{})};
+  playTrack();
   amb = makeAudio('assets/sfx/ambience.mp3', 0.10, true);    // 实验室环境底噪，极低
-  if (!mute) { music.play().catch(()=>{}); amb.play().catch(()=>{}); }
+  if (!mute) { amb.play().catch(()=>{}); }
 }
 addEventListener('pointerdown', startAudio);
 function sfx(n) {
