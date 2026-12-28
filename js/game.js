@@ -102,7 +102,7 @@ if(!out.steps.length){flask={ions:out.ions,ppt:out.ppt};showFlask();$('msg').tex
 let n=0;for(const st of out.steps){const m=[1,1.5,2][Math.min(w.chain,2)],e={...st.e},type=st.fx;w.chain++;if(e.d)e.d=Math.round(e.d*m);
 if(n++||m>1){float('pot',m>1?'连锁 ×'+m:'连锁反应！','#ffd36a');await wait(500)}
 $('msg').textContent=(mine?'':'对手：')+st.eq;burst(type,x,y);sfx(type);flash(type);if(S)S.fx(type,st.col);if(st.evap&&S)S.fx('steam');
-banner(st.eq,(mine?'':'对手 · ')+text(e),mine?'#f4ead6':'#ff9a8a');navigator.vibrate&&navigator.vibrate(type=='boom'?[60,40,90]:30);
+banner(st.eq,(mine?'':'对手 · ')+text(e),mine?'#f4ead6':'#ff9a8a');navigator.vibrate&&vibOn&&navigator.vibrate(type=='boom'?[60,40,90]:30);
 if(e.d){document.body.classList.remove('shake');document.body.offsetWidth;document.body.classList.add('shake')}
 await wait(350);
 if(e.d)hurt(o,o_,e.d);
@@ -131,4 +131,24 @@ fill(foe);me.s=0;status(me,'me');if(over())return;fill(me);acts=2;me.chain=0;me.
 $('drop').onclick=()=>{if(busy)return;dropping=!dropping;sfx('pick');render()};
 $('go').onclick=async()=>{if(busy||!acts||!sel.length)return;busy=true;await play(me,[...sel]);if(over())return;busy=false;render();if(!acts)foeTurn()};
 $('end').onclick=()=>{if(!busy){sel=[];dropping=false;foeTurn()}};
-start();
+// 首页 / 设置 / 全屏
+const fullToggle=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+else{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
+if(p&&p.catch)p.catch(()=>{});try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}};
+const QNAMES={1:'流畅',1.5:'均衡',2:'高清'};
+function refreshSettings(){$('set-sfx').textContent='音效：'+(sfxOn?'开':'关');
+$('set-music').textContent='音乐：'+(musicOn?'开':'关');
+$('set-vib').textContent='震动：'+(vibOn?'开':'关');
+$('set-quality').textContent='画质：'+(QNAMES[quality]||quality)}
+const openSettings=()=>{refreshSettings();$('settings').style.display='flex'};
+$('set').onclick=openSettings;$('home-set').onclick=openSettings;
+$('set-close').onclick=()=>$('settings').style.display='none';
+$('set-sfx').onclick=()=>{sfxOn=!sfxOn;applyAudioSettings();refreshSettings();sfx('pick')};
+$('set-music').onclick=()=>{musicOn=!musicOn;startAudio();applyAudioSettings();refreshSettings()};
+$('set-vib').onclick=()=>{vibOn=!vibOn;saveSettings();refreshSettings();if(vibOn&&navigator.vibrate)navigator.vibrate(30)};
+$('set-quality').onclick=()=>{quality=quality==1?1.5:quality==1.5?2:1;saveSettings();if(S)S.res(Math.min(quality,devicePixelRatio||1));refreshSettings()};
+$('set-full').onclick=fullToggle;$('home-full').onclick=fullToggle;
+$('set-home').onclick=()=>{$('settings').style.display='none';busy=true;$('home').style.display='flex';render()};
+$('home-start').onclick=()=>{$('home').style.display='none';startAudio();start()};
+if(S)S.res(Math.min(quality,devicePixelRatio||1));
+start();busy=true;$('home').style.display='flex';render();

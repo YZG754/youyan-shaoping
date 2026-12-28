@@ -44,7 +44,7 @@ const atom=n=>new T.Mesh(ball,mats[n]||(mats[n]=new T.MeshPhongMaterial({color:A
 const mol=k=>{const g=new T.Group(),a=atoms(k);a.forEach((n,i)=>{const m=atom(n);m.position.set((i-(a.length-1)/2)*.3,i%2*.24,0);g.add(m)});return g};
 var step,mood;let shown=[],tw=[],kick=0,key='',last=0;
 const pre=pts(240,.11,0xffffff,()=>[0,-2,0]);pre.visible=false;pre.geometry.setAttribute('color',new T.BufferAttribute(new Float32Array(720),3));pre.material.vertexColors=true;pre.material.blending=T.NormalBlending;let npp=0;
-const fit=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;rd.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?58:50;cam.updateProjectionMatrix()};new ResizeObserver(fit).observe(el);fit();
+const fit=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;rd.setSize(w,h);cam.aspect=w/h;const land=w>h;cam.fov=land?44:58;cam.position.set(0,land?3.25:4,land?8.3:9.5);cam.lookAt(0,land?-.85:-.7,0);cam.updateProjectionMatrix()};new ResizeObserver(fit).observe(el);fit();
 const fling=(n,a,b,dur,delay,fade)=>{const m=atom(n);m.visible=false;sc.add(m);tw.push({m,a,b,dur,t:-delay,fade})};
 const V=(x,y,z)=>new T.Vector3(x,y,z),core0=V(0,-.7,0);
 (function loop(now=0){requestAnimationFrame(loop);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;const s=now/1000;
@@ -85,7 +85,8 @@ const weave=sharp(tex(256,256,g=>{g.fillStyle='#808080';g.fillRect(0,0,256,256);
 // 石墙
 const stone=sharp(tex(2048,1024,g=>{g.fillStyle='#07070a';g.fillRect(0,0,2048,1024);for(let r=0;r<8;r++)for(let c=-1;c<9;c++){const x=c*256+(r%2)*128,y=r*128;g.fillStyle=`hsl(${rn(220,250)},${rn(6,12)}%,${rn(14,23)}%)`;g.fillRect(x+4,y+4,248,120);g.fillStyle='#ffffff14';g.fillRect(x+4,y+4,248,3);g.fillStyle='#00000066';g.fillRect(x+4,y+118,248,6);
 for(let i=0;i<5;i++)stain(g,x+rn(20,230),y+rn(20,100),rn(15,60),Math.random()<.3?'rgba(60,90,40,.25)':'rgba(0,0,0,.35)')}specks(g,2048,1024,16000,['#0006','#ffffff12'],4)}));
-add(new T.PlaneGeometry(22,11),std({map:stone,bumpMap:stone,bumpScale:.12,roughness:.95}),0,1.5,-8.2);
+const wallTex=stone.clone();wallTex.wrapS=1000;wallTex.repeat.set(3,1);wallTex.needsUpdate=true;
+add(new T.PlaneGeometry(48,14),std({map:wallTex,bumpMap:wallTex,bumpScale:.12,roughness:.95}),0,2,-8.8);
 add(new T.BoxGeometry(9,.3,8),std({map:wood,bumpMap:wood,bumpScale:.02,roughness:.5,metalness:.08}),0,-1.84,-.6);
 // 桌下：围板、抽屉、横梁、车木桌腿、脚踏杆、地面
 const woodDark=std({map:wood,bumpMap:wood,bumpScale:.02,color:0x8f7460,roughness:.62,metalness:.05});
@@ -122,7 +123,17 @@ add(new T.BoxGeometry(7.5,.16,.14),woodDark,0,-3.92,-3.95);
 add(new T.CylinderGeometry(.045,.045,7.5,14),brass,0,-3.82,2.75).rotation.z=1.5708;
 const underGlow=new T.PointLight(0xffb36b,.55,8);underGlow.position.set(0,-3.1,4.6);sc.add(underGlow);
 const floorTex=wood.clone();floorTex.wrapS=floorTex.wrapT=1000;floorTex.repeat.set(3,2);floorTex.needsUpdate=true;
-add(new T.PlaneGeometry(24,15),std({map:floorTex,bumpMap:floorTex,bumpScale:.03,color:0x6e5a4c,roughness:.8}),0,-4.42,-1).rotation.x=-1.5708;
+floorTex.repeat.set(6,3);
+add(new T.PlaneGeometry(48,20),std({map:floorTex,bumpMap:floorTex,bumpScale:.03,color:0x6e5a4c,roughness:.8}),0,-4.42,-1).rotation.x=-1.5708;
+// 两侧药剂架：横屏填满左右，不再漏黑边
+[-8.4,8.4].forEach(sx=>{const g=new T.Group();g.position.set(sx,-4.42,-3.6);g.rotation.y=sx<0?.42:-.42;sc.add(g);
+add(new T.BoxGeometry(3,6.4,.18),woodDark,0,3.2,-.3,g);
+[-1.45,1.45].forEach(x=>add(new T.BoxGeometry(.16,6.4,.7),woodDark,x,3.2,0,g));
+[0.15,1.75,3.35,4.95,6.35].forEach(y=>add(new T.BoxGeometry(3,.14,.75),woodTrim,0,y,0,g));
+const cols=[0x2f8cff,0xa033c8,0x48c878,0xe2b23a,0xe8603c,0x3fe0d0];
+for(let sh=0;sh<4;sh++)for(let i=0;i<5;i++){const h=.55+((sh*5+i)%3)*.22,c=cols[(sh*5+i)%6];
+add(new T.CylinderGeometry(.16,.18,h,14),std({color:c,roughness:.2,emissive:c,emissiveIntensity:.22}),-1.15+i*.58,.22+sh*1.6+h/2,0,g);
+add(new T.CylinderGeometry(.07,.07,.18,10),woodTrim,-1.15+i*.58,.3+sh*1.6+h,0,g)}});
 add(new T.CircleGeometry(2.7,128),std({map:felt,bumpMap:felt,bumpScale:.008,roughness:.92}),0,-1.68,-.4).rotation.x=-1.5708;
 add(new T.TorusGeometry(2.72,.06,20,160),std({color:0xb8913f,metalness:.85,roughness:.32}),0,-1.67,-.4).rotation.x=-1.5708;
 for(let i=0;i<36;i++){const a=i/36*6.2832;add(new T.SphereGeometry(.035,12,8),std({color:0xf0d488,metalness:.9,roughness:.25}),Math.cos(a)*2.72,-1.61,-.4+Math.sin(a)*2.72)}
@@ -197,12 +208,12 @@ add(new T.SphereGeometry(.25,32,24),bone,0,.06,0,skull).scale.set(1,.95,1.05);ad
 [-1,1].forEach(k=>add(new T.SphereGeometry(.068,16,12),hole,k*.09,.03,.22,skull));add(new T.ConeGeometry(.03,.07,3),hole,0,-.07,.25,skull);
 for(let k=-2;k<=2;k++)add(new T.BoxGeometry(.012,.07,.01),hole,k*.04,-.18,.182,skull);
 const iron=std({color:0x3a3a40,metalness:.85,roughness:.45});
-[-2.2,-1.65,1.75,2.35].forEach((x,i)=>{for(let k=0;k<22-i%2*6;k++){const m=add(new T.TorusGeometry(.09,.022,8,16),iron,x,4.6-k*.14,-4-i%2);m.rotation.y=k%2*1.5708;m.scale.y=1.35}});
-const mists=Array.from({length:16},(_,i)=>{const m=new T.Sprite(new T.SpriteMaterial({map:soft,color:i%3?0x44506a:0x3a5a48,transparent:true,opacity:.1,depthWrite:false}));m.position.set(rnd(9),-1.5+Math.random()*.5,-6+Math.random()*7);m.scale.set(2.6+Math.random()*2,.9,1);m.userData.v=.08+Math.random()*.18;sc.add(m);return m});
+[-8.8,-6.2,-2.2,-1.65,1.75,2.35,6.2,8.8].forEach((x,i)=>{for(let k=0;k<22-i%2*6;k++){const m=add(new T.TorusGeometry(.09,.022,8,16),iron,x,4.6-k*.14,-4-i%2);m.rotation.y=k%2*1.5708;m.scale.y=1.35}});
+const mists=Array.from({length:16},(_,i)=>{const m=new T.Sprite(new T.SpriteMaterial({map:soft,color:i%3?0x44506a:0x3a5a48,transparent:true,opacity:.1,depthWrite:false}));m.position.set(rnd(19),-1.5+Math.random()*.5,-6+Math.random()*7);m.scale.set(2.6+Math.random()*2,.9,1);m.userData.v=.08+Math.random()*.18;sc.add(m);return m});
 let nextBolt=7000,boltT=0;
 mood=function(dt,now){const s2=now/1000;
 candles.forEach(c=>{const k=1+Math.sin(s2*13+c.p)*.08+Math.sin(s2*31+c.p*3)*.06+(Math.random()<.03?-.25:0);c.f.scale.set(.2*k,.42*k,1);c.halo2.scale.setScalar(1.3*k);if(c.l)c.l.intensity=.65*k});
-mists.forEach(m=>{m.position.x+=m.userData.v*dt;if(m.position.x>5.5)m.position.x=-5.5});
+mists.forEach(m=>{m.position.x+=m.userData.v*dt;if(m.position.x>10)m.position.x=-10});
 spot.position.x=Math.sin(s2*.8)*.55;spot.target.position.x=-Math.sin(s2*.8)*.35;
 if(now>nextBolt){boltT=.5;nextBolt=now+9000+Math.random()*12000;thunder()}
 boltT=Math.max(0,boltT-dt);const f=boltT>0&&(boltT>.38||boltT<.24&&boltT>.12)?1:0;dl.intensity=.2+f*2.4;sc.background.setHex(f?0x1a2138:0x030306)};
