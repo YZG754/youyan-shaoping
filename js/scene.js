@@ -33,7 +33,7 @@ const liqM=new T.MeshPhongMaterial({color:0x3fe0d0,emissive:0x0c5a55,transparent
 lathe([[0,-1.55],[1.42,-1.55],[1.5,-1.38],[1,-.5],[0,-.5]],liqM);
 lathe([[0,-1.62],[1.48,-1.62],[1.62,-1.42],[.48,.65],[.48,1.45],[.64,1.56]],new T.MeshPhongMaterial({color:0xbfe9ff,specular:0xffffff,shininess:160,transparent:true,opacity:.2,side:T.DoubleSide,depthWrite:false}));
 const ring=(r,w,y,c,o)=>{const m=new T.Mesh(new T.TorusGeometry(r,w,8,80),new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false}));m.rotation.x=Math.PI/2;m.position.y=y;world.add(m);return m};
-ring(.64,.035,1.56,0xcff6ff,.8);ring(1.55,.02,-1.6,0x9fe8ff,.6);
+ring(.64,.02,1.56,0xcff6ff,.38);ring(1.55,.02,-1.6,0x9fe8ff,.6);
 const halo=[ring(2.1,.015,-1.7,0x3fe0d0,.6),ring(2.5,.008,-1.7,0xf1c76b,.5),ring(2.95,.025,-1.7,0x3f8ad0,.25)];
 for(let i=0;i<24;i++){const d=new T.Mesh(new T.BoxGeometry(.22,.04,.02),new T.MeshBasicMaterial({color:0x6fd8e8}));const a=i/24*6.283;d.position.set(Math.cos(a)*2.3,Math.sin(a)*2.3,0);d.rotation.z=a;halo[0].add(d)}
 const rnd=s=>(Math.random()-.5)*s;
@@ -127,8 +127,9 @@ floorTex.repeat.set(6,3);
 add(new T.PlaneGeometry(48,20),std({map:floorTex,bumpMap:floorTex,bumpScale:.03,color:0x6e5a4c,roughness:.8}),0,-4.42,-1).rotation.x=-1.5708;
 // 两侧药剂架：横屏填满左右，不再漏黑边
 [-8.4,8.4].forEach(sx=>{const g=new T.Group();g.position.set(sx,-4.42,-3.6);g.rotation.y=sx<0?.42:-.42;sc.add(g);
-add(new T.BoxGeometry(3,6.4,.18),woodDark,0,3.2,-.3,g);
-[-1.45,1.45].forEach(x=>add(new T.BoxGeometry(.16,6.4,.7),woodDark,x,3.2,0,g));
+add(new T.BoxGeometry(3,6.4,.18),woodTrim,0,3.2,-.3,g);
+[-1.45,1.45].forEach(x=>add(new T.BoxGeometry(.16,6.4,.7),woodTrim,x,3.2,0,g));
+const sl=new T.PointLight(0xffb060,.5,7,1.6);sl.position.set(0,4.6,1.6);g.add(sl);
 [0.15,1.75,3.35,4.95,6.35].forEach(y=>add(new T.BoxGeometry(3,.14,.75),woodTrim,0,y,0,g));
 const cols=[0x2f8cff,0xa033c8,0x48c878,0xe2b23a,0xe8603c,0x3fe0d0];
 for(let sh=0;sh<4;sh++)for(let i=0;i<5;i++){const h=.55+((sh*5+i)%3)*.22,c=cols[(sh*5+i)%6];
@@ -152,14 +153,45 @@ add(new T.CylinderGeometry(.368,.368,.34,48,1,true,-.85,1.7),std({map:sharp(tex(
 for(let i=0;i<14;i++)stain(k,rn(0,1024),rn(0,384),rn(20,120),'rgba(120,80,30,.28)');specks(k,1024,384,2500,['#6b4a2244','#fff6'],4);
 k.strokeStyle='#4a3218';k.lineWidth=10;k.strokeRect(24,24,976,336);k.lineWidth=3;k.strokeRect(46,46,932,292);
 k.fillStyle='#24170c';k.textAlign='center';k.textBaseline='middle';k.font='bold 170px Georgia,serif';k.fillText(l,512,180);k.font='44px Georgia,serif';k.fillText('✦  REAGENT  ✦',512,300)})),roughness:.75}),0,.42*h,0,g)});
-// 对手
+// 对手：精细模型——高分段曲面、斗篷褶皱、兜帽滚边、弯曲手臂、手指、织纹布料
 const opp=new T.Group();opp.position.z=-5;sc.add(opp);
-const cloth=std({color:0x262d3e,roughness:.95,side:2,bumpMap:weave,bumpScale:.025}),skin=std({color:0x6e4c3a,roughness:.8});
-add(new T.LatheGeometry([[0,-2.4],[1.7,-2.4],[1.55,0],[1.25,.85],[.4,1.3],[0,1.35]].map(p=>new T.Vector2(...p)),32),cloth,0,0,0,opp).scale.z=.6;
-add(new T.SphereGeometry(.56,24,18),new T.MeshBasicMaterial({color:0x040405}),0,1.8,0,opp);
-add(new T.SphereGeometry(.78,32,24,0,6.283,0,2.05),cloth,0,1.9,-.08,opp).rotation.x=-.8;
-const V3=(a)=>new T.Vector3(...a),limb=(a,b,r)=>{const d=V3(b).sub(V3(a)),o=add(new T.CylinderGeometry(r*.75,r,d.length(),14),cloth,0,0,0,opp);o.position.copy(V3(a)).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(V3([0,1,0]),d.normalize())};
-[-1,1].forEach(s=>{limb([s*1.25,.6,0],[s*1.75,-.8,.8],.36);limb([s*1.75,-.8,.8],[s*.65,-.3,1.7],.27);add(new T.SphereGeometry(.21,16,12),skin,s*.6,-.25,1.72,opp).scale.set(1,1.3,.8)});
+const clothTex=sharp(tex(512,512,g=>{const q=g.createLinearGradient(0,0,0,512);q.addColorStop(0,'#39435c');q.addColorStop(.55,'#262e42');q.addColorStop(1,'#161b29');g.fillStyle=q;g.fillRect(0,0,512,512);
+for(let i=0;i<9000;i++){g.fillStyle=Math.random()<.5?'#ffffff10':'#00000018';g.fillRect(rn(0,512),rn(0,512),2,1)}
+for(let x=0;x<512;x+=4){g.fillStyle='#00000012';g.fillRect(x,0,1,512)}}));
+const cloth=std({map:clothTex,roughness:.92,side:2,bumpMap:weave,bumpScale:.012});
+const clothDark=std({color:0x1a2030,roughness:.95,side:2});
+const skin=std({color:0x7a5540,roughness:.72});
+const trim=std({color:0x8a6a2e,metalness:.65,roughness:.42});
+// 斗篷主体：64 分段车削 + 正弦褶皱位移，下摆波浪边
+const cloakGeo=new T.LatheGeometry([[0,-2.42],[1.62,-2.42],[1.58,-1.7],[1.44,-.8],[1.3,0],[1.22,.55],[1.02,.95],[.62,1.22],[.3,1.34],[0,1.38]].map(q=>new T.Vector2(...q)),72);
+{const pa=cloakGeo.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i),y=pa.getY(i),z=pa.getZ(i);
+const ang=Math.atan2(z,x),r=Math.hypot(x,z);if(r<.05)continue;
+const fold=Math.sin(ang*9+1.3)*.045*Math.max(0,1-(y+2.42)/3.4)+Math.sin(ang*17)*.016*Math.max(0,1-(y+2.42)/2.6);
+const nr=r+fold;pa.setX(i,Math.cos(ang)*nr);pa.setZ(i,Math.sin(ang)*nr*.62);
+if(y<-2.3)pa.setY(i,y+Math.sin(ang*9+1.3)*.05)}cloakGeo.computeVertexNormals()}
+add(cloakGeo,cloth,0,0,0,opp);
+// 肩部与领口
+add(new T.SphereGeometry(1.02,48,32),cloth,0,.92,0,opp).scale.set(1.18,.62,.66);
+add(new T.TorusGeometry(.52,.09,20,48),clothDark,0,1.34,.06,opp).rotation.x=1.25;
+// 兜帽：高分段球面 + 滚边圆环 + 深邃面部
+add(new T.SphereGeometry(.56,48,32),new T.MeshBasicMaterial({color:0x030304}),0,1.82,.02,opp);
+const hood=add(new T.SphereGeometry(.8,64,44,0,6.283,0,2.1),cloth,0,1.92,-.1,opp);hood.rotation.x=-.82;hood.scale.set(1,1.06,1);
+const hoodRim=add(new T.TorusGeometry(.58,.055,20,64),trim,0,1.86,.34,opp);hoodRim.rotation.x=.32;hoodRim.scale.set(1,1.12,1);
+// 胸前吊坠
+add(new T.OctahedronGeometry(.11),std({color:0x7a1020,emissive:0xa01828,emissiveIntensity:.7,roughness:.25,metalness:.3}),0,.72,.72,opp);
+// 手臂：曲线管（肩→肘→腕）+ 袖口 + 带手指的手
+const V3=a=>new T.Vector3(...a);
+[-1,1].forEach(sd=>{
+const curve=new T.CatmullRomCurve3([V3([sd*1.12,.78,.05]),V3([sd*1.62,.1,.42]),V3([sd*1.5,-.55,.95]),V3([sd*.78,-.38,1.55])]);
+add(new T.TubeGeometry(curve,40,.3,20),cloth,0,0,0,opp);
+add(new T.SphereGeometry(.34,28,20),cloth,sd*1.55,-.5,.9,opp);
+const cuff=add(new T.TorusGeometry(.24,.07,16,36),trim,sd*.72,-.36,1.6,opp);cuff.rotation.set(.5,sd*.7,0);
+const hand=new T.Group();hand.position.set(sd*.58,-.3,1.78);hand.rotation.set(-.4,sd*-.35,sd*.2);opp.add(hand);
+add(new T.SphereGeometry(.2,28,20),skin,0,0,0,hand).scale.set(.92,1.18,.55);
+for(let f=0;f<4;f++){const fx=(f-1.5)*.095,fl=.3-Math.abs(f-1.5)*.045;
+const fg=add(new T.CylinderGeometry(.032,.04,fl,12),skin,fx,.24,0,hand);fg.rotation.x=-.55;fg.position.z=.05;
+add(new T.SphereGeometry(.034,12,10),skin,fx,.24+fl*.42,.05+fl*.48,hand)}
+const th=add(new T.CylinderGeometry(.036,.044,.24,12),skin,sd*-.19,.02,.04,hand);th.rotation.z=sd*.8;th.rotation.x=-.4});
 const back=std({map:sharp(tex(512,768,g=>{const q=g.createRadialGradient(256,384,40,256,384,460);q.addColorStop(0,'#7c2230');q.addColorStop(1,'#35090f');g.fillStyle=q;g.fillRect(0,0,512,768);
 g.strokeStyle='#e0bd72';[[18,10],[38,3],[52,3]].forEach(([m,w])=>{g.lineWidth=w;g.strokeRect(m,m,512-m*2,768-m*2)});g.translate(256,384);g.lineWidth=3;
 for(let i=0;i<24;i++){g.rotate(6.2832/24);g.beginPath();g.ellipse(0,-105,26,95,0,0,7);g.stroke()}[60,200,212].forEach(r=>{g.beginPath();g.arc(0,0,r,0,7);g.stroke()});

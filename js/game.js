@@ -28,7 +28,7 @@ b.onclick=()=>{if(busy)return;const ion=['阳','阴'].includes(C[c.k][3]),cap=ac
 if(sel.includes(c))sel=sel.filter(x=>x!=c);
 else if(!ion)sel=[c];
 else if(sel.length&&!['阳','阴'].includes(C[sel[0].k][3]))sel=[c];
-else if(sel.length>=cap){$('msg').textContent=acts>=2?'预反应最多选 3 张，再多一次就打穿了':'只剩 1 行动，只能单投 1 张';sfx('pick');return}
+else if(sel.length>=cap){if(cap==1)sel=[c];else{$('msg').textContent='预反应最多选 3 张，再多一次就打穿了';sfx('pick');return}}
 else sel=[...sel,c];
 sfx('pick');render()};
 if(h.children[i]!==b)h.insertBefore(b,h.children[i]||null)});
