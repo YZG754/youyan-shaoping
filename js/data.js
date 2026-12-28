@@ -46,8 +46,50 @@ IR.push(
 ['Ag','PO4','3Ag⁺+PO₄³⁻ → Ag₃PO₄↓',{d:9},'Ag₃PO₄','#ffe25a','crystal'],
 ['Ca','PO4','3Ca²⁺+2PO₄³⁻ → Ca₃(PO₄)₂↓',{s:12},'Ca₃(PO₄)₂','#ece6da','crystal'],
 ['Ba','SO3','Ba²⁺+SO₃²⁻ → BaSO₃↓',{s:9},'BaSO₃','#eef2f8','crystal']);
+IR.push(
+// 补漏：瓶里能共存却本该反应的组合
+['Pb','CO3','Pb²⁺+CO₃²⁻ → PbCO₃↓',{d:8},'PbCO₃','#f0ece2','crystal'],
+['Pb','OH','Pb²⁺+2OH⁻ → Pb(OH)₂↓',{s:7,d:3},'Pb(OH)₂','#e8e4da','crystal'],
+['Pb','Cl','Pb²⁺+2Cl⁻ → PbCl₂↓',{d:6},'PbCl₂','#f4f4f0','crystal'],
+['Pb','PO4','3Pb²⁺+2PO₄³⁻ → Pb₃(PO₄)₂↓',{d:10},'Pb₃(PO₄)₂','#ece8dc','crystal'],
+['Cu','CO3','Cu²⁺+CO₃²⁻ → CuCO₃↓',{d:7,s:4},'CuCO₃','#3fae8a','crystal'],
+['Cu','PO4','3Cu²⁺+2PO₄³⁻ → Cu₃(PO₄)₂↓',{d:9},'Cu₃(PO₄)₂','#4a9ec8','crystal'],
+['Fe','CO3','Fe²⁺+CO₃²⁻ → FeCO₃↓',{d:7,b:1},'FeCO₃','#b8a888','crystal'],
+['Fe','PO4','Fe³⁺+PO₄³⁻ → FePO₄↓',{d:8},'FePO₄','#d8c8a0','crystal'],
+['Fe','S','2Fe³⁺+3S²⁻ → Fe₂S₃↓',{d:9,p:1},'Fe₂S₃','#3c3830','crystal'],
+['Al','PO4','Al³⁺+PO₄³⁻ → AlPO₄↓',{s:9},'AlPO₄','#eef0e8','crystal'],
+['Mg','CO3','Mg²⁺+CO₃²⁻ → MgCO₃↓',{s:8},'MgCO₃','#f2f0e8','crystal'],
+['Mg','PO4','3Mg²⁺+2PO₄³⁻ → Mg₃(PO₄)₂↓',{s:10},'Mg₃(PO₄)₂','#eef2f4','crystal'],
+['Ba','PO4','3Ba²⁺+2PO₄³⁻ → Ba₃(PO₄)₂↓',{d:9},'Ba₃(PO₄)₂','#eef0e6','crystal'],
+['Ca','SO4','Ca²⁺+SO₄²⁻ → CaSO₄↓',{s:7},'CaSO₄','#f6f2e8','crystal'],
+['Zn','OH','Zn²⁺+2OH⁻ → Zn(OH)₂↓',{s:8},'Zn(OH)₂','#eef2f6','crystal'],
+['Zn','S','Zn²⁺+S²⁻ → ZnS↓',{d:8},'ZnS','#f0ead8','crystal'],
+['Zn','CO3','Zn²⁺+CO₃²⁻ → ZnCO₃↓',{s:7,d:3},'ZnCO₃','#eef0ea','crystal'],
+['Ag','OH','2Ag⁺+2OH⁻ → Ag₂O↓+H₂O',{d:8,q:1},'Ag₂O','#4a3a30','crystal']);
+IR.push(
+// 溶解性表全覆盖：阳离子×阴离子逐对核对后补齐
+['Ag','SO4','2Ag⁺+SO₄²⁻ → Ag₂SO₄↓',{d:7,q:1},'Ag₂SO₄','#f2f0e8','crystal'],
+['Fe','CO3','2Fe³⁺+3CO₃²⁻+3H₂O → 2Fe(OH)₃↓+3CO₂↑',{d:11,b:1},'Fe(OH)₃','#c8602a','bubble'],
+['Ca','OH','Ca²⁺+2OH⁻ → Ca(OH)₂↓',{s:7},'Ca(OH)₂','#f4f2ea','crystal'],
+['Al','S','2Al³⁺+3S²⁻+6H₂O → 2Al(OH)₃↓+3H₂S↑',{d:9,p:3},'Al(OH)₃','#e6f0ee','gas'],
+['Ca','SO3','Ca²⁺+SO₃²⁻ → CaSO₃↓',{s:8},'CaSO₃','#f0eee6','crystal'],
+['Zn','SO3','Zn²⁺+SO₃²⁻ → ZnSO₃↓',{d:7,s:3},'ZnSO₃','#eef0ea','crystal'],
+['Pb','SO3','Pb²⁺+SO₃²⁻ → PbSO₃↓',{d:8},'PbSO₃','#f0ece0','crystal'],
+['Ag','SO3','2Ag⁺+SO₃²⁻ → Ag₂SO₃↓',{d:7,q:1},'Ag₂SO₃','#f2efe6','crystal'],
+['Zn','PO4','3Zn²⁺+2PO₄³⁻ → Zn₃(PO₄)₂↓',{s:10},'Zn₃(PO₄)₂','#eef2f0','crystal'],
+['Cu','I','2Cu²⁺+4I⁻ → 2CuI↓+I₂',{d:10},'CuI','#e8e0cc','crystal'],
+['Cu','SCN','Cu²⁺+2SCN⁻ → Cu(SCN)₂↓',{d:8},'Cu(SCN)₂','#2c3430','crystal'],
+['Pb','SCN','Pb²⁺+2SCN⁻ → Pb(SCN)₂↓',{d:7},'Pb(SCN)₂','#f0ece2','crystal'],
+['Fe','HCO3','Fe³⁺+3HCO₃⁻ → Fe(OH)₃↓+3CO₂↑',{d:10,b:1},'Fe(OH)₃','#c8602a','bubble'],
+['Cu','HCO3','Cu²⁺+2HCO₃⁻ → CuCO₃↓+CO₂↑+H₂O',{d:8},'CuCO₃','#3fae8a','bubble'],
+['Zn','HCO3','Zn²⁺+2HCO₃⁻ → ZnCO₃↓+CO₂↑+H₂O',{d:7,s:3},'ZnCO₃','#eef0ea','bubble'],
+['Pb','HCO3','Pb²⁺+2HCO₃⁻ → PbCO₃↓+CO₂↑+H₂O',{d:8},'PbCO₃','#f0ece2','bubble']);
+IR.push(
+['Al','SO3','2Al³⁺+3SO₃²⁻+3H₂O → 2Al(OH)₃↓+3SO₂↑',{d:9,p:2},'Al(OH)₃','#e6f0ee','gas'],
+['Ag','HCO3','2Ag⁺+2HCO₃⁻ → Ag₂CO₃↓+CO₂↑+H₂O',{d:8,q:1},'Ag₂CO₃','#f3e7b0','bubble'],
+['Fe','I','2Fe³⁺+2I⁻ → 2Fe²⁺+I₂',{d:9,b:2},'','','boom']);
 // 酸溶解沉淀：沉淀被 H⁺ 吃掉并放回离子
-const DIS={'Mg(OH)₂':['Mg','Mg(OH)₂+2H⁺ → Mg²⁺+2H₂O'],'Al(OH)₃':['Al','Al(OH)₃+3H⁺ → Al³⁺+3H₂O'],'CaCO₃':['Ca','CaCO₃+2H⁺ → Ca²⁺+H₂O+CO₂↑'],'BaCO₃':['Ba','BaCO₃+2H⁺ → Ba²⁺+H₂O+CO₂↑'],'Cu(OH)₂':['Cu','Cu(OH)₂+2H⁺ → Cu²⁺+2H₂O'],'Fe(OH)₃':['Fe','Fe(OH)₃+3H⁺ → Fe³⁺+3H₂O']};
+const DIS={'Mg(OH)₂':['Mg','Mg(OH)₂+2H⁺ → Mg²⁺+2H₂O'],'Al(OH)₃':['Al','Al(OH)₃+3H⁺ → Al³⁺+3H₂O'],'CaCO₃':['Ca','CaCO₃+2H⁺ → Ca²⁺+H₂O+CO₂↑'],'BaCO₃':['Ba','BaCO₃+2H⁺ → Ba²⁺+H₂O+CO₂↑'],'Cu(OH)₂':['Cu','Cu(OH)₂+2H⁺ → Cu²⁺+2H₂O'],'Fe(OH)₃':['Fe','Fe(OH)₃+3H⁺ → Fe³⁺+3H₂O'],'PbCO₃':['Pb','PbCO₃+2H⁺ → Pb²⁺+H₂O+CO₂↑'],'MgCO₃':['Mg','MgCO₃+2H⁺ → Mg²⁺+H₂O+CO₂↑'],'ZnCO₃':['Zn','ZnCO₃+2H⁺ → Zn²⁺+H₂O+CO₂↑'],'Zn(OH)₂':['Zn','Zn(OH)₂+2H⁺ → Zn²⁺+2H₂O'],'Pb(OH)₂':['Pb','Pb(OH)₂+2H⁺ → Pb²⁺+2H₂O']};
 const SALT={'Ag SO4':'Ag₂SO₄','Ba Cl':'BaCl₂','Ba I':'BaI₂','Ca Cl':'CaCl₂','Ca SO4':'CaSO₄','Ca I':'CaI₂','Cu Cl':'CuCl₂','Cu SO4':'CuSO₄','Fe Cl':'FeCl₃','Fe SO4':'Fe₂(SO₄)₃','NH4 Cl':'NH₄Cl','NH4 SO4':'(NH₄)₂SO₄','NH4 I':'NH₄I','Na Cl':'NaCl','Na SO4':'Na₂SO₄','Na CO3':'Na₂CO₃','Na I':'NaI','Zn Cl':'ZnCl₂','Zn SO4':'ZnSO₄','Zn I':'ZnI₂','K Cl':'KCl','K SO4':'K₂SO₄','K CO3':'K₂CO₃','K I':'KI','K NO3':'KNO₃','Na NO3':'NaNO₃','Ag NO3':'AgNO₃','Ba NO3':'Ba(NO₃)₂','Ca NO3':'Ca(NO₃)₂','Cu NO3':'Cu(NO₃)₂','Fe NO3':'Fe(NO₃)₃','NH4 NO3':'NH₄NO₃','Zn NO3':'Zn(NO₃)₂'};
 Object.assign(SALT,{'Mg Cl':'MgCl₂','Mg SO4':'MgSO₄','Mg NO3':'Mg(NO₃)₂','Al Cl':'AlCl₃','Al SO4':'Al₂(SO₄)₃','Al NO3':'Al(NO₃)₃','Pb NO3':'Pb(NO₃)₂',
 'K S':'K₂S','Na S':'Na₂S','K SO3':'K₂SO₃','Na SO3':'Na₂SO₃','K HCO3':'KHCO₃','Na HCO3':'NaHCO₃','K SCN':'KSCN','Na SCN':'NaSCN','NH4 SCN':'NH₄SCN','K PO4':'K₃PO₄','Na PO4':'Na₃PO₄'});
