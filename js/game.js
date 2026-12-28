@@ -147,8 +147,37 @@ $('set-sfx').onclick=()=>{sfxOn=!sfxOn;applyAudioSettings();refreshSettings();sf
 $('set-music').onclick=()=>{musicOn=!musicOn;startAudio();applyAudioSettings();refreshSettings()};
 $('set-vib').onclick=()=>{vibOn=!vibOn;saveSettings();refreshSettings();if(vibOn&&navigator.vibrate)navigator.vibrate(30)};
 $('set-quality').onclick=()=>{quality=quality==1?1.5:quality==1.5?2:1;saveSettings();if(S)S.res(Math.min(quality,devicePixelRatio||1));refreshSettings()};
-$('set-full').onclick=fullToggle;$('home-full').onclick=fullToggle;
+$('set-full').onclick=fullToggle;
 $('set-home').onclick=()=>{$('settings').style.display='none';busy=true;$('home').style.display='flex';render()};
+// 反应图鉴
+const ATLAS=[...IR.map(r=>({a:r[0],b:r[1],eq:r[2],e:r[3],ppt:r[4],col:r[5]})),
+...Object.entries(DIS).map(([ppt,[back,eq]])=>({a:'H',b:'',eq,e:{d:6},ppt:'',col:'',cat:'特殊'})),
+{a:'Na',b:'',eq:'2Na+2H₂O → 2Na⁺+2OH⁻+H₂↑',e:{d:6},cat:'特殊'},
+{a:'Zn',b:'Cu',eq:'Zn+Cu²⁺ → Zn²⁺+Cu',e:{d:7,s:6},cat:'特殊'},
+{a:'Zn',b:'H',eq:'Zn+2H⁺ → Zn²⁺+H₂↑',e:{d:9},cat:'特殊'},
+{a:'Zn',b:'Ag',eq:'Zn+2Ag⁺ → Zn²⁺+2Ag',e:{d:10},cat:'特殊'},
+{a:'CO2',b:'OH',eq:'CO₂+2OH⁻ → CO₃²⁻+H₂O',e:{s:6,r:1},cat:'特殊'},
+{a:'NaCl',b:'',eq:'NaCl → Na⁺+Cl⁻（生理盐水）',e:{h:8},cat:'特殊'},
+{a:'EV',b:'',eq:'蒸发结晶：瓶中离子配对析出盐',e:{},cat:'特殊',note:'每种盐 护盾 6、伤害 2；析出 NaCl 额外治疗 5'},
+{a:'FL',b:'',eq:'过滤：滤走瓶中全部沉淀',e:{},cat:'特殊',note:'每份沉淀 伤害 5'}];
+const atlasCat=x=>x.cat||(x.ppt?'沉淀':x.eq.includes('↑')?'气体':(x.e.h||x.e.s||x.e.r)?'治疗护盾':'伤害');
+let atlasTab='全部';
+const chip=k=>k&&C[k]?`<span class="chip" style="--h:${C[k][2]}">${C[k][0]}<small>${C[k][1]}</small></span>`:'';
+function renderAtlas(){const qv=$('atlas-q').value.trim().toLowerCase();
+const list=ATLAS.filter(x=>(atlasTab=='全部'||atlasCat(x)==atlasTab)&&(!qv||(x.eq+x.ppt+(C[x.a]?.[1]||'')+(C[x.b]?.[1]||'')+x.a+x.b).toLowerCase().includes(qv)));
+$('atlas-grid').innerHTML=list.map(x=>`<article class="atlas-card">
+<div class="atlas-chips">${chip(x.a)}${x.b?'<span class="plus">+</span>'+chip(x.b):''}
+${x.ppt?`<span class="ppt-dot" style="background:${x.col||'#fff'}"></span>`:''}</div>
+<div class="atlas-eq">${x.eq}</div>
+<div class="atlas-eff">${x.note||text(x.e)}</div>
+<span class="atlas-cat">${atlasCat(x)}</span></article>`).join('')||'<p class="sub">没有找到这个反应，换个离子试试</p>'}
+$('atlas-tabs').innerHTML=['全部','沉淀','气体','治疗护盾','伤害','特殊'].map(c=>
+`<button class="tab${c==atlasTab?' on':''}" data-c="${c}">${c}</button>`).join('');
+$('atlas-tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;atlasTab=b.dataset.c;
+document.querySelectorAll('#atlas-tabs .tab').forEach(x=>x.classList.toggle('on',x==b));renderAtlas()};
+$('atlas-q').oninput=renderAtlas;
+$('home-atlas').onclick=()=>{renderAtlas();$('atlas').style.display='flex';sfx('pick')};
+$('atlas-close').onclick=()=>$('atlas').style.display='none';
 $('home-start').onclick=()=>{$('home').style.display='none';startAudio();start()};
 if(S)S.res(Math.min(quality,devicePixelRatio||1));
 start();busy=true;$('home').style.display='flex';render();
