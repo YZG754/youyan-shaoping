@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>幽焰烧瓶</title>
+<meta name="claude:search" content="化学反应主题的单机卡牌对战游戏。从手牌中挑选物质投入 3D 烧瓶，观看分子碰撞重组，按真实化学方程式触发伤害、护盾、治疗和连锁反应，击败电脑对手。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧪</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+<!-- 加载优化：CSS外链可缓存；JS全部defer不阻塞首屏解析，按序执行；Three.js本地化免CDN往返；音效/音乐懒加载见js/audio.js -->
+<script defer src="vendor/three.min.js"></script>
+<script defer src="js/scene.js"></script>
+<script defer src="js/data.js"></script>
+<script defer src="js/audio.js"></script>
+<script defer src="js/game.js"></script>
+</head><body>
+<div id="dark"></div><div id="blood"></div><div id="flash"></div><div id="banner"></div><canvas id="fx"></canvas>
+<div id="app">
+<div class="who" id="foe"></div>
+<div id="mid"><div id="stage"></div><div id="flask"></div><div id="pot"></div><div id="msg"></div><div id="quest"></div></div>
+<div class="who" id="me"></div>
+<div id="hand"></div>
+<div id="ctl"><button class="btn go" id="go">投入反应</button><button class="btn" id="drop">滴管 1</button><button class="btn" id="end">结束回合</button><button class="btn" id="snd">音效开</button></div>
+</div>
+<div class="ov" id="ov"></div>
+</body></html>
