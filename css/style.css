@@ -434,7 +434,7 @@ animation:endIn .6s cubic-bezier(.22,1,.36,1)}
 .apo .lid{transform:scaleY(.03);animation:wake .5s cubic-bezier(.3,1.8,.5,1) forwards}.apo.win .lid{animation:wake .5s forwards,shut 1.6s 2.3s forwards!important}
 .apo .lid .ball{fill:#0c0807;stroke-width:1.4}.apo .lid circle,.apo .lid .fine{stroke-width:.9}.apo .lid .slit{fill:var(--ink);stroke:none;animation:gaze 2.4s 1.4s infinite}.apo .lid .glint{fill:#fff8e0;stroke:none}
 .apo .skin{stroke-width:inherit}.apo .s0{stroke:var(--ink)}.apo .s1{stroke:#140d0a}.apo .s2{stroke:var(--ink);opacity:.28}.apo .s3{stroke:#0a0605}
-.apo .arms path{vector-effect:none}.apo .arm{animation:sway 4.5s ease-in-out infinite alternate}.apo .suck{fill:#0c0807;stroke-width:.3;opacity:0;animation:apoIn .4s reverse forwards,show .4s forwards}
+.apo .arms path{vector-effect:none}.apo .arm{transform-box:view-box;animation:sway 4.5s ease-in-out infinite alternate}.apo .suck{fill:#0c0807;stroke-width:.3;opacity:0;animation:apoIn .4s reverse forwards,show .4s forwards}
 .apo .candle{position:absolute;width:5px;height:17px;margin:-8px 0 0 -2px;background:linear-gradient(90deg,#8a7a5c,#e8dcba,#8a7a5c);border-radius:2px}
 .apo .candle i{position:absolute;left:-2px;top:-15px;width:9px;height:15px;border-radius:50% 50% 45% 45%/65% 65% 35% 35%;background:radial-gradient(circle at 50% 70%,#fff 12%,#ffd35a 38%,#e0601a 70%,#0000);box-shadow:0 0 18px 7px #ffa53055;opacity:0;animation:show .3s var(--t) forwards,flick .23s var(--t) infinite alternate}
 .apo.deny .candle i{filter:hue-rotate(-30deg) saturate(1.6)}.apo.lose .candle i{animation:show .2s var(--t) forwards,flick .23s infinite alternate,out .5s calc(var(--t) + 2s) forwards}
@@ -447,4 +447,4 @@ animation:endIn .6s cubic-bezier(.22,1,.36,1)}
 @keyframes wake{to{transform:scaleY(1)}}@keyframes shut{from{transform:scaleY(1)}to{transform:scaleY(.03)}}@keyframes gaze{20%,35%{transform:translateX(-3px)}60%,75%{transform:translateX(3px)}}
 @keyframes rise{from{opacity:0;margin-top:30px}}@keyframes glyph{from{opacity:0;transform:translateY(7px);filter:blur(4px)}}@keyframes sway{from{transform:rotate(-2.5deg)}to{transform:rotate(3deg)}}@keyframes flick{to{transform:scale(.85,1.15) rotate(3deg)}}
 .apo .flesh{fill:#110b09;stroke:var(--ink);stroke-width:.45;stroke-linejoin:round}.apo .suck{stroke-width:.3;animation:show .4s forwards}
-.apo .grow{animation:grow 1.5s cubic-bezier(.2,.8,.2,1) backwards}@keyframes grow{from{transform:scale(0);opacity:0}}
+.apo .grow{transform-box:view-box;animation:grow 1.5s cubic-bezier(.2,.8,.2,1) backwards}@keyframes grow{from{transform:scale(0);opacity:0}}
