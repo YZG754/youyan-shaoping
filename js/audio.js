@@ -7,7 +7,8 @@ if(q.sfxOn!=null)sfxOn=q.sfxOn;if(q.musicOn!=null)musicOn=q.musicOn;if(q.vibOn!=
 if(localStorage.getItem('mute')=='1'&&q.sfxOn==null){sfxOn=false;musicOn=false}}catch(e){}
 function saveSettings(){try{localStorage.setItem('hx-set',JSON.stringify({sfxOn,musicOn,vibOn,quality}))}catch(e){}}
 function applyAudioSettings(){saveSettings();
-if(music){if(musicOn)music.play().catch(()=>{});else music.pause()}
+if(music){if(musicOn&&!bossActive)music.play().catch(()=>{});else music.pause()}
+if(bossMusic){if(musicOn&&bossActive)bossMusic.play().catch(()=>{});else bossMusic.pause()}
 if(amb){if(musicOn)amb.play().catch(()=>{});else amb.pause()}}
 const SFX_VOL = { pick:.7, throw:.8, boom:1, fire:.9, water:.9, bubble:.9, flash:.9, gas:.8,
   crystal:.9, hurt:.95, heal:.9, shield:.9, win:.95, lose:.9, thunder:.9, heartbeat:.8 };
@@ -22,7 +23,7 @@ function preloadSfx() {
   }
 }
 function startAudio() {
-  if (audioReady) { if (musicOn && music && music.paused) music.play().catch(()=>{}); return; }
+  if (audioReady) { if (musicOn && !bossActive && music && music.paused) music.play().catch(()=>{}); if(musicOn&&bossActive&&bossMusic&&bossMusic.paused)bossMusic.play().catch(()=>{}); return; }
   audioReady = true;
   preloadSfx();
   // BGM 三首轮播：随机起播、播完切下一首，各首音量按响度对齐不盖音效
@@ -30,7 +31,7 @@ function startAudio() {
   let ti=Math.random()*tracks.length|0;
   const playTrack=()=>{music=makeAudio('assets/music/'+tracks[ti][0]+'.mp3',tracks[ti][1],false);
     music.onended=()=>{ti=(ti+1)%tracks.length;playTrack()};
-    if(musicOn)music.play().catch(()=>{})};
+    if(musicOn&&!bossActive)music.play().catch(()=>{})};
   playTrack();
   amb = makeAudio('assets/sfx/ambience.mp3', 0.10, true);    // 实验室环境底噪，极低
   if (musicOn) { amb.play().catch(()=>{}); }
@@ -52,8 +53,8 @@ setInterval(() => {
 }, 1000);
 // 设置面板在 game.js 里接线，这里只提供 applyAudioSettings/saveSettings
 
-let bossMusic=null;
-function setBossMusic(on){
+let bossMusic=null,bossActive=false;
+function setBossMusic(on){bossActive=on;
   if(on){if(music)music.pause();
     if(!bossMusic){bossMusic=makeAudio('assets/music/nightmare.mp3',.55,true);bossMusic.preload='auto'}
     if(musicOn)bossMusic.play().catch(()=>{})}
