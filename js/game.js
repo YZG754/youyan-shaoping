@@ -25,23 +25,24 @@ const COL={MnO4:'#7a1090',CoSCN4:'#2860e0',NiNH3:'#5858e0',CoNH3:'#b07820',AuCl4
 const GASC={'SO₃':'#e8e8f0','Cl₂':'#b8e040','NO₂':'#b04810','SO₂':'#c8c8a0','O₂':'#9fd8ff','H₂':'#e8f4ff','CO₂':'#a8b0b8','NH₃':'#b8a8ff','H₂S':'#d8d060','N₂':'#8898c8','NO':'#c8d8d8','CO':'#909098','N₂O₄':'#d8d0c0'};
 // 气体保留两回合后逸出；旁观离子折叠；倒瓶每局一次
 let gasMark=[],showAll=false;const SPECT=['Na','K','NO3'];
-function vent(){if(ruleIs('密闭'))return;const out=[];for(const x of gasMark){const i=flask.gas.indexOf(x);if(i>=0){flask.gas.splice(i,1);out.push(x)}}gasMark=[...flask.gas];if(out.length){record('瓶子',out.join('、')+' 逸出瓶口',[],'气体保留两回合后逸出');$('msg').textContent=out.join('、')+' 逸出瓶口';showFlask()}}
+function vent(){if(ruleIs('密闭'))return;const out=[];for(const x of gear.open?[...flask.gas]:gasMark){const i=flask.gas.indexOf(x);if(i>=0){flask.gas.splice(i,1);out.push(x)}}gasMark=[...flask.gas];if(out.length){record('瓶子',out.join('、')+' 逸出瓶口',[],'气体保留两回合后逸出');$('msg').textContent=out.join('、')+' 逸出瓶口';showFlask()}}
 function dump(){if(busy||!me.dump||!(flask.ions.length+flask.ppt.length+flask.gas.length))return;me.dump=0;const dumped=bottleText(flask);flask=empty();holdHeat();risk=0;fogK=null;gasMark=[];sel=[];dropping=false;sfx('water');record('你','倒空烧瓶',[],'倒掉：'+dumped);showFlask();render();$('msg').textContent='烧瓶已倒空（本局不能再倒）'}
 function showFlask(){const chip=(t,h,c)=>`<i class="${c||''}" style="--h:${h}">${t}</i>`;
 const cnt=a=>[...a.reduce((m,x)=>m.set(x,(m.get(x)||0)+1),new Map())];
 const all=cnt(flask.ions),list=all.filter(([k])=>showAll||dropping||!SPECT.includes(k)),hid=all.length-list.length,keys=list.map(x=>x[0]),row=(n,h)=>h?`<div class="frow"><u>${n}</u>${h}</div>`:'';
 const T=['冰冷','偏冷','室温','温热','灼热','白炽'][flask.t+2];
 if(fogK&&!flask.ions.includes(fogK))fogK=null;
-$('flask').innerHTML=`<div class="frow"><i class="rule">场地·${RULES[rule].n}</i><i class="risk${risk>=70?' hot':''}" style="--r:${risk}%">不稳定 ${risk}</i></div>`+row('溶液',list.map(([k,n])=>chip((k==fogK?'？？':(RADIO.includes(k)?'☢ ':'')+(SPEC[k]||C[k][0]))+(n>1?' ×'+n:''),k==fogK?270:SPEC[k]?210:C[k][2],'ion')).join('')+(all.some(([k])=>SPECT.includes(k))&&!dropping?chip(showAll?'收起':'旁观离子 +'+hid,210,'more'):''))
+$('flask').innerHTML=`<div class="frow"><i class="rule">场地·${RULES[rule].n}</i><i class="risk${risk>=70?' hot':''}" style="--r:${risk}%">不稳定 ${risk}</i><i class="rule gear">${gear.n} ⇄</i>${gear.act?`<i class="rule gear act" style="opacity:${me.act&&acts?1:.4}">${gear.act[1]}</i>`:''}</div>`+row('溶液',list.map(([k,n])=>chip((k==fogK?'？？':(RADIO.includes(k)?'☢ ':'')+(SPEC[k]||C[k][0]))+(n>1?' ×'+n:''),k==fogK?270:SPEC[k]?210:C[k][2],'ion')).join('')+(all.some(([k])=>SPECT.includes(k))&&!dropping?chip(showAll?'收起':'旁观离子 +'+hid,210,'more'):''))
 +row('固体',cnt(flask.ppt).map(([k,n])=>chip(k+(n>1?' ×'+n:''),0,'ppt')).join(''))
 +row('气体',cnt(flask.gas).map(([k,n])=>chip(k+(n>1?' ×'+n:''),0,'gas')).join(''))
 +`<div class="frow stat">${chip(ph(flask)[0],ph(flask)[1])}${chip(T,flask.t>0?15:flask.t<0?200:120)}${chip(PNAME[flask.p||0],flask.p>0?5:flask.p<0?195:120)}${flask.ions.length+flask.ppt.length+flask.gas.length?'':'<span>瓶内是清水</span>'}</div>`;
 $('flask').querySelector('.rule').onclick=$('flask').querySelector('.risk').onclick=()=>{$('msg').textContent=RULES[rule].n+'：'+RULES[rule].d+'。不稳定满 100 会炸，炸到谁扣 '+BOOM};
+$('flask').querySelector('.gear').onclick=gearMenu;const ab=$('flask').querySelector('.act');if(ab)ab.onclick=gearAct;
 const more=$('flask').querySelector('.more');if(more)more.onclick=()=>{showAll=!showAll;showFlask()};
 [...$('flask').querySelectorAll('.ion')].forEach((el,i)=>el.onclick=()=>{if(!dropping||busy)return;flask.ions.splice(flask.ions.indexOf(keys[i]),1);dropping=false;me.drop=0;sfx('water');record('你','用滴管吸走 '+(SPEC[keys[i]]||C[keys[i]][0]),[],'');showFlask();render()});
 if(S){S.solids(flask.ppt,flask.t||0);const k=Object.keys(COL).find(k=>flask.ions.includes(k));S.liquid(k?COL[k]:flask.ions.includes('OH')?'#ff4fa8':'#9fd8e8',flask.ppt.map(p=>(IR.find(r=>r[4]==p)||[])[5]||RAREPPT[p]||({'*Cu':1,Cu:'#c8602a',Fe:'#55504c',Al:'#c8ccd4',C:'#181818',S:'#f2dc5a',CuO:'#181818','Fe₂O₃':'#8a2c1c',Ag:'#dfe7f0',Mg:'#c0c8c0',Zn:'#8898a8'}[p])||'#eee'));S.gas(flask.gas.map(x=>GASC[x]||'#ccc'));S.temp(flask.t)}}
 function record(who,act,steps,note){log.push({turn:round,who,act,steps,note,hp:[Math.max(0,me.hp),Math.max(0,foe.hp)],bottle:bottleText(flask)})}
-function start(){[me,foe]=[60,cfg.hp].map(h=>({hp:h,max:h,s:0,b:0,p:0,r:0,rx:0,dmg:0,heal:0,shield:0,syn:0,plays:0,hit:0,maxChain:0,bestDmg:0,bestEq:'',hand:[]}));fill(me);fill(foe);arenaStart();flask=empty();holdHeat();gasMark=[];me.dump=1;sel=[];marks=null;me.swap=1;mercy(me);log=[];round=1;acts=2;busy=false;dropping=false;excess=false;me.chain=foe.chain=0;me.drop=1;plan();if(S){S.enemy(cfg.type);S.lay([],true)}showFlask();$('ov').style.display='none';$('msg').textContent=(cfg.mode=='story'?CHAPTERS[cfg.i].tip+' ':'')+'场地·'+RULES[rule].n+'：'+RULES[rule].d;record('场地',RULES[rule].n,[],RULES[rule].d);render();banner(cfg.name,(cfg.mode=='story'?CHAPTERS[cfg.i].t:'自由对战')+'<br>场地·'+RULES[rule].n,'#ff8a6a',2200);arenaRound()}
+function start(){[me,foe]=[60,cfg.hp].map(h=>({hp:h,max:h,s:0,b:0,p:0,r:0,rx:0,dmg:0,heal:0,shield:0,syn:0,plays:0,hit:0,maxChain:0,bestDmg:0,bestEq:'',hand:[]}));fill(me);fill(foe);arenaStart();gearStart();flask=empty();holdHeat();gasMark=[];me.dump=1;sel=[];marks=null;me.swap=1;mercy(me);log=[];round=1;acts=2;busy=false;dropping=false;excess=false;me.chain=foe.chain=0;me.drop=1;plan();if(S){S.enemy(cfg.type);S.lay([],true)}showFlask();$('ov').style.display='none';$('msg').textContent=(cfg.mode=='story'?CHAPTERS[cfg.i].tip+' ':'')+'场地·'+RULES[rule].n+'：'+RULES[rule].d+' 本局仪器·'+gear.n+'：'+gear.t;record('场地',RULES[rule].n,[],RULES[rule].d);render();banner(cfg.name,(cfg.mode=='story'?CHAPTERS[cfg.i].t:'自由对战')+'<br>场地·'+RULES[rule].n,'#ff8a6a',2200);arenaRound()}
 // 化学式不换行，放不下就按比例缩小
 function fitCards(){const all=[...$('hand').children],cw=all[0]?.offsetWidth,gap=all[1]?Math.min(cw,parseFloat(all[1].dataset.gap)):cw;
 all.forEach((b,i)=>{const t=b.querySelector('b');t.style.fontSize='';const open=i==all.length-1||b.classList.contains('sel'),max=(open?cw-12:gap-7),w=t.scrollWidth;
@@ -127,7 +128,7 @@ function hurt(w,el,n){const block=Math.min(w.s,n);
 if(w==me&&n>block){$('blood').animate([{opacity:0},{opacity:1,offset:.12},{opacity:0}],{duration:900});$('app').animate([{transform:'translate(-9px,4px)'},{transform:'translate(8px,-3px)'},{transform:'translate(-5px,2px)'},{transform:'none'}],{duration:380})}sfx(block==n?'shield':'hurt');w.s-=block;w.hp-=n-block;float(el,block==n?'格挡':'−'+(n-block),'#ff8a7a')}
 function fly(from,color){sfx('throw');const[x,y]=from,[tx,ty]=pot3(),d=document.createElement('div');d.style.cssText=`position:fixed;z-index:6;left:${x-22}px;top:${y-30}px;width:44px;height:60px;border-radius:9px;background:${color};box-shadow:0 0 20px ${color}`;document.body.append(d);const trail=setInterval(()=>{const q=d.getBoundingClientRect();burst('fire',q.x+q.width/2,q.y+q.height/2,.06)},30);setTimeout(()=>clearInterval(trail),430);d.style.background=`var(--skin) 0 0/100% 100%,${color}`;return d.animate([{transform:'none',opacity:1},{transform:`translate(${(tx-x)*.5}px,${(ty-y)*.5-84}px) perspective(600px) rotateY(180deg) rotate(-6deg) scale(.82)`,opacity:1,offset:.55},{transform:`translate(${tx-x}px,${ty-y}px) perspective(600px) rotateY(360deg) rotate(6deg) scale(.34)`,opacity:.92}],{duration:580,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'}).finished.then(()=>d.remove())}
 async function play(w,cards,over_){const mine=w==me,o=mine?foe:me,me_=mine?'me':'foe',o_=mine?'foe':'me',who=mine?'你':cfg.name,ex=mine?excess:!!over_;
-const froms=cards.map(c=>!mine&&S?S.at(0,.1,-3.1):mid(document.querySelector(`[data-id="${c.id}"]`)||$('foe')));
+const froms=cards.map(c=>!mine&&S?S.at(0,.1,-3.1):mid(document.querySelector(`[data-id="${c.id}"]`)||$(me_)));
 const names=cards.map(c=>C[c.k][0]).join(' + '),syn=cards.length>1?synthOf(cards.map(c=>c.k)):null;
 w.hand=w.hand.filter(x=>!cards.includes(x));if(mine){sel=[];excess=false;acts-=cards.length>1||ex?2:1}render();
 if(!mine&&S)S.attack();
@@ -149,7 +150,7 @@ const solids=before.ppt.length;flask=clone(out);holdHeat();
 if(radiation(flask)>radiation(before)){$('msg').textContent='放射性离子进瓶：每回合开始扣血，沉淀下来才能封住';banner('☢ 放射性','留在溶液里会持续伤人，沉淀可封住','#b8ff30',1500);await wait(900)}
 if(ruleIs('凝固')&&flask.ppt.length>solids){w.s+=4;w.shield+=4;float(me_,'凝固护盾 +4','#b9d8ff')}
 if(!out.steps.length){showFlask();const cond=cards[0]&&C[cards[0].k][3]=='条件';$('msg').textContent=(mine?'':cfg.name+'：')+names+(cond?' 没有能引发的反应':' 留在瓶中');await wait(600)}
-let n=0;for(const st of out.steps){w.rx++;w.maxChain=Math.max(w.maxChain,w.chain+1);const m=[1,1.5,2][Math.min(w.chain,2)],rate=flask.t>=2?1.25:1,e={...st.e},type=st.fx;w.chain++;if(e.d&&!st.filter)e.d=Math.round(e.d*m*rate);if(e.d&&ruleIs('熔炉')&&(type=='gas'||st.eq.includes('↑')))e.d+=3;
+let n=0;for(const st of out.steps){w.rx++;w.maxChain=Math.max(w.maxChain,w.chain+1);const m=[1,1.5,2][Math.min(w.chain,2)],rate=flask.t>=2?1.25:1,e={...st.e},type=st.fx;w.chain++;if(e.d&&!st.filter)e.d=Math.round(e.d*m*rate);if(e.d&&ruleIs('熔炉')&&(type=='gas'||st.eq.includes('↑')))e.d+=3;if(e.d&&gear.d)e.d+=gear.d(flask,st);
 if(n++||m>1){float('pot',m>1?'连锁 ×'+m:'连锁反应！','#ffd36a');await wait(500)}
 $('msg').textContent=st.see||st.eq;burst(type,x,y);sfx(SND[type]||type);flash(type);if(S)S.fx(type,st.col);if(st.evap&&S){S.fx('steam');S.evap()}
 banner(st.eq,(st.see?st.see+'<br>':'')+(mine?'':cfg.name+' · ')+text(e),mine?'#f4ead6':'#ff9a8a',2000);navigator.vibrate&&vibOn&&navigator.vibrate(type=='boom'||type=='thermite'?[60,40,90]:30);
@@ -186,7 +187,7 @@ await play(foe,pick,ex);if(over())return;
 fill(foe);me.s=0;status(me,'me');if(over())return;fill(me);mercy(me);me.swap=1;acts=2;me.chain=0;me.drop=1;round++;vent();
 if(flask.p){flask.p-=Math.sign(flask.p);showFlask()}
 if(flask.t){const steps=[];flask.t-=Math.sign(flask.t);shift(flask,steps);if(steps.length){record('瓶子','温度回落',steps.map(s=>({eq:s.eq,see:s.see,eff:''})),'');banner(steps[0].eq,steps[0].see)}showFlask()}
-holdHeat();arenaRound();plan();busy=false;render();banner('你的回合','行动 2 次','#f1c76b',900)}
+holdHeat();arenaRound();plan();busy=false;render();banner('你的回合','行动 2 次','#f1c76b',900);gearRound();render()}
 $('ex').onclick=()=>{if(busy)return;excess=!excess;sfx('pick');render()};
 $('msg').onclick=()=>{if(!busy)showLog()};
 $('drop').onclick=()=>{if(busy)return;dropping=!dropping;sfx('pick');render()};
