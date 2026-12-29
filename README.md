@@ -22,3 +22,11 @@ ambience 实验室环境底噪 / heartbeat 落地采样低通降调
 BGM 三首轮播，均为 Kevin MacLeod (incompetech.com) 作品，Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/ ：
 "The Path of the Goblin King"、"Oppressive Gloom"、"Mystery Bazaar"。
 静音开关同时控制音效、音乐与环境音。
+
+## 剧情 / 化学扩展版
+- js/chem.js 化学引擎：溶液 / 固体 / 气体 / 温度，条件、用量、浓稀、电解、沉淀转化
+- js/modes.js 剧情六章、自由对战、对局总结
+- 游戏简化：离子大多按“一份即可反应”处理；pH 按每份 0.1 mol/L 估算；反应条件做了归并
+
+## 实验仪器
+- js/gear.js：锥形瓶 / 烧杯 / 试管 / 圆底烧瓶 / 坩埚，效果见游戏首页“玩法说明”
