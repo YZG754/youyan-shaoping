@@ -219,7 +219,7 @@ $('set-home').onclick=()=>{
   if($('home').style.display=='none'&&me.hp>0&&foe.hp>0){
     $('settings').style.display='none';
     const o=panelOv('<h2>这一局还没打完</h2><p class="sub">继续打，还是重新开始？</p><div class="end-btns"><button class="btn go big" id="ask-continue">继续对局</button><button class="btn big" id="ask-restart">重新开始</button><button class="btn big" id="ask-home">回首页</button></div>');
-    $('ask-continue').onclick=()=>closeMenu();
+    $('menu').onclick=null;$('ask-continue').onclick=()=>closeMenu();
     $('ask-restart').onclick=()=>{closeMenu();begin(cfg)};
     $('ask-home').onclick=()=>{closeMenu();busy=true;$('home').style.display='flex';render()};
     return}
