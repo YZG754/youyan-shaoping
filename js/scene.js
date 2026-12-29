@@ -309,7 +309,7 @@ const mist=part(new T.LatheGeometry([-.45,.65,1.45].map(y=>new T.Vector2(wallR(y
 const dm=new T.MeshStandardMaterial({color:0xe8f6ff,roughness:.05,metalness:.4,emissive:0x35505c,transparent:true,opacity:.85}),ball0=new T.SphereGeometry(.03,10,8);
 const drops=Array.from({length:44},()=>({o:part(ball0,dm,0,0,0),a:Math.random()*6.283,y:-.4+Math.random()*1.5,v:.03+Math.random()**3*.45,s:.5+Math.random()}));
 let tp=0;(function tick(t=0){requestAnimationFrame(tick);const dt=Math.min(.05,Math.max(0,(t-tp)/1000));tp=t;
-const want=hot>0||t<steamed?1:0;fog+=(want-fog)*dt*(want?1.2:.25);mist.material.opacity=fog*.1;
+const want=hot>0||t<steamed?1:0;fog+=(want-fog)*dt*(want?1.2:.25);mist.material.opacity=fog*.22;
 for(const d of drops){d.y-=d.v*dt*(.4+.6*Math.abs(Math.sin(t/700+d.a*5)));if(d.y<-.48){d.y=.2+Math.random()*1.1;d.a=Math.random()*6.283}if(d.y>prof.at(-1)[1])d.y=-.4;const r=wallR(d.y)-.03;d.o.position.set(Math.cos(d.a)*r,d.y,Math.sin(d.a)*r);d.o.scale.set(d.s*fog,d.s*fog*1.5,d.s*fog);d.o.visible=fog>.03}
 for(const b of bits){const p=b.o.position;if(b.rise){const a=b.o.geometry.attributes.position;for(let j=0;j<a.count;j++){let y=a.getY(j)+dt*(.25+j%5*.08);if(y>-.55)y=-1.4;a.setY(j,y)}a.needsUpdate=true}else if(b.p){if(b.age>14)continue;b.age+=dt;const a=b.o.geometry.attributes.position,w=Math.max(0,1-b.age/12);
  b.p.forEach((q,j)=>{let x=a.getX(j),y=a.getY(j),z=a.getZ(j);const h=y-q.end[1];
@@ -322,7 +322,7 @@ const gl=world.children[world.children.indexOf(liq)+1],lipAt=y=>world.children.f
  const turn=(o,pts)=>{o.geometry.dispose();o.geometry=new T.LatheGeometry(pts.map(p=>new T.Vector2(...p)),48)};
  const edge=new T.Mesh(gl.geometry,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,
  vertexShader:'varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=-p.xyz;gl_Position=projectionMatrix*p;}',
- fragmentShader:'varying vec3 n,v;void main(){float f=pow(1.-abs(dot(normalize(n),normalize(v))),4.5);gl_FragColor=vec4(.6,.82,1.,f*.16);}'}));world.add(edge);
+ fragmentShader:'varying vec3 n,v;void main(){float f=pow(1.-abs(dot(normalize(n),normalize(v))),4.5);gl_FragColor=vec4(.6,.82,1.,f*.42);}'}));world.add(edge);
  const face0=new T.Mesh(new T.TorusGeometry(1,.012,6,64),new T.MeshBasicMaterial({transparent:true,opacity:.35,blending:T.AdditiveBlending,depthWrite:false}));face0.rotation.x=Math.PI/2;face0.position.y=-.5;world.add(face0);
  (function glint(){requestAnimationFrame(glint);face0.material.color.copy(liqM.color);face0.position.y=liq.position.y-.5*liq.scale.y;liqTop.position.y=face0.position.y;liqTopM.color.copy(liqM.color).multiplyScalar(.6);liqTopM.opacity=liqM.opacity*.72})();
  let drop=1;(function land(){requestAnimationFrame(land);if(drop>=1)return;drop=Math.min(1,drop+.022);const q=drop;
@@ -411,7 +411,7 @@ const gl=world.children[world.children.indexOf(liq)+1],lipAt=y=>world.children.f
  turn(liq,[[0,-1.55],...g.p.slice(1).filter(p=>p[1]<-.5).map(([r,y])=>[r-.1,Math.max(-1.55,y)]),[wallR(-.5)-.05,-.5],[0,-.5]]);
  turn(mist,[-.45,.3,Math.min(1.45,g.p.at(-1)[1])].map(y=>[wallR(y)-.02,y]));
  const f=Math.min(1,(wallR(-1.2)+.05)/1.3);[inner,bub,pre].forEach(o=>o.scale.set(f,1,f));
- gl.material.color.set(g.clay?0xe8d8c0:0xbfe9ff);gl.material.opacity=g.clay?.45:.07;
+ gl.material.color.set(g.clay?0xe8d8c0:0xbfe9ff);gl.material.opacity=g.clay?.45:.13;
  const[r,y]=g.p.at(-1);if(top){top.scale.set(r/.64,r/.64,1);top.position.y=y}if(foot){const k=(g.p[1][0]+.1)/1.55;foot.scale.set(k,k,1)}kick=1};
  X.evap=()=>{const t0=performance.now();requestAnimationFrame(function f(t){const q=Math.min(1,Math.max(0,(t-t0)/2200)),s=1-Math.sin(q*Math.PI)*.72;liq.scale.y=s;liq.position.y=-1.55*(1-s);if(q<1)requestAnimationFrame(f)})};
 // —— 怪诞装饰：泡眼标本罐、墙上的眼、吊偶、触须、咧嘴画像 ——
