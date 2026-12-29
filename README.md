@@ -20,7 +20,7 @@ bubble 熔岩升调 / flash 激光+酒杯 / gas 冬日风声高通 / crystal 酒
 heal 竖琴滑奏 / shield 金属格挡+盘 / win 管弦解锁音 / lose 错误提示 / thunder 低频轰隆+爆炸低通
 ambience 实验室环境底噪 / heartbeat 落地采样低通降调
 BGM 三首轮播，均为 Kevin MacLeod (incompetech.com) 作品，Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/ ：
-"The Path of the Goblin King"、"Oppressive Gloom"、"Mystery Bazaar"。
+"The Path of the Goblin King"、"Oppressive Gloom"、"Mystery Bazaar"；噩梦模式 Boss 战专用 "The Descent"。
 静音开关同时控制音效、音乐与环境音。
 
 ## 剧情 / 化学扩展版
