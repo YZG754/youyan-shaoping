@@ -50,7 +50,7 @@ const fit=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;rd.setS
 const fling=(n,a,b,dur,delay,fade)=>{const m=atom(n);m.visible=false;sc.add(m);tw.push({m,a,b,dur,t:-delay,fade})};
 const V=(x,y,z)=>new T.Vector3(x,y,z),core0=V(0,-.7,0);
 (function loop(now=0){requestAnimationFrame(loop);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;const s=now/1000;
-world.rotation.y=world.userData.still?Math.sin(s*.3)*.22:s*.25;world.rotation.z=Math.sin(s*40)*kick*.09;kick*=.92;core.intensity=1.4+kick*7;
+world.rotation.y=Math.sin(s*.3)*.1;world.rotation.z=Math.sin(s*40)*kick*.09;kick*=.92;core.intensity=1.4+kick*7;
 halo.forEach((h,i)=>h.rotation.z=s*(i%2?-.3:.2));dust.rotation.y=s*.02;
 const p=bub.geometry.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)+dt*(.5+i%5*.12+kick*3);if(y>-.5)y=-1.5;p.setY(i,y)}p.needsUpdate=true;
 shown.forEach((m,i)=>{const side=shown.length<2?1:i?1:-1;m.position.set(side*2.2,.3+Math.sin(s*2+i*3)*.15,0);m.rotation.y=s*1.2+i;m.scale.setScalar(Math.min(1,m.scale.x+dt*5))});
@@ -318,7 +318,7 @@ for(const b of bits){const p=b.o.position;if(b.rise){const a=b.o.geometry.attrib
  else if(b.haze){b.o.material.opacity=Math.max(0,b.o.material.opacity-dt*.12);b.o.scale.x=Math.max(1,b.o.scale.x-dt*.1)}
 else if(b.drift!==undefined){p.y=b.y+Math.sin(t/2300+b.drift)*.1;p.x=b.x+Math.sin(t/3100+b.drift*2)*.08;b.o.rotation.y=t/4000+b.drift}
 else if(b.gel!==undefined){p.y=b.y+Math.sin(t/1700)*.04;b.o.scale.setScalar(1+Math.sin(t/900+b.gel)*.07)}}})();
-const gl=world.children[world.children.indexOf(liq)+1],lipAt=y=>world.children.find(o=>o.geometry&&o.geometry.type=='TorusGeometry'&&Math.abs(o.position.y-y)<.01),top=lipAt(1.56),foot=lipAt(-1.6);
+const gl=world.children[world.children.indexOf(liq)+2],lipAt=y=>world.children.find(o=>o.geometry&&o.geometry.type=='TorusGeometry'&&Math.abs(o.position.y-y)<.01),top=lipAt(1.56),foot=lipAt(-1.6);
  const turn=(o,pts)=>{o.geometry.dispose();o.geometry=new T.LatheGeometry(pts.map(p=>new T.Vector2(...p)),48)};
  const edge=new T.Mesh(gl.geometry,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,
  vertexShader:'varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=-p.xyz;gl_Position=projectionMatrix*p;}',
@@ -407,9 +407,9 @@ const gl=world.children[world.children.indexOf(liq)+1],lipAt=y=>world.children.f
  hide.forEach(o=>o.visible=false);let t0,last3;requestAnimationFrame(function fly(t){t0=t0||t;const dt=Math.min(.05,(t-(last3||t))/1000);last3=t;
  for(const b of bits2){b.v[1]-=9*dt;b.o.position.x+=b.v[0]*dt;b.o.position.y+=b.v[1]*dt;b.o.position.z+=b.v[2]*dt;if(b.o.position.y<-1.6){b.o.position.y=-1.6;b.v=[b.v[0]*.5,-b.v[1]*.25,b.v[2]*.5];b.w=[0,0]}b.o.rotation.x+=b.w[0]*dt;b.o.rotation.z+=b.w[1]*dt}
  if(t-t0<1500)return requestAnimationFrame(fly);bits2.forEach(b=>{sc.remove(b.o);b.o.geometry.dispose()});glassM.dispose();dropM.dispose();hide.forEach(o=>o.visible=true)})};
- X.gear=g=>{if(g.p!==prof){build(g.rig);drop=0;seen=[];puff(46,[0x8f7ab8,0xd8ccff,0x6a6480],{out:1.6,up:.35,g:0,life:1.3,s:.16,y:-1.35,r:1.2})}prof=g.p;turn(gl,g.p);edge.geometry=gl.geometry;const w=wallR(-.5)-.05;face0.scale.set(w,w,1);
+ X.gear=g=>{if(g.p!==prof){build(g.rig);drop=0;seen=[];puff(46,[0x8f7ab8,0xd8ccff,0x6a6480],{out:1.6,up:.35,g:0,life:1.3,s:.16,y:-1.35,r:1.2})}prof=g.p;turn(gl,g.p);edge.geometry=gl.geometry;const w=wallR(-.5)-.05;face0.scale.set(w,w,1);liqTop.scale.set(w,w,1);
  turn(liq,[[0,-1.55],...g.p.slice(1).filter(p=>p[1]<-.5).map(([r,y])=>[r-.1,Math.max(-1.55,y)]),[wallR(-.5)-.05,-.5],[0,-.5]]);
- turn(mist,[-.45,.3,Math.min(1.45,g.p.at(-1)[1])].map(y=>[wallR(y)-.02,y]));
+ turn(mist,[-.45,Math.min(.3,g.p.at(-1)[1]-.15),Math.min(1.45,g.p.at(-1)[1])].filter((y,i,a)=>i==0||y>a[i-1]+.02).map(y=>[wallR(y)-.02,y]));
  const f=Math.min(1,(wallR(-1.2)+.05)/1.3);[inner,bub,pre].forEach(o=>o.scale.set(f,1,f));
  gl.material.color.set(g.clay?0xe8d8c0:0xbfe9ff);gl.material.opacity=g.clay?.45:.13;
  const[r,y]=g.p.at(-1);if(top){top.scale.set(r/.64,r/.64,1);top.position.y=y}if(foot){const k=(g.p[1][0]+.1)/1.55;foot.scale.set(k,k,1)}kick=1};
