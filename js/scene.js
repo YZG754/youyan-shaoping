@@ -277,7 +277,8 @@ const disc=stops=>tex(64,64,g=>{const q=g.createRadialGradient(32,32,0,32,32,31)
  const clear=()=>bits.splice(0).forEach(b=>{b.o.parent.remove(b.o);b.o.geometry.dispose();b.o.material.dispose()});
  const inner=new T.Group();world.add(inner);
 let seen=[];
- const settle=(n,col,i,old)=>{const floc=/\(OH\)/.test(n),curd=/^Ag(Cl|Br|I)/.test(n),
+ const colOf={};
+ const settle=(n,col,i,old)=>{colOf[n]=col;const floc=/\(OH\)/.test(n),curd=/^Ag(Cl|Br|I)/.test(n),
  N=floc?110:curd?170:320,size=floc?.17:curd?.085:.042,speed=floc?.09:curd?.3:.17,
  x0=Math.cos(i*2.4)*i*.2,z0=Math.sin(i*2.4)*i*.2,a=new Float32Array(N*3),tint=new Float32Array(N*3),p=[],k=new T.Color();
  let c=[0,0,0];for(let j=0;j<N;j++){const r=Math.random()**.7*.8,q=Math.random()*6.283,to=-1.53+(1-r/.8)**1.6*.36+Math.random()*.05;
@@ -297,7 +298,8 @@ const o=part(new T.BoxGeometry(.36,n=='S'||n=='MnO₂'?.22:.86,.14),new T.MeshSt
 if(heap>1){const a=new Float32Array(60);for(let j=0;j<20;j++)a.set([x+rnd(.3),-1.4+Math.random()*.9,z+rnd(.2)],j*3);const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(a,3));const q=new T.Points(geo,new T.PointsMaterial({color:0xf0ffff,size:.07}));world.add(q);bits.push({o:q,rise:1})}}
 else if(n=='Cu'||n=='Ag'){const y0=-1.45,y1=-.55,o=part(new T.LatheGeometry([y0,y1].map(y=>new T.Vector2(wallR(y)-.035,y)),48),new T.MeshStandardMaterial({color:n=='Ag'?0xe8eef4:0xc8703c,metalness:.85,roughness:.12,emissive:n=='Ag'?0x444a50:0x3a1808,transparent:true,opacity:.78,side:2}),0,0,0);bits.push({o})}
 else if(n=='H₂SiO₃')for(let j=0;j<11;j++){const o=part(new T.SphereGeometry(.14+Math.random()*.12,16,12),haze(col,.3),rnd(.8),-1+rnd(.35),rnd(.8));bits.push({o,gel:j,y:o.position.y})}
-else{settle(n,col,heap++,seen.includes(n))}});seen=[...names];
+else{settle(n,col,heap++,seen.includes(n))}});seen.filter(n=>!names.includes(n)&&colOf[n]).forEach(n=>{for(let i=0;i<90;i++){const a=Math.random()*6.283,r=Math.random()*.8,o=new T.Sprite(new T.SpriteMaterial({map:soft,color:colOf[n],transparent:true,depthWrite:false}));o.renderOrder=3;
+ emit(o,1.8+Math.random()*1.4,q=>{o.position.set(Math.cos(a+q*4)*r*(1-q*.3),-1.45+q*(.5+r),Math.sin(a+q*4)*r*(1-q*.3));o.scale.setScalar(.13*(1-q)+q*.45);o.material.opacity=.9*(1-q)})}});seen=[...names];
 liqM.opacity=.74+Math.min(.2,names.length*.04);
  bits.forEach(b=>{if(b.o.geometry.type!='LatheGeometry')inner.add(b.o)})};
 const mist=part(new T.LatheGeometry([-.45,.65,1.45].map(y=>new T.Vector2(wallR(y)-.02,y)),48),new T.MeshBasicMaterial({color:0xdfeaf0,transparent:true,opacity:0,side:2,depthWrite:false}),0,0,0);

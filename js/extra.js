@@ -15,3 +15,9 @@ rev('^SO₃','^SO₂ ^O₂','2SO₃ ⇌ 2SO₂+O₂','高温向吸热方向移�
 rev('*BaSO₄ CO3 CO3','*BaCO₃ SO4','BaSO₄+CO₃²⁻ ⇌ BaCO₃+SO₄²⁻','浓碳酸根让沉淀转化','crystal');
 rev('*BaCO₃ SO4','*BaSO₄ CO3','BaCO₃+SO₄²⁻ ⇌ BaSO₄+CO₃²⁻','转化成更难溶的沉淀','crystal');
 rev('FeSCN OH OH OH','*Fe(OH)₃ SCN SCN SCN','Fe(SCN)₃+3OH⁻ ⇌ Fe(OH)₃↓+3SCN⁻','血红色褪去，出现红褐色沉淀','crystal');}
+// 沉淀溶解
+{const k=x=>CARD[x]||x,dis=(n,g,eq,see)=>R(n.split(' ').map(k).join(' '),'',g,eq,{d:6},'water',see);
+dis('*AgCl NH3w NH3w','AgNH3 Cl','AgCl+2NH₃·H₂O → [Ag(NH₃)₂]⁺+Cl⁻+2H₂O','白色沉淀溶解');
+dis('*Cu(OH)₂ NH3w NH3w NH3w NH3w','CuNH3 OH OH','Cu(OH)₂+4NH₃·H₂O → [Cu(NH₃)₄]²⁺+2OH⁻+4H₂O','蓝色沉淀溶解，溶液变深蓝');
+dis('*Mg(OH)₂ NH4 NH4','Mg NH3w NH3w','Mg(OH)₂+2NH₄⁺ → Mg²⁺+2NH₃·H₂O','白色沉淀溶解');
+dis('*H₂SiO₃ OH OH','SiO3','H₂SiO₃+2OH⁻ → SiO₃²⁻+2H₂O','胶状沉淀溶解');}
