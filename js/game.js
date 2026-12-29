@@ -130,11 +130,11 @@ if(w==me&&n>block){$('blood').animate([{opacity:0},{opacity:1,offset:.12},{opaci
 function fly(from,color){sfx('throw');const[x,y]=from,[tx,ty]=pot3(),d=document.createElement('div');d.style.cssText=`position:fixed;z-index:6;left:${x-22}px;top:${y-30}px;width:44px;height:60px;border-radius:9px;background:${color};box-shadow:0 0 20px ${color}`;document.body.append(d);const trail=setInterval(()=>{const q=d.getBoundingClientRect();burst('fire',q.x+q.width/2,q.y+q.height/2,.06)},30);setTimeout(()=>clearInterval(trail),430);d.style.background=`var(--skin) 0 0/100% 100%,${color}`;return d.animate([{transform:'none',opacity:1},{transform:`translate(${(tx-x)*.5}px,${(ty-y)*.5-84}px) perspective(600px) rotateY(180deg) rotate(-6deg) scale(.82)`,opacity:1,offset:.55},{transform:`translate(${tx-x}px,${ty-y}px) perspective(600px) rotateY(360deg) rotate(6deg) scale(.34)`,opacity:.92}],{duration:580,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'}).finished.then(()=>d.remove())}
 async function play(w,cards,over_){const mine=w==me,o=mine?foe:me,me_=mine?'me':'foe',o_=mine?'foe':'me',who=mine?'你':cfg.name,ex=mine?excess:!!over_;
 const froms=cards.map(c=>!mine&&S?S.at(0,.1,-3.1):mid(document.querySelector(`[data-id="${c.id}"]`)||$(me_)));
+const ghosts=mine&&cards.some(c=>c.mys)?await revealMys(cards,froms):[];
 const names=cards.map(c=>C[c.k][0]).join(' + ');const syn=cards.length>1?synthOf(cards.map(c=>c.k)):null;
 w.hand=w.hand.filter(x=>!cards.includes(x));calm=cards.reduce((t,c)=>t+({ICE:25,FL:15}[c.k]||0),0);if(mine){sel=[];excess=false;acts-=cards.length>1||ex?2:1}render();
-if(mine&&cards.some(c=>c.mys))await revealMys(cards.filter(c=>c.mys));
 if(!mine&&S)S.attack();
-await Promise.all(cards.map((c,i)=>wait(i*130).then(()=>fly(froms[i],`hsl(${C[c.k][2]} 65% 50%)`))));
+await Promise.all(cards.map((c,i)=>wait(i*130).then(()=>(ghosts[i]?.remove(),fly(froms[i],`hsl(${C[c.k][2]} 65% 50%)`)))));
 if(syn){w.syn++;w.plays++;w.hand.push(card(syn));float('pot','合成 '+C[syn][0],'#ffd36a');banner(names+' → '+C[syn][0],'合成牌回到手牌',mine?'#f4ead6':'#ff9a8a');record(who,'合成 '+names+' → '+C[syn][0],[],'合成牌回到手牌');sfx('crystal');burst('crystal',...pot3());render();await wait(700);return}
 let out;
 if(cards.length>1){let f=empty(),steps=[];

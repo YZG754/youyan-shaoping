@@ -20,13 +20,22 @@ function fume(w){const t=toxics();if(!t.length)return;hurt(w,w==me?'me':'foe',3*
 function absorb(){if(busy||!acts||!toxics().length)return;acts--;const t=toxics();flask.gas=flask.gas.filter(g=>!TOXIC.test(g));gasMark=gasMark.filter(g=>!TOXIC.test(g));
 sfx('water');record('你','尾气吸收',[],'吸收了 '+t.join('、'));showFlask();render();$('msg').textContent='尾气已吸收';if(!acts)foeTurn()}
 
-function revealMys(cards){return new Promise(res=>{
- const ov=document.createElement('div');ov.className='reveal-ov';
- ov.innerHTML=cards.map(c=>`<div class="reveal-card" style="--h:${C[c.k][2]}">
-   <div class="rc-face"><b>${C[c.k][0]}</b><span class="art"><span class="mol">${atoms(c.k).map(a=>`<i style="--a:${AC[a]}"></i>`).join('')||`<em>${C[c.k][0]}</em>`}</span></span><small>${C[c.k][1]}</small><span class="rc-kind">${C[c.k][3]}</span></div>
-   <div class="reveal-cover"><span class="rc-q">?</span><small>${CLUE[c.k]||''}</small><span class="rc-edge"></span></div>
-   <div class="rc-sweep"></div></div>`).join('');
- document.body.appendChild(ov);sfx('crystal');
- requestAnimationFrame(()=>requestAnimationFrame(()=>{ov.classList.add('go');
-   setTimeout(()=>{sfx('bubble');ov.querySelectorAll('.reveal-card').forEach(el=>{const r=el.getBoundingClientRect();burst('crystal',r.x+r.width/2,r.y+r.height*.4,.5)})},620)}));
- setTimeout(()=>{ov.classList.add('out');setTimeout(()=>{ov.remove();res()},300)},2300)})}
+// 未知试剂：在手牌原位抬起、翻面亮出真容，然后照常打出（不弹全屏遮罩）
+async function revealMys(cards,froms){
+const ghosts=await Promise.all(cards.map(async(c,i)=>{if(!c.mys)return null;
+ const el=document.querySelector(`#hand [data-id="${c.id}"]`);if(!el)return null;
+ const r=el.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2,w0=el.offsetWidth,big=Math.min(1.6*w0,130),
+ tx=Math.max(big/2+8,Math.min(innerWidth-big/2-8,cx)),ty=cy-big*.95;
+ const g=document.createElement('div');g.className='reveal-card flipcard';g.style.setProperty('--h',C[c.k][2]);
+ g.innerHTML=`<div class="rc-face"><b>${C[c.k][0]}</b><span class="art"><span class="mol">${atoms(c.k).map(a=>`<i style="--a:${AC[a]}"></i>`).join('')||`<em>${C[c.k][0]}</em>`}</span></span><small>${C[c.k][1]}</small><span class="rc-kind">${C[c.k][3]}</span></div>
+ <div class="reveal-cover"><span class="rc-q">?</span><small>${CLUE[c.k]||''}</small></div>`;
+ document.body.append(g);el.style.visibility='hidden';
+ const at=(x,y,w,ry=0)=>`translate(${x-69}px,${y-98}px) perspective(700px) scale(${w/138}) rotateY(${ry}deg)`;
+ const go=(a,b,ms,ease='ease-out')=>g.animate([{transform:a},{transform:b}],{duration:ms,easing:ease,fill:'forwards'}).finished;
+ await go(at(cx,cy,w0),at(tx,ty,big),240);
+ await go(at(tx,ty,big),at(tx,ty,big,90),170,'ease-in');
+ g.querySelector('.reveal-cover').remove();sfx('crystal');
+ await go(at(tx,ty,big,-90),at(tx,ty,big),220);
+ burst('crystal',tx,ty,.4);await wait(650);
+ froms[i]=[tx,ty];return g}));
+return ghosts}

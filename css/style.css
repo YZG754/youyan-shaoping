@@ -411,3 +411,6 @@ animation:endIn .6s cubic-bezier(.22,1,.36,1)}
 .reveal-ov.go .rc-sweep{animation:rcSweep .8s .95s ease forwards}
 @keyframes rcSweep{0%{transform:translateX(-130%);opacity:0}25%{opacity:1}100%{transform:translateX(130%);opacity:0}}
 @keyframes revealIn{from{transform:scale(.72) translateY(30px) rotate(-3deg);opacity:0}}
+
+/* 原位翻牌 */
+.flipcard{position:fixed;left:0;top:0;z-index:40;animation:none;pointer-events:none;will-change:transform}
