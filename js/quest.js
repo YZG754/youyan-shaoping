@@ -13,7 +13,7 @@ setTimeout(()=>banner('任务完成！',done+'<br>额外伤害 '+QBONUS,'#8ff5a0
 function mystery(){if(me.hand.some(c=>c.mys)||Math.random()>.35)return;const list=me.hand.filter(c=>CLUE[c.k]);if(list.length)list[Math.random()*list.length|0].mys=1}
 function maskCards(){for(const c of me.hand){const el=document.querySelector(`[data-id="${c.id}"]`);if(!el)continue;let m=el.querySelector('.mask');
 if(!c.mys){if(m)m.remove();continue}if(!m){m=document.createElement('span');m.className='mask';m.innerHTML=`<b>？</b><small>${CLUE[c.k]}</small>`;el.append(m)}}
-if(sel.some(c=>c.mys)){$('pot').textContent='未知试剂';$('msg').textContent='没贴标签的试剂，只能看现象自己判断'}}
+if(sel.some(c=>c.mys)){$('pot').textContent='未知试剂';$('msg').textContent='未知试剂：'+sel.filter(c=>c.mys).map(c=>CLUE[c.k]).join('；')}}
 // 尾气：有毒气体还在仪器里，回合结束的一方受伤
 const toxics=()=>flask.gas.filter(g=>TOXIC.test(g));
 function fume(w){const t=toxics();if(!t.length)return;hurt(w,w==me?'me':'foe',3*t.length);record(w==me?'你':cfg.name,'吸入尾气',[],t.join('、')+'，受到 '+3*t.length+' 点伤害')}

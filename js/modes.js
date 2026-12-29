@@ -53,7 +53,7 @@ function intro(i){const c=CHAPTERS[i];let n=0;const draw=()=>{panelOv(`<h1 class
 $('menu').onclick=e=>{if(!e.target.closest('button'))return;if(n<c.intro.length-1){n++;draw();return}closeMenu();begin({mode:'story',i,pool:c.pool,hp:c.hp,level:c.level,type:c.type,name:c.foe})}}
 function freeMenu(){let lv=1,set=-1;const draw=()=>panelOv(`<h1 class="small">自由对战</h1><p class="sub">对手强度</p><div class="seg">${LEVELS.map((l,i)=>`<button class="tab${i==lv?' on':''}" data-l="${i}">${l}</button>`).join('')}</div><p class="sub">牌组</p><div class="seg"><button class="tab${set<0?' on':''}" data-s="-1">全部</button>${CHAPTERS.slice(0,5).map((c,i)=>`<button class="tab${set==i?' on':''}" data-s="${i}">${c.t.split('· ')[1]}</button>`).join('')}</div><button class="btn go big" data-go>开始对局</button><button class="btn" data-x>返回</button>`);draw();
 $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.l){lv=+d.l;draw()}else if(d.s){set=+d.s;draw()}else if('x'in d)closeMenu();else if('go'in d){closeMenu();const t=Math.random()*6|0;begin({mode:'free',pool:set<0?FREE_POOL:CHAPTERS[set].pool,hp:[45,60,75][lv],level:lv,type:t,name:(CHAPTERS.find(c=>c.type==t)||{}).foe||'幽焰之主'})}}}
-function begin(c){cfg=c;$('home').style.display='none';$('ov').style.display='none';startAudio();start()}
+function begin(c){cfg=c;$('home').style.display='none';$('ov').style.display='none';startAudio();setBossMusic(!!c.nm);start()}
 // —— 对局总结 ——
 const bottleText=f=>[f.ions.length&&'溶液 '+f.ions.map(k=>k==fogK?'？？':SPEC[k]||C[k][0]).join(' '),f.ppt.length&&'固体 '+f.ppt.join(' '),f.gas.length&&'气体 '+f.gas.join(' ')].filter(Boolean).join('；')||'清水';
 function turnsHTML(){const t={};log.forEach(x=>(t[x.turn]=t[x.turn]||[]).push(x));

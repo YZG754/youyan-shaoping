@@ -51,3 +51,10 @@ setInterval(() => {
   if (me.hp <= 20 && me.hp > 0) { sfx('heartbeat'); setTimeout(() => sfx('heartbeat'), 240); }
 }, 1000);
 // 设置面板在 game.js 里接线，这里只提供 applyAudioSettings/saveSettings
+
+let bossMusic=null;
+function setBossMusic(on){
+  if(on){if(music)music.pause();
+    if(!bossMusic){bossMusic=makeAudio('assets/music/nightmare.mp3',.55,true);bossMusic.preload='auto'}
+    if(musicOn)bossMusic.play().catch(()=>{})}
+  else{if(bossMusic)bossMusic.pause();if(music&&musicOn)music.play().catch(()=>{})}}
