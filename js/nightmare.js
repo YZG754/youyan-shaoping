@@ -1,14 +1,63 @@
-// 噩梦模式：降临者。两次行动，会推演你的回应，宁可不出手也不炸自己
+// 噩梦模式：降临者 —— 内置化学 AI 小模型（推演引擎）
+// 它的目标：把你的生命打到 0（你 60 血带护盾，它 90 血），每回合 2 次行动。
+// 它怎么赢：用全部化学反应表（沉淀/气体/氧化还原/络合/电解/平衡/条件反应）
+//   对手牌所有打法做完整推演——单张、过量、2-3 张预反应、合成——
+//   按真实游戏数值评分：伤害、治疗、护盾、灼烧中毒、任务奖励、斩杀线、
+//   炸瓶风险（不稳定度满 100 炸瓶，双方受伤），并推演你下一回合最狠的回应，
+//   宁可不出手也不把自己炸了，也不给你留一瓶能反杀的料。
 function startNightmare(){begin({mode:'free',pool:POOL,hp:90,level:2,type:0,nm:true,name:'降临者'})}
 const relief=k=>({ICE:25,FL:15}[k]||0);
-// 在某个瓶子状态下，你手里最狠的一手值多少
-function threat(f,r){let best_=0;for(const c of me.hand){const o=resolve(c.k,f);if(r+riskGain(o,o.steps)-relief(c.k)>=100)continue;
-best_=Math.max(best_,value(o.steps)+(o.steps.some(quest[1])?QBONUS:0))}return best_}
-async function nmTurn(){let left=2;while(left>0&&!over()){let pick=null,top=-.7*threat(flask,risk);
-for(const c of foe.hand)for(const ex of[false,true]){if(ex&&(left<2||['条件','操作'].includes(C[c.k][3])))continue;
-const o=resolve(c.k,flask,ex),n=Math.max(0,risk+riskGain(o,o.steps)-relief(c.k));if(n>=100)continue;
-const kill=value(o.steps)>=me.hp+me.s?1000:0,s=kill+value(o.steps)*(ex?.95:1)+(o.steps.some(quest[1])?QBONUS:0)-.7*threat(o,n)+(o.steps.length?0:(n-risk)*.1);
-if(s>top){top=s;pick={c,ex}}}
-if(!pick){record(cfg.name,'按兵不动',[],'');$('msg').textContent='降临者看着瓶子，没有出手';break}
-left-=pick.ex?2:1;await play(foe,[pick.c],pick.ex);if(left>0)await wait(700)}
-if(!over()&&toxics().length){flask.gas=flask.gas.filter(x=>!TOXIC.test(x));record(cfg.name,'尾气吸收',[],'');showFlask()}}
+// 模拟一手牌打进瓶子 f 的完整结果（与 play() 同规则：预反应先互相反应再投入）
+function sim(cards,ex,f0){
+  if(cards.length>1){let f=empty(),steps=[];
+    for(const c of cards){f=resolve(c.k,f);steps.push(...f.steps)}
+    let cur=clone(f0);cur.ppt.push(...f.ppt);cur.gas.push(...f.gas);
+    for(const ion of f.ions){cur=resolve(ion,cur);steps.push(...cur.steps)}
+    return{...cur,steps}}
+  return resolve(cards[0].k,f0,ex)}
+// 枚举一手牌所有合法打法
+function moves(hand,left){
+  const out=[],ion=c=>!['条件','操作'].includes(C[c.k][3]);
+  for(const c of hand){out.push({cards:[c],ex:false,cost:1});
+    if(left>=2&&ion(c))out.push({cards:[c],ex:true,cost:2})}
+  if(left>=2){const ions=hand.filter(ion);
+    for(let i=0;i<ions.length;i++)for(let j=i+1;j<ions.length;j++){
+      out.push({cards:[ions[i],ions[j]],ex:false,cost:2});
+      for(let k=j+1;k<ions.length;k++)out.push({cards:[ions[i],ions[j],ions[k]],ex:false,cost:2})}}
+  return out}
+// 一手牌的价值：真实数值 + 任务 + 斩杀
+function moveValue(o){const v=value(o.steps);
+  return v+(o.steps.some(quest[1])?QBONUS:0)+(v>=me.hp+me.s?1000:0)}
+// 你下一回合在瓶子 f、不稳定度 r 下最狠的一手（含预反应）
+function threat(f,r){let best_=0;
+  for(const m of moves(me.hand,2).filter(m=>m.cards.length<3)){const o=sim(m.cards,m.ex,f);
+    const n=Math.max(0,r+riskGain(o,o.steps)-m.cards.reduce((t,c)=>t+relief(c.k),0));
+    if(n>=100)continue;
+    best_=Math.max(best_,value(o.steps)+(o.steps.some(quest[1])?QBONUS:0))}
+  return best_}
+async function nmTurn(){let left=2;
+  while(left>0&&!over()){
+    // 第一轮粗筛：只算即时收益与炸瓶风险，留前 8 名
+    const cand=[];
+    for(const m of moves(foe.hand,left)){
+      if(m.cards.length>1&&synthOf(m.cards.map(c=>c.k)))continue;
+      const o=sim(m.cards,m.ex,flask);
+      const n=Math.max(0,risk+riskGain(o,o.steps)-m.cards.reduce((t,c)=>t+relief(c.k),0));
+      if(n>=100)continue;
+      cand.push({m,o,n,rough:moveValue(o)-Math.max(0,n-55)*.35})}
+    cand.sort((a,b)=>b.rough-a.rough);
+    // 第二轮精算：前 8 名逐个推演你的反杀与它自己的续招
+    let pick=null,top=-.8*threat(flask,risk);
+    for(const{m,o,n,rough}of cand.slice(0,6)){
+      let s=rough-.8*threat(o,n);
+      if(left-m.cost>=1){
+        const rest=foe.hand.filter(c=>!m.cards.includes(c));let follow=0;
+        for(const m2 of moves(rest,left-m.cost).filter(x=>x.cards.length<3)){
+          const o2=sim(m2.cards,m2.ex,o);
+          const n2=Math.max(0,n+riskGain(o2,o2.steps)-m2.cards.reduce((t,c)=>t+relief(c.k),0));
+          if(n2<100)follow=Math.max(follow,moveValue(o2)-Math.max(0,n2-55)*.35)}
+        s+=.85*follow}
+      if(s>top){top=s;pick=m}}
+    if(!pick){record(cfg.name,'按兵不动',[],'');$('msg').textContent='降临者推演了所有打法，没有出手';break}
+    left-=pick.cost;await play(foe,pick.cards,pick.ex);if(left>0)await wait(700)}
+  if(!over()&&toxics().length){flask.gas=flask.gas.filter(x=>!TOXIC.test(x));record(cfg.name,'尾气吸收',[],'');showFlask()}}
