@@ -364,7 +364,7 @@ const gl=world.children[world.children.indexOf(liq)+1],lipAt=y=>world.children.f
  fine=fine.filter(p=>{p.t+=dt;if(p.t<0)return true;const q=p.t/p.life;if(q>=1){world.remove(p.o);p.o.material.dispose();if(p.o.isMesh)p.o.geometry.dispose();return false}p.o.visible=true;p.f(q,p.o);return true})})();
  (function spin(t=0){requestAnimationFrame(spin);anim.forEach(f=>f(t))})();
  let deity=null,was=[];X.deity=on=>{if(deity){opp.remove(deity);deity=null;was.forEach(([o,v])=>o.visible=v)}if(!on)return;
- was=opp.children.map(o=>[o,o.visible]);was.forEach(([o])=>o.visible=false);deity=new T.Group();opp.add(deity);
+ was=opp.children.map(o=>[o,o.visible]);was.forEach(([o])=>o.visible=false);deity=new T.Group();opp.add(deity);if(innerWidth<innerHeight){deity.scale.setScalar(.6);deity.userData.y0=.9}
  const lit=(c,o=1)=>new T.MeshBasicMaterial({color:c,fog:false,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false,side:2}),
  at=(g,m,x=0,y=0,z=0,p=deity)=>{const q=new T.Mesh(g,m);q.position.set(x,y,z);p.add(q);return q},grp=(y,z)=>{const q=new T.Group();q.position.set(0,y,z);deity.add(q);return q};
  // 克苏鲁式本体：湿滑皮肉着色器 + 蠕动触手 + 满头的眼睛
@@ -397,7 +397,7 @@ const gl=world.children[world.children.indexOf(liq)+1],lipAt=y=>world.children.f
  const eyes=[...Array(7)].map((_,i)=>{const g=grp(1,0);at(new T.SphereGeometry(.13,14,10),new T.MeshBasicMaterial({color:0xffffff,fog:false}),0,0,0,g);at(new T.SphereGeometry(.06,10,8),new T.MeshBasicMaterial({color:0x101040,fog:false}),0,0,.11,g);return g});
  const beam=at(new T.CylinderGeometry(.9,2.1,9,32,1,true),lit(0xffe0a0,.09),0,2,-.8),me_=deity,t0=performance.now();
  (function live(t){if(me_!==deity)return;requestAnimationFrame(live);const s=(t||t0)/1000,k=Math.min(1,Math.max(0,(s-t0/1000)/2.6));
- me_.position.y=(1-k)**3*6-.3+Math.sin(s*1.1)*.08;time.value=s;gaze.forEach((g,i)=>{g.scale.y=Math.sin(s*1.4+i*2.3)>.97?.08:1;g.rotation.y=Math.sin(s*.7+i*.4)*.35;g.rotation.x=Math.sin(s*.5+i)*.15});halos.forEach((h,i)=>h.rotation.z=s*(i%2?-.25:.18)*(i+1)*.6);wings.forEach(([g,d,w])=>g.rotation.z=d*Math.sin(s*1.3-w*.5)*.09);
+ me_.position.y=(me_.userData.y0||0)+(1-k)**3*6-.3+Math.sin(s*1.1)*.08;time.value=s;gaze.forEach((g,i)=>{g.scale.y=Math.sin(s*1.4+i*2.3)>.97?.08:1;g.rotation.y=Math.sin(s*.7+i*.4)*.35;g.rotation.x=Math.sin(s*.5+i)*.15});halos.forEach((h,i)=>h.rotation.z=s*(i%2?-.25:.18)*(i+1)*.6);wings.forEach(([g,d,w])=>g.rotation.z=d*Math.sin(s*1.3-w*.5)*.09);
  eyes.forEach((g,i)=>{const a=s*.35+i*.898;g.position.set(Math.cos(a)*2.3,1.7+Math.sin(a*2+i)*.7,Math.sin(a)*.6);g.scale.y=Math.sin(s*2+i*3)>.95?.15:1});beam.material.opacity=.07+Math.sin(s*2)*.025})(t0)};
  X.shatter=()=>{const hide=[gl,liq,edge,rig,inner,mist,face0],bits2=[];
  const glassM=new T.MeshPhongMaterial({color:0xcfefff,transparent:true,opacity:.55,shininess:120,side:2}),dropM=new T.MeshBasicMaterial({color:liqM.color,transparent:true,opacity:.85});
