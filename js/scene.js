@@ -358,6 +358,14 @@ const gl=world.children[world.children.indexOf(liq)+1],lipAt=y=>world.children.f
  liqM.color.lerp(liqTo,Math.min(1,dt*2.2));
  fine=fine.filter(p=>{p.t+=dt;if(p.t<0)return true;const q=p.t/p.life;if(q>=1){world.remove(p.o);p.o.material.dispose();if(p.o.isMesh)p.o.geometry.dispose();return false}p.o.visible=true;p.f(q,p.o);return true})})();
  (function spin(t=0){requestAnimationFrame(spin);anim.forEach(f=>f(t))})();
+ X.shatter=()=>{const hide=[gl,liq,edge,rig,inner,mist,face0],bits2=[];
+ const glassM=new T.MeshPhongMaterial({color:0xcfefff,transparent:true,opacity:.55,shininess:120,side:2}),dropM=new T.MeshBasicMaterial({color:liqM.color,transparent:true,opacity:.85});
+ for(let i=0;i<150;i++){const shard=i<70,a=Math.random()*6.283,y=shard?-1.6+Math.random()*3:-1.5+Math.random(),r=Math.max(.2,wallR(y))*(shard?1:Math.random()),v=1+Math.random()*3.5;
+ const o=new T.Mesh(shard?new T.TetrahedronGeometry(.08+Math.random()*.2):new T.SphereGeometry(.03+Math.random()*.06,6,6),shard?glassM:dropM);if(shard)o.scale.z=.18;o.position.set(Math.cos(a)*r,y,Math.sin(a)*r);sc.add(o);
+ bits2.push({o,v:[Math.cos(a)*v,1+Math.random()*4,Math.sin(a)*v],w:[Math.random()*12-6,Math.random()*12-6]})}
+ hide.forEach(o=>o.visible=false);let t0,last3;requestAnimationFrame(function fly(t){t0=t0||t;const dt=Math.min(.05,(t-(last3||t))/1000);last3=t;
+ for(const b of bits2){b.v[1]-=9*dt;b.o.position.x+=b.v[0]*dt;b.o.position.y+=b.v[1]*dt;b.o.position.z+=b.v[2]*dt;if(b.o.position.y<-1.6){b.o.position.y=-1.6;b.v=[b.v[0]*.5,-b.v[1]*.25,b.v[2]*.5];b.w=[0,0]}b.o.rotation.x+=b.w[0]*dt;b.o.rotation.z+=b.w[1]*dt}
+ if(t-t0<1500)return requestAnimationFrame(fly);bits2.forEach(b=>{sc.remove(b.o);b.o.geometry.dispose()});glassM.dispose();dropM.dispose();hide.forEach(o=>o.visible=true)})};
  X.gear=g=>{if(g.p!==prof){build(g.rig);drop=0;seen=[];puff(46,[0x8f7ab8,0xd8ccff,0x6a6480],{out:1.6,up:.35,g:0,life:1.3,s:.16,y:-1.35,r:1.2})}prof=g.p;turn(gl,g.p);edge.geometry=gl.geometry;const w=wallR(-.5)-.05;face0.scale.set(w,w,1);
  turn(liq,[[0,-1.55],...g.p.slice(1).filter(p=>p[1]<-.5).map(([r,y])=>[r-.1,Math.max(-1.55,y)]),[wallR(-.5)-.05,-.5],[0,-.5]]);
  turn(mist,[-.45,.3,Math.min(1.45,g.p.at(-1)[1])].map(y=>[wallR(y)-.02,y]));

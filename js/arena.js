@@ -25,9 +25,10 @@ if(!c.length){c=hide.filter(k=>!resolve(k,flask).steps.length);if(c.length){cons
 fogK=c[Math.random()*c.length|0]||null;if(fogK)$('msg').textContent='迷雾：瓶里有一种东西看不清了'}
 showFlask()}
 // 炸瓶：谁让它满，谁挨炸
-async function addRisk(w,el,steps){risk=riskAfter(flask,steps);showFlask();if(risk<100)return;
-const who=w==me?'你':cfg.name;await wait(500);
+let calm=0;
+async function addRisk(w,el,steps){risk=Math.max(0,riskAfter(flask,steps)-calm);calm=0;showFlask();if(risk<100)return;
+const who=w==me?'你':cfg.name;await wait(500);if(S)S.shatter();sfx('boom');
 risk=0;fogK=null;flask=empty();holdHeat();gasMark=[];
 banner('炸瓶！',who+' 受到 '+BOOM+' 点伤害，瓶子清空','#ff7a40',2000);sfx('boom');burst('boom',...pot3(),1.6);flash('boom');if(S)S.fx('boom');
 document.body.classList.remove('shake');document.body.offsetWidth;document.body.classList.add('shake');
-hurt(w,el,BOOM);record(who,'炸瓶',[],'不稳定度满了，受到 '+BOOM+' 点伤害');showFlask();render();await wait(1400)}
+hurt(w,el,BOOM);record(who,'炸瓶',[],'不稳定度满了，受到 '+BOOM+' 点伤害');showFlask();render();await wait(1500);const rest=GEARS.filter(g=>g!==gear);setGear(rest[Math.random()*rest.length|0]);showFlask();await wait(800)}

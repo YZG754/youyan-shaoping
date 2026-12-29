@@ -2,7 +2,7 @@
 let me,foe,sel,acts,busy,uid=0,flask,log=[];
 const card=k=>({k,id:++uid,fresh:1});
 let dropping=false,excess=false,round=1,endCD=0;
-const value=(st)=>st.reduce((v,{e})=>v+(e.d||0)+(e.s||0)*.6+(e.h&&foe.hp<cfg.hp-12?e.h:0)+(e.r||0)*4+((e.b||0)+(e.p||0))*3+(e.q||0)*3,0);
+const value=(st)=>st.reduce((v,x)=>{const e=fixed(x);return v+(e.d||0)+(e.s||0)*.6+(e.h&&foe.hp<cfg.hp-12?e.h:0)+(e.r||0)*4+((e.b||0)+(e.p||0))*3+(e.q||0)*3},0);
 const booms=(c,ex)=>{const o=resolve(c.k,flask,ex);return riskAfter(o,o.steps)>=100};
 const score=c=>value(resolve(c.k,flask).steps)-(cfg.level&&booms(c)?1000:0)+(RADIO.includes(c.k)?7:0)+Math.random()*[30,6,2][cfg.level];
 const best=list=>list.map(c=>[score(c),c]).sort((a,b)=>b[0]-a[0])[0][1];
@@ -76,10 +76,10 @@ if(sel.length!=1||acts<2)excess=false;
 $('ex').disabled=busy||sel.length!=1||acts<2||['条件','操作'].includes(C[sel[0].k][3]);$('ex').textContent=excess?'过量':'适量';$('ex').classList.toggle('on',excess);
 const syn=sel.length>1?synthOf(sel.map(c=>c.k)):null;$('go').textContent=syn?'合成 '+C[syn][0]:sel.length>1?'预反应投入':excess?'过量投入':'投入反应';
 if(sel.length>1){let f=empty(),st=[];for(const c of sel){const o=resolve(c.k,f);f=o;st.push(...o.steps)}
-$('msg').textContent=syn?'合成预览：'+sel.map(c=>C[c.k][0]).join(' + ')+' → '+C[syn][0]+'（'+C[syn][1]+'），合成牌回到手牌，耗 2 行动':st.length?'预反应预览：'+st.map(x=>x.eq).join('；')+'（'+st.map(x=>text(x.e)).filter(Boolean).join('，')+'）':'预反应预览：这几张之间不反应，投入后留在瓶里'}
+$('msg').textContent=syn?'合成预览：'+sel.map(c=>C[c.k][0]).join(' + ')+' → '+C[syn][0]+'（'+C[syn][1]+'），合成牌回到手牌，耗 2 行动':st.length?'预反应预览：'+st.map(x=>x.eq).join('；')+'（'+st.map(x=>text(fixed(x))).filter(Boolean).join('，')+'）':'预反应预览：这几张之间不反应，投入后留在瓶里'}
 if(sel.length&&!syn){let o;if(sel.length>1){let f=empty(),st=[];for(const c of sel){f=resolve(c.k,f);st.push(...f.steps)}
 let cur=clone(flask);cur.ppt.push(...f.ppt);cur.gas.push(...f.gas);for(const ion of f.ions){cur=resolve(ion,cur);st.push(...cur.steps)}o={...cur,steps:st}}else o=resolve(sel[0].k,flask,excess);
-if(ruleIs('熔炉'))o.t=Math.max(1,o.t);const n=riskAfter(o,o.steps);$('pot').textContent+=n>=100?' · ⚠ 会炸瓶！':` · 不稳定 ${risk}→${n}`;$('pot').classList.toggle('danger',n>=100)}else $('pot').classList.remove('danger');
+if(ruleIs('熔炉'))o.t=Math.max(1,o.t);}$('pot').classList.remove('danger');
 $('go').disabled=busy||!acts||!sel.length;$('drop').disabled=busy||!me.drop||!flask.ions.length;$('drop').textContent=dropping?'点离子吸走':'滴管 '+me.drop;
 $('flask').classList.toggle('pick',dropping);$('dump').disabled=busy||!me.dump;
 if(excess)$('msg').textContent='过量：投入两倍的量，可能得到不同产物（耗 2 行动）';$('end').disabled=busy||endCD>0;$('end').textContent=endCD>0?'结束回合 CD '+endCD:'结束回合';$('swap').disabled=busy||!me.swap;$('swap').textContent=marks?(marks.length?'确认换 '+marks.length+' 张':'取消'):me.swap?'换牌':'已换过'}
@@ -130,7 +130,7 @@ function fly(from,color){sfx('throw');const[x,y]=from,[tx,ty]=pot3(),d=document.
 async function play(w,cards,over_){const mine=w==me,o=mine?foe:me,me_=mine?'me':'foe',o_=mine?'foe':'me',who=mine?'你':cfg.name,ex=mine?excess:!!over_;
 const froms=cards.map(c=>!mine&&S?S.at(0,.1,-3.1):mid(document.querySelector(`[data-id="${c.id}"]`)||$(me_)));
 const names=cards.map(c=>C[c.k][0]).join(' + '),syn=cards.length>1?synthOf(cards.map(c=>c.k)):null;
-w.hand=w.hand.filter(x=>!cards.includes(x));if(mine){sel=[];excess=false;acts-=cards.length>1||ex?2:1}render();
+w.hand=w.hand.filter(x=>!cards.includes(x));calm=cards.reduce((t,c)=>t+({ICE:25,FL:15}[c.k]||0),0);if(mine){sel=[];excess=false;acts-=cards.length>1||ex?2:1}render();
 if(!mine&&S)S.attack();
 await Promise.all(cards.map((c,i)=>wait(i*130).then(()=>fly(froms[i],`hsl(${C[c.k][2]} 65% 50%)`))));
 if(syn){w.syn++;w.plays++;w.hand.push(card(syn));float('pot','合成 '+C[syn][0],'#ffd36a');banner(names+' → '+C[syn][0],'合成牌回到手牌',mine?'#f4ead6':'#ff9a8a');record(who,'合成 '+names+' → '+C[syn][0],[],'合成牌回到手牌');sfx('crystal');burst('crystal',...pot3());render();await wait(700);return}
@@ -150,10 +150,10 @@ const solids=before.ppt.length;flask=clone(out);holdHeat();
 if(radiation(flask)>radiation(before)){$('msg').textContent='放射性离子进瓶：每回合开始扣血，沉淀下来才能封住';banner('☢ 放射性','留在溶液里会持续伤人，沉淀可封住','#b8ff30',1500);await wait(900)}
 if(ruleIs('凝固')&&flask.ppt.length>solids){w.s+=4;w.shield+=4;float(me_,'凝固护盾 +4','#b9d8ff')}
 if(!out.steps.length){showFlask();const cond=cards[0]&&C[cards[0].k][3]=='条件';$('msg').textContent=(mine?'':cfg.name+'：')+names+(cond?' 没有能引发的反应':' 留在瓶中');await wait(600)}
-let n=0;for(const st of out.steps){w.rx++;w.maxChain=Math.max(w.maxChain,w.chain+1);const m=[1,1.5,2][Math.min(w.chain,2)],rate=flask.t>=2?1.25:1,e={...st.e},type=st.fx;w.chain++;if(e.d&&!st.filter)e.d=Math.round(e.d*m*rate);if(e.d&&ruleIs('熔炉')&&(type=='gas'||st.eq.includes('↑')))e.d+=3;if(e.d&&gear.d)e.d+=gear.d(flask,st);
+let n=0;for(const st of out.steps){w.rx++;w.maxChain=Math.max(w.maxChain,w.chain+1);const m=[1,1.5,2][Math.min(w.chain,2)],rate=flask.t>=2?1.25:1,e=fixed(st),type=st.fx;w.chain++;if(e.d&&!st.filter)e.d=Math.round(e.d*m*rate);if(e.d&&ruleIs('熔炉')&&(type=='gas'||st.eq.includes('↑')))e.d+=3;if(e.d&&gear.d)e.d+=gear.d(flask,st);
 if(n++||m>1){float('pot',m>1?'连锁 ×'+m:'连锁反应！','#ffd36a');await wait(500)}
 $('msg').textContent=st.see||st.eq;burst(type,x,y);sfx(SND[type]||type);flash(type);if(S)S.fx(type,st.col);if(st.evap&&S){S.fx('steam');S.evap()}
-banner(st.eq,(st.see?st.see+'<br>':'')+(mine?'':cfg.name+' · ')+text(e),mine?'#f4ead6':'#ff9a8a',2000);navigator.vibrate&&vibOn&&navigator.vibrate(type=='boom'||type=='thermite'?[60,40,90]:30);
+banner(st.eq,(st.see?st.see+'<br>':'')+(mine?'':cfg.name+' · ')+text(e)+(e.how?'<br><small>'+e.how+'</small>':''),mine?'#f4ead6':'#ff9a8a',2000);navigator.vibrate&&vibOn&&navigator.vibrate(type=='boom'||type=='thermite'?[60,40,90]:30);
 if(e.d){document.body.classList.remove('shake');document.body.offsetWidth;document.body.classList.add('shake')}
 await wait(450);
 if(e.d){w.dmg+=e.d;if(e.d>w.bestDmg){w.bestDmg=e.d;w.bestEq=st.eq}hurt(o,o_,e.d);if(mine&&S)S.hit()}
@@ -224,7 +224,7 @@ const list=ATLAS.filter(x=>(atlasTab=='全部'||atlasCat(x)==atlasTab)&&(!qv||(x
 $('atlas-grid').innerHTML=list.map(x=>`<article class="atlas-card">
 <div class="atlas-chips">${[...new Set(x.need)].map(chip).join('<span class="plus">+</span>')}${x.c?'<span class="plus">·</span>'+chip(x.c=='HI'?'HI':x.c):''}</div>
 <div class="atlas-eq">${x.eq}</div>
-<div class="atlas-eff">${x.see}${x.x===1?'（需过量）':x.x===0?'（适量）':''}<br>${text(x.e)}</div>
+<div class="atlas-eff">${x.see}${x.x===1?'（需过量）':x.x===0?'（适量）':''}<br>${text(fixed(x))}</div>
 <span class="atlas-cat">${atlasCat(x)}</span></article>`).join('')||'<p class="sub">没有找到这个反应，换个离子试试</p>'}
 $('atlas-tabs').innerHTML=['全部','沉淀','气体','需条件','电解','治疗护盾','伤害'].map(c=>
 `<button class="tab${c==atlasTab?' on':''}" data-c="${c}">${c}</button>`).join('');
