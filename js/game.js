@@ -1,7 +1,7 @@
 // 游戏流程/UI/粒子（玩法与原版一致）
 let me,foe,sel,acts,busy,uid=0,flask,log=[];
 const card=k=>({k,id:++uid,fresh:1});
-let dropping=false,excess=false,round=1;
+let dropping=false,excess=false,round=1,endCD=0;
 const value=(st)=>st.reduce((v,{e})=>v+(e.d||0)+(e.s||0)*.6+(e.h&&foe.hp<cfg.hp-12?e.h:0)+(e.r||0)*4+((e.b||0)+(e.p||0))*3+(e.q||0)*3,0);
 const booms=(c,ex)=>{const o=resolve(c.k,flask,ex);return riskAfter(o,o.steps)>=100};
 const score=c=>value(resolve(c.k,flask).steps)-(cfg.level&&booms(c)?1000:0)+(RADIO.includes(c.k)?7:0)+Math.random()*[30,6,2][cfg.level];
@@ -42,7 +42,7 @@ const more=$('flask').querySelector('.more');if(more)more.onclick=()=>{showAll=!
 [...$('flask').querySelectorAll('.ion')].forEach((el,i)=>el.onclick=()=>{if(!dropping||busy)return;flask.ions.splice(flask.ions.indexOf(keys[i]),1);dropping=false;me.drop=0;sfx('water');record('你','用滴管吸走 '+(SPEC[keys[i]]||C[keys[i]][0]),[],'');showFlask();render()});
 if(S){S.solids(flask.ppt,flask.t||0);const k=Object.keys(COL).find(k=>flask.ions.includes(k));S.liquid(k?COL[k]:flask.ions.includes('OH')?'#ff4fa8':'#9fd8e8',flask.ppt.map(p=>(IR.find(r=>r[4]==p)||[])[5]||RAREPPT[p]||({'*Cu':1,Cu:'#c8602a',Fe:'#55504c',Al:'#c8ccd4',C:'#181818',S:'#f2dc5a',CuO:'#181818','Fe₂O₃':'#8a2c1c',Ag:'#dfe7f0',Mg:'#c0c8c0',Zn:'#8898a8'}[p])||'#eee'));S.gas(flask.gas.map(x=>GASC[x]||'#ccc'));S.temp(flask.t)}}
 function record(who,act,steps,note){log.push({turn:round,who,act,steps,note,hp:[Math.max(0,me.hp),Math.max(0,foe.hp)],bottle:bottleText(flask)})}
-function start(){[me,foe]=[60,cfg.hp].map(h=>({hp:h,max:h,s:0,b:0,p:0,r:0,rx:0,dmg:0,heal:0,shield:0,syn:0,plays:0,hit:0,maxChain:0,bestDmg:0,bestEq:'',hand:[]}));fill(me);fill(foe);arenaStart();gearStart();flask=empty();holdHeat();gasMark=[];me.dump=1;sel=[];marks=null;me.swap=1;mercy(me);log=[];round=1;acts=2;busy=false;dropping=false;excess=false;me.chain=foe.chain=0;me.drop=1;plan();if(S){S.enemy(cfg.type);S.lay([],true)}showFlask();$('ov').style.display='none';$('msg').textContent=(cfg.mode=='story'?CHAPTERS[cfg.i].tip+' ':'')+'场地·'+RULES[rule].n+'：'+RULES[rule].d+' 本局仪器·'+gear.n+'：'+gear.t;record('场地',RULES[rule].n,[],RULES[rule].d);render();banner(cfg.name,(cfg.mode=='story'?CHAPTERS[cfg.i].t:'自由对战')+'<br>场地·'+RULES[rule].n,'#ff8a6a',2200);arenaRound()}
+function start(){[me,foe]=[60,cfg.hp].map(h=>({hp:h,max:h,s:0,b:0,p:0,r:0,rx:0,dmg:0,heal:0,shield:0,syn:0,plays:0,hit:0,maxChain:0,bestDmg:0,bestEq:'',hand:[]}));fill(me);fill(foe);arenaStart();gearStart();flask=empty();holdHeat();gasMark=[];me.dump=1;sel=[];marks=null;me.swap=1;mercy(me);log=[];round=1;endCD=0;acts=2;busy=false;dropping=false;excess=false;me.chain=foe.chain=0;me.drop=1;plan();if(S){S.enemy(cfg.type);S.lay([],true)}showFlask();$('ov').style.display='none';$('msg').textContent=(cfg.mode=='story'?CHAPTERS[cfg.i].tip+' ':'')+'场地·'+RULES[rule].n+'：'+RULES[rule].d+' 本局仪器·'+gear.n+'：'+gear.t;record('场地',RULES[rule].n,[],RULES[rule].d);render();banner(cfg.name,(cfg.mode=='story'?CHAPTERS[cfg.i].t:'自由对战')+'<br>场地·'+RULES[rule].n,'#ff8a6a',2200);arenaRound()}
 // 化学式不换行，放不下就按比例缩小
 function fitCards(){const all=[...$('hand').children],cw=all[0]?.offsetWidth,gap=all[1]?Math.min(cw,parseFloat(all[1].dataset.gap)):cw;
 all.forEach((b,i)=>{const t=b.querySelector('b');t.style.fontSize='';const open=i==all.length-1||b.classList.contains('sel'),max=(open?cw-12:gap-7),w=t.scrollWidth;
@@ -82,7 +82,7 @@ let cur=clone(flask);cur.ppt.push(...f.ppt);cur.gas.push(...f.gas);for(const ion
 if(ruleIs('熔炉'))o.t=Math.max(1,o.t);const n=riskAfter(o,o.steps);$('pot').textContent+=n>=100?' · ⚠ 会炸瓶！':` · 不稳定 ${risk}→${n}`;$('pot').classList.toggle('danger',n>=100)}else $('pot').classList.remove('danger');
 $('go').disabled=busy||!acts||!sel.length;$('drop').disabled=busy||!me.drop||!flask.ions.length;$('drop').textContent=dropping?'点离子吸走':'滴管 '+me.drop;
 $('flask').classList.toggle('pick',dropping);$('dump').disabled=busy||!me.dump;
-if(excess)$('msg').textContent='过量：投入两倍的量，可能得到不同产物（耗 2 行动）';$('end').disabled=busy;$('swap').disabled=busy||!me.swap;$('swap').textContent=marks?(marks.length?'确认换 '+marks.length+' 张':'取消'):me.swap?'换牌':'已换过'}
+if(excess)$('msg').textContent='过量：投入两倍的量，可能得到不同产物（耗 2 行动）';$('end').disabled=busy||endCD>0;$('end').textContent=endCD>0?'结束回合 CD '+endCD:'结束回合';$('swap').disabled=busy||!me.swap;$('swap').textContent=marks?(marks.length?'确认换 '+marks.length+' 张':'取消'):me.swap?'换牌':'已换过'}
 // 粒子
 const cv=$('fx'),g=cv.getContext('2d');let W,H,P=[],last=0,run=false;
 function size(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
@@ -184,7 +184,7 @@ if(cfg.level==2){const top=best(foe.hand);pick=[top];const base=value(resolve(to
 for(const c of foe.hand){if(['条件','操作'].includes(C[c.k][3]))continue;if(value(resolve(c.k,flask,true).steps)>base+8){pick=[c];ex=true;break}}}
 if(cfg.level&&booms(pick[0],ex)){pick=[best(foe.hand)];ex=false}
 await play(foe,pick,ex);if(over())return;
-fill(foe);me.s=0;status(me,'me');if(over())return;fill(me);mercy(me);me.swap=1;acts=2;me.chain=0;me.drop=1;round++;vent();
+fill(foe);me.s=0;status(me,'me');if(over())return;fill(me);mercy(me);me.swap=1;acts=2;me.chain=0;me.drop=1;round++;if(endCD>0)endCD--;vent();
 if(flask.p){flask.p-=Math.sign(flask.p);showFlask()}
 if(flask.t){const steps=[];flask.t-=Math.sign(flask.t);shift(flask,steps);if(steps.length){record('瓶子','温度回落',steps.map(s=>({eq:s.eq,see:s.see,eff:''})),'');banner(steps[0].eq,steps[0].see)}showFlask()}
 holdHeat();arenaRound();plan();busy=false;render();banner('你的回合','行动 2 次','#f1c76b',900);gearRound();render()}
@@ -194,7 +194,7 @@ $('drop').onclick=()=>{if(busy)return;dropping=!dropping;sfx('pick');render()};
 $('go').onclick=async()=>{if(marks||busy||!acts||!sel.length)return;busy=true;await play(me,[...sel]);if(over())return;busy=false;render();if(!acts)foeTurn()};
 $('swap').onclick=swapClick;
 $('dump').onclick=dump;$('drop').addEventListener('click',()=>showFlask());
-$('end').onclick=()=>{if(!busy){marks=null;sel=[];dropping=false;foeTurn()}};
+$('end').onclick=()=>{if(busy)return;if(endCD>0){$('msg').textContent='结束回合冷却中，还要 '+endCD+' 回合——快炸了也得自己想办法';sfx('pick');return}endCD=3;marks=null;sel=[];dropping=false;record('你','提前结束回合',[],'结束回合进入 3 回合冷却');foeTurn()};
 // 首页 / 设置 / 全屏
 const fullToggle=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
 else{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
