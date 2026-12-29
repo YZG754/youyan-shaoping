@@ -6,11 +6,11 @@ const RULES=[
 {n:'碱雾',d:'每回合开始，瓶里滴入一个 OH⁻'},
 {n:'熔炉',d:'瓶子始终温热以上，气体反应伤害 +3'},
 {n:'迷雾',d:'每 3 回合，瓶里一种离子变成未知物，看现象猜'}];
-const BOOM=20;
+const BOOM=12;
 let rule=0,risk=0,fogK=null,LOCK=false;
 const ruleIs=n=>RULES[rule].n==n;
 const isPpt=p=>!/^(Au|Cs|Hg|Co|Ni|Na|Mg|Al|Fe|Cu|Zn|Ag|Pb|C|Si|S|钝化.*|[A-Z][a-z]?[₂₃]?O[₂₃₄]?)$/.test(p);
-const riskGain=(f,steps)=>Math.round((8*f.gas.length+(gear.cool?0:10*Math.max(0,f.t-(ruleIs('熔炉')?1:0)))+10*Math.max(0,f.p||0)+5*steps.length)*gear.k)||-8;
+const riskGain=(f,steps)=>Math.round((8*f.gas.length+(gear.cool?0:10*Math.max(0,f.t-(ruleIs('熔炉')?1:0)))+10*Math.max(0,f.p||0)+5*steps.length)*gear.k*.75)||-8;
 const riskAfter=(f,steps)=>Math.max(0,Math.min(100,risk+riskGain(f,steps)));
 const holdHeat=()=>{if(ruleIs('熔炉')&&flask.t<1)flask.t=1};
 function arenaStart(){rule=cfg.mode=='story'?cfg.i:Math.random()*RULES.length|0;risk=0;fogK=null;LOCK=ruleIs('凝固')}

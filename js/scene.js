@@ -29,8 +29,10 @@ const sc=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.1,50),world=new T.Group
 const amb=new T.AmbientLight(0x454a6c,.2);sc.add(amb);const dl=new T.DirectionalLight(0x6a80c8,.2);dl.position.set(3,5,4);sc.add(dl);
 const core=new T.PointLight(0x3fe0d0,1.4,9);core.position.y=-.8;sc.add(core);
 const lathe=(a,m)=>world.add(new T.Mesh(new T.LatheGeometry(a.map(p=>new T.Vector2(...p)),48),m));
-const liqM=new T.MeshBasicMaterial({color:0x3fe0d0,transparent:true,opacity:.72,depthWrite:false});const liqGlow=new T.Color(),liqTo=liqM.color.clone();
-lathe([[0,-1.55],[1.42,-1.55],[1.5,-1.38],[1,-.5],[0,-.5]],liqM);
+const liqM=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:new T.Color(0x3fe0d0)},op:{value:.7}},
+ vertexShader:'varying vec3 n,v,q;void main(){q=position;vec4 m=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=-m.xyz;gl_Position=projectionMatrix*m;}',
+ fragmentShader:'uniform vec3 c;uniform float op;varying vec3 n,v,q;void main(){float f=1.-abs(dot(normalize(n),normalize(v)));float d=clamp((-.5-q.y)/1.05,0.,1.);float top=step(-.502,q.y);vec3 col=c*mix(mix(1.,.62,d)*(1.-.3*f*f),1.12,top)+top*.05;gl_FragColor=vec4(col,op*mix(.9+.25*f,.8,top));}'});liqM.color=liqM.uniforms.c.value;liqM.opacity=.7;liqM.onBeforeRender=()=>{liqM.uniforms.op.value=liqM.opacity};const liqGlow=new T.Color(),liqTo=liqM.color.clone();
+lathe([[0,-1.55],[1.42,-1.55],[1.5,-1.38],[1,-.5],[1,-.5],[0,-.5]],liqM);
 lathe([[0,-1.62],[1.48,-1.62],[1.62,-1.42],[.48,.65],[.48,1.45],[.64,1.56]],new T.MeshPhongMaterial({color:0xbfe9ff,specular:0xffffff,shininess:160,transparent:true,opacity:.2,side:T.DoubleSide,depthWrite:false}));
 const ring=(r,w,y,c,o)=>{const m=new T.Mesh(new T.TorusGeometry(r,w,8,80),new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false}));m.rotation.x=Math.PI/2;m.position.y=y;world.add(m);return m};
 ring(.64,.02,1.56,0xcff6ff,.38);ring(1.55,.02,-1.6,0x9fe8ff,.6);
@@ -260,10 +262,10 @@ let laid=[],lean=0;
 const face=k=>sharp(tex(512,736,g=>{g.fillStyle='#ece0c0';g.fillRect(0,0,512,736);for(let i=0;i<16;i++)stain(g,rn(0,512),rn(0,736),rn(30,150),'rgba(130,90,40,.25)');specks(g,512,736,3500,['#6b4a2240','#fff7'],3);
 g.strokeStyle=`hsl(${C[k][2]},55%,30%)`;g.lineWidth=26;g.strokeRect(22,22,468,692);g.strokeStyle='#8a6a2e';g.lineWidth=5;g.strokeRect(48,48,416,640);g.beginPath();g.arc(256,280,170,0,7);g.stroke();
 g.fillStyle='#231a12';g.textAlign='center';g.textBaseline='middle';g.font='bold 130px Georgia';g.fillText(C[k][0],256,285);g.font='72px sans-serif';g.fillText(C[k][1],256,560)}));
-(function anim(t=0){requestAnimationFrame(anim);lean*=.96;opp.position.z=-5+lean;opp.scale.y=1+Math.sin(t/900)*.008;laid.forEach(m=>m.position.y+=(-1.665-m.position.y)*.14)})();
+(function anim(t=0){requestAnimationFrame(anim);lean*=.96;opp.position.z=-5+lean;opp.scale.y=1+Math.sin(t/900)*.008;laid.forEach(m=>m.position.y+=(-1.595+m.position.x*.004-m.position.y)*.14)})();
 const X={liquid(c,cols){liqTo.set(c).multiplyScalar(.78);liqGlow.set(c);core.color.set(c);const p=pre.geometry.attributes.position,q=pre.geometry.attributes.color,k=new T.Color();pre.visible=cols.length>0;for(let i=0;i<p.count;i++){if(cols.length){k.set(cols[i%cols.length]);q.setXYZ(i,k.r,k.g,k.b)}if(cols.length>npp||!cols.length)p.setXYZ(i,rnd(1.8),-.6-Math.random()*.8,rnd(1.8))}npp=cols.length;p.needsUpdate=q.needsUpdate=true},res(r){rd.setPixelRatio(r)},at(x,y,z){const v=V(x,y,z).project(cam),r=rd.domElement.getBoundingClientRect();return[r.x+(v.x+1)/2*r.width,r.y+(1-v.y)/2*r.height]},
 foe(n){if(fan.children.length==n)return;while(fan.children.length)fan.remove(fan.children[0]);for(let i=0;i<n;i++){const p=new T.Group();p.rotation.z=-(i-(n-1)/2)*.17;p.position.z=i*.012;fan.add(p);add(new T.PlaneGeometry(.5,.75),back,0,.45,0,p)}},
-lay(keys,mine){laid.forEach(m=>sc.remove(m));if(!mine)lean=.6;laid=keys.map((k,i)=>{const m=add(new T.PlaneGeometry(.75,1.08),std({map:face(k),roughness:.7}),(i-(keys.length-1)/2)*.9,.8,mine?1.9:-2);m.rotation.set(-1.5708,0,rnd(.25));return m})}};
+lay(keys,mine){laid.forEach(m=>sc.remove(m));if(!mine)lean=.6;laid=keys.map((k,i)=>{const m=add(new T.PlaneGeometry(.75,1.08),std({map:face(k),roughness:.7}),(i-(keys.length-1)/2)*.7,.8,mine?1.8:-2);m.scale.setScalar(.75);m.material.polygonOffset=true;m.material.polygonOffsetFactor=-4;m.rotation.set(-1.5708,0,rnd(.25));return m})}};
 const liq=world.children.find(o=>o.material===liqM),sed=[],base=X.liquid;
 // 沉淀三态、瓶壁水雾与金属镜面
 let names=[],hot=0,steamed=0,fog=0;const bits=[],wallR=y=>{for(let i=2;i<prof.length;i++){const[a,b]=prof[i-1],[c,d]=prof[i];if(y<=d)return a+(c-a)*Math.max(0,(y-b)/(d-b||1))-.05}return prof.at(-1)[0]-.05};
@@ -300,7 +302,7 @@ else if(n=='Cu'||n=='Ag'){const y0=-1.45,y1=-.55,o=part(new T.LatheGeometry([y0,
 else if(n=='H₂SiO₃')for(let j=0;j<11;j++){const o=part(new T.SphereGeometry(.14+Math.random()*.12,16,12),haze(col,.3),rnd(.8),-1+rnd(.35),rnd(.8));bits.push({o,gel:j,y:o.position.y})}
 else{settle(n,col,heap++,seen.includes(n))}});seen.filter(n=>!names.includes(n)&&colOf[n]).forEach(n=>{for(let i=0;i<90;i++){const a=Math.random()*6.283,r=Math.random()*.8,o=new T.Sprite(new T.SpriteMaterial({map:soft,color:colOf[n],transparent:true,depthWrite:false}));o.renderOrder=3;
  emit(o,1.8+Math.random()*1.4,q=>{o.position.set(Math.cos(a+q*4)*r*(1-q*.3),-1.45+q*(.5+r),Math.sin(a+q*4)*r*(1-q*.3));o.scale.setScalar(.13*(1-q)+q*.45);o.material.opacity=.9*(1-q)})}});seen=[...names];
-liqM.opacity=.74+Math.min(.2,names.length*.04);
+liqM.opacity=typeof flask!='undefined'&&!flask.ions.length?.3:.7+Math.min(.18,names.length*.04);
  bits.forEach(b=>{if(b.o.geometry.type!='LatheGeometry')inner.add(b.o)})};
 const mist=part(new T.LatheGeometry([-.45,.65,1.45].map(y=>new T.Vector2(wallR(y)-.02,y)),48),new T.MeshBasicMaterial({color:0xdfeaf0,transparent:true,opacity:0,side:2,depthWrite:false}),0,0,0);
 const dm=new T.MeshStandardMaterial({color:0xe8f6ff,roughness:.05,metalness:.4,emissive:0x35505c,transparent:true,opacity:.85}),ball0=new T.SphereGeometry(.03,10,8);
@@ -322,7 +324,7 @@ const gl=world.children[world.children.indexOf(liq)+1],lipAt=y=>world.children.f
  fragmentShader:'varying vec3 n,v;void main(){float f=pow(1.-abs(dot(normalize(n),normalize(v))),4.5);gl_FragColor=vec4(.6,.82,1.,f*.42);}'}));world.add(edge);
  const face0=new T.Mesh(new T.TorusGeometry(1,.012,6,64),new T.MeshBasicMaterial({transparent:true,opacity:.35,blending:T.AdditiveBlending,depthWrite:false}));face0.rotation.x=Math.PI/2;face0.position.y=-.5;world.add(face0);
  (function glint(){requestAnimationFrame(glint);face0.material.color.copy(liqM.color);face0.position.y=liq.position.y-.5*liq.scale.y})();
- let drop=1;(function land(){requestAnimationFrame(land);if(drop>=1)return;drop=Math.min(1,drop+.022);const q=drop;
+ let drop=1;(function land(){requestAnimationFrame(land);if(drop>=1)return;drop=Math.min(1,drop+.022*SPD);const q=drop;
  const y=q<.6?1-(q/.6)**2:Math.sin((q-.6)/.4*3.1416)*.07,sq=q>.6?Math.sin((q-.6)/.4*3.1416)*.08:0;
  world.position.y=y*2.4;world.scale.set(1+sq,1-sq,1+sq);if(q>=1){world.position.y=0;world.scale.set(1,1,1)}})();
  const rig=new T.Group();world.add(rig);let anim=[];
@@ -394,8 +396,26 @@ const gl=world.children[world.children.indexOf(liq)+1],lipAt=y=>world.children.f
  const eyes=[...Array(7)].map((_,i)=>{const g=grp(1,0);at(new T.SphereGeometry(.13,14,10),new T.MeshBasicMaterial({color:0xffffff,fog:false}),0,0,0,g);at(new T.SphereGeometry(.06,10,8),new T.MeshBasicMaterial({color:0x101040,fog:false}),0,0,.11,g);return g});
  const beam=at(new T.CylinderGeometry(.9,2.1,9,32,1,true),lit(0xffe0a0,.09),0,2,-.8),me_=deity,t0=performance.now();
  (function live(t){if(me_!==deity)return;requestAnimationFrame(live);const s=(t||t0)/1000,k=Math.min(1,Math.max(0,(s-t0/1000)/2.6));
- me_.position.y=(1-k)**3*6-.3+Math.sin(s*1.1)*.08;time.value=s;gaze.forEach((g,i)=>{g.scale.y=Math.sin(s*1.4+i*2.3)>.97?.08:1;g.rotation.y=Math.sin(s*.7+i*.4)*.35;g.rotation.x=Math.sin(s*.5+i)*.15});halos.forEach((h,i)=>h.rotation.z=s*(i%2?-.25:.18)*(i+1)*.6);wings.forEach(([g,d,w])=>g.rotation.z=d*Math.sin(s*1.3-w*.5)*.09);
+ me_.position.y=(1-k)**3*6-.3+Math.sin(s*1.1)*.08;if(me_.userData.out){const[t1,w]=me_.userData.out,p=Math.min(1,(performance.now()-t1)/3200),e=p*p*(3-2*p);
+ me_.position.y+=w?e*7:e*.5;me_.scale.setScalar(w?1-e*.6:1+e*.55);halos.forEach(h=>{h.scale.setScalar(1+e*(w?2.5:.8));h.rotation.z+=e*e*5});beam.material.opacity=.07+Math.sin(p*3.1416)*.6}
+ {const l=me_.userData.loom?Math.min(1,(performance.now()-me_.userData.loom)/2200):1,w=Math.sin(Math.PI*l);if(!me_.userData.out){me_.scale.setScalar(1+w*.35);me_.position.z=w*1.4}}
+ time.value=s;gaze.forEach((g,i)=>{g.scale.y=Math.sin(s*1.4+i*2.3)>.97?.08:1;g.rotation.y=Math.sin(s*.7+i*.4)*.35;g.rotation.x=Math.sin(s*.5+i)*.15});halos.forEach((h,i)=>h.rotation.z=s*(i%2?-.25:.18)*(i+1)*.6);wings.forEach(([g,d,w])=>g.rotation.z=d*Math.sin(s*1.3-w*.5)*.09);
  eyes.forEach((g,i)=>{const a=s*.35+i*.898;g.position.set(Math.cos(a)*2.3,1.7+Math.sin(a*2+i)*.7,Math.sin(a)*.6);g.scale.y=Math.sin(s*2+i*3)>.95?.15:1});beam.material.opacity=.07+Math.sin(s*2)*.025})(t0)};
+ X.loom=()=>{if(deity)deity.userData.loom=performance.now()};
+ X.depart=win=>{if(deity)deity.userData.out=[performance.now(),win]};
+ const die0=X.die,foe0=X.enemy;let gone=[];
+ X.enemy=t=>{gone.forEach(o=>o.visible=true);gone=[];opp.position.x=0;foe0.call(X,t)};
+ X.die=()=>{die0.call(X);if(deity)return;opp.updateMatrixWorld(true);const parts=[],pts=[],v=new T.Vector3();
+ opp.traverse(o=>{if(o.isMesh&&o.visible){const a=o.geometry.attributes.position;o.getWorldPosition(v);parts.push({o,y:v.y});for(let i=0;i<a.count;i+=Math.max(1,a.count/14|0)){v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld);pts.push(v.x,v.y,v.z)}}});
+ const n=pts.length/3,P=new Float32Array(pts),ys=pts.filter((_,i)=>i%3==1),hi=Math.max(...ys),lo=Math.min(...ys),g=new T.BufferGeometry(),vis=new Float32Array(n*3);g.setAttribute('position',new T.BufferAttribute(vis,3));
+ const cloud=new T.Points(g,new T.PointsMaterial({map:soft,color:0xbfe8ff,size:.16,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));cloud.frustumCulled=false;sc.add(cloud);parts.sort((a,b)=>b.y-a.y);
+ const t0=performance.now();requestAnimationFrame(function step(t){const s=(t-t0)/1000;opp.position.x=s<.8?Math.sin(s*70)*.12*(1-s/.8):0;
+ const cut=hi-(hi-lo)*Math.max(0,(s-.7)/1.6);parts.forEach(p=>{if(p.y>cut&&p.o.visible){p.o.visible=false;gone.push(p.o)}});
+ for(let i=0;i<n;i++){const age=s-.7-(hi-P[i*3+1])/(hi-lo||1)*1.6;if(age<0){vis[i*3+1]=-99;continue}const a=i*2.4+age*3;
+ vis[i*3]=P[i*3]+Math.sin(a)*age*.4;vis[i*3+1]=P[i*3+1]+age*age*.8+age*.3;vis[i*3+2]=P[i*3+2]+Math.cos(a)*age*.4}
+ g.attributes.position.needsUpdate=true;cloud.material.opacity=Math.max(0,1-Math.max(0,s-2.4)/1.2);
+ if(s<3.6)return requestAnimationFrame(step);parts.forEach(p=>{if(p.o.visible){p.o.visible=false;gone.push(p.o)}});sc.remove(cloud);g.dispose();cloud.material.dispose()});
+ puff(40,[0xffffff,0x9fd8ff],{out:2.4,up:.6,g:0,life:1.2,s:.4,delay:.7,r:.4,y:1})};
  X.shatter=()=>{const hide=[gl,liq,edge,rig,inner,mist,face0],bits2=[];
  const glassM=new T.MeshPhongMaterial({color:0xcfefff,transparent:true,opacity:.55,shininess:120,side:2}),dropM=new T.MeshBasicMaterial({color:liqM.color,transparent:true,opacity:.85});
  for(let i=0;i<150;i++){const shard=i<70,a=Math.random()*6.283,y=shard?-1.6+Math.random()*3:-1.5+Math.random(),r=Math.max(.2,wallR(y))*(shard?1:Math.random()),v=1+Math.random()*3.5;
@@ -405,7 +425,7 @@ const gl=world.children[world.children.indexOf(liq)+1],lipAt=y=>world.children.f
  for(const b of bits2){b.v[1]-=9*dt;b.o.position.x+=b.v[0]*dt;b.o.position.y+=b.v[1]*dt;b.o.position.z+=b.v[2]*dt;if(b.o.position.y<-1.6){b.o.position.y=-1.6;b.v=[b.v[0]*.5,-b.v[1]*.25,b.v[2]*.5];b.w=[0,0]}b.o.rotation.x+=b.w[0]*dt;b.o.rotation.z+=b.w[1]*dt}
  if(t-t0<1500)return requestAnimationFrame(fly);bits2.forEach(b=>{sc.remove(b.o);b.o.geometry.dispose()});glassM.dispose();dropM.dispose();hide.forEach(o=>o.visible=true)})};
  X.gear=g=>{if(g.p!==prof){build(g.rig);drop=0;seen=[];puff(46,[0x8f7ab8,0xd8ccff,0x6a6480],{out:1.6,up:.35,g:0,life:1.3,s:.16,y:-1.35,r:1.2})}prof=g.p;turn(gl,g.p);edge.geometry=gl.geometry;const w=wallR(-.5)-.05;face0.scale.set(w,w,1);
- turn(liq,[[0,-1.55],...g.p.slice(1).filter(p=>p[1]<-.5).map(([r,y])=>[r-.1,Math.max(-1.55,y)]),[wallR(-.5)-.05,-.5],[0,-.5]]);
+ turn(liq,[[0,-1.55],...g.p.slice(1).filter(p=>p[1]<-.5).map(([r,y])=>[r-.1,Math.max(-1.55,y)]),[wallR(-.5)-.05,-.5],[wallR(-.5)-.05,-.5],[0,-.5]]);
  turn(mist,[-.45,.3,Math.min(1.45,g.p.at(-1)[1])].map(y=>[wallR(y)-.02,y]));
  const f=Math.min(1,(wallR(-1.2)+.05)/1.3);[inner,bub,pre].forEach(o=>o.scale.set(f,1,f));
  gl.material.color.set(g.clay?0xe8d8c0:0xbfe9ff);gl.material.opacity=g.clay?.45:.13;

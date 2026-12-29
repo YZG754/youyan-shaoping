@@ -14,13 +14,13 @@ await play(me,[card(gear.act[0])]);if(over())return;busy=false;showFlask();rende
 const WHY=['桌子底下伸出一只手，把仪器调了包','烛火晃了一下，仪器就不是原来那个了','兜帽人打了个响指','墙上的眼睛眨了一下','标本罐里传来咕噜一声，你的仪器变了样','你发誓刚才没碰过它','一只不存在的猫把它推下了桌，又赔了一个','实验记录上的字迹自己改了'];
 let gear=GEARS[0],gearMoved=false;
 function setGear(g){gear=g;if(S)S.gear(g)}
-function gearStart(){gearMoved=false;me.gear=me.act=1;setGear(GEARS[Math.random()*GEARS.length|0])}
+function gearStart(){gearMoved=false;me.gear=me.act=1;setGear(GEARS[cfg.mode=='story'?[0,1,4,3,6,5,7,2][cfg.i%8]:Math.random()*GEARS.length|0])}
 // 第 4 回合起小概率调包，整局最多一次，也可能一次都没有
-function gearRound(){me.gear=me.act=1;if(gearMoved||round<4||Math.random()>.1)return;gearMoved=true;
+function gearRound(){me.gear=me.act=1;if(cfg.mode=='story'||gearMoved||round<4||Math.random()>.1)return;gearMoved=true;
 const rest=GEARS.filter(g=>g!==gear);setGear(rest[Math.random()*rest.length|0]);
 const why=WHY[Math.random()*WHY.length|0];sfx('flash');flash('flash');
 banner('换成了'+gear.n,why+'<br>'+gear.t,'#c9a0ff',2800);$('msg').textContent=why+'：'+gear.n;record('神秘事件','仪器换成'+gear.n,[],why);showFlask()}
-function gearMenu(){if(busy)return;sfx('pick');
+function gearMenu(){if(busy)return;if(cfg.mode=='story'){$('msg').textContent='本章固定使用'+gear.n+'：'+gear.t;return}sfx('pick');
 const o=document.createElement('div');o.className='ov home';o.style.cssText='display:flex;z-index:30';
 o.innerHTML=`<div class="home-box" style="max-height:92vh;overflow:auto"><h1 class="small">换仪器</h1><p class="sub">瓶里的东西和不稳定度会一起搬过去 · 每回合一次</p>${GEARS.map((g,i)=>`<button class="btn big" data-i="${i}" ${g===gear||!me.gear?'disabled':''}>${g.n}${g===gear?'（使用中）':''}<small style="display:block;font-size:12px;opacity:.75;white-space:normal">${g.t}</small></button>`).join('')}<button class="btn go big" data-i="x">返回</button></div>`;
 o.onclick=e=>{const b=e.target.closest('button');if(!b)return;o.remove();if(b.dataset.i=='x')return;

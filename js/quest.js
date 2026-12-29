@@ -39,3 +39,9 @@ const ghosts=await Promise.all(cards.map(async(c,i)=>{if(!c.mys)return null;
  burst('crystal',tx,ty,.4);await wait(650);
  froms[i]=[tx,ty];return g}));
 return ghosts}
+// 翻开的牌自己飞进瓶子：从原位置蓄力、抛物线旋转、缩小入瓶
+function throwGhost(g){sfx('throw');const from=getComputedStyle(g).transform,m=new DOMMatrix(from),r=g.getBoundingClientRect(),[px,py]=pot3(),
+dx=px-(r.x+r.width/2),dy=py-(r.y+r.height/2),k=[],N=24,s0=r.width/138;
+for(let i=0;i<=N;i++){const t=i/N,e=t*t*(3-2*t),lift=-Math.sin(Math.PI*t)*90,s=s0*(1-.82*e);
+k.push({transform:`translate(${m.e+dx*e}px,${m.f+dy*e+lift}px) scale(${s}) rotate(${e*300}deg)`,opacity:t>.86?(1-t)/.14:1,offset:t})}
+return g.animate(k,{duration:620,fill:'forwards'}).finished.then(()=>{burst('crystal',px,py,.5);g.remove()})}

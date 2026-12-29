@@ -134,8 +134,8 @@ const ghosts=mine&&cards.some(c=>c.mys)?await revealMys(cards,froms):[];
 const names=cards.map(c=>C[c.k][0]).join(' + ');const syn=cards.length>1?synthOf(cards.map(c=>c.k)):null;
 w.hand=w.hand.filter(x=>!cards.includes(x));calm=cards.reduce((t,c)=>t+({ICE:25,FL:15}[c.k]||0),0);if(mine){sel=[];excess=false;acts-=cards.length>1||ex?2:1}render();
 if(!mine&&S)S.attack();
-await Promise.all(cards.map((c,i)=>wait(i*130).then(()=>(ghosts[i]?.remove(),fly(froms[i],`hsl(${C[c.k][2]} 65% 50%)`)))));
-if(syn){w.syn++;w.plays++;w.hand.push(card(syn));float('pot','合成 '+C[syn][0],'#ffd36a');banner(names+' → '+C[syn][0],'合成牌回到手牌',mine?'#f4ead6':'#ff9a8a');record(who,'合成 '+names+' → '+C[syn][0],[],'合成牌回到手牌');sfx('crystal');burst('crystal',...pot3());render();await wait(700);return}
+await Promise.all(cards.map((c,i)=>wait(i*130).then(()=>ghosts[i]?throwGhost(ghosts[i]):fly(froms[i],`hsl(${C[c.k][2]} 65% 50%)`))));
+if(syn){w.syn++;w.plays++;w.hand.push(card(syn));float('pot','合成 '+C[syn][0],'#ffd36a');banner(names+' → '+C[syn][0],'合成牌回到手牌',mine?'#f4ead6':'#ff9a8a');record(who,'合成 '+names+' → '+C[syn][0],[],'合成牌回到手牌');sfx('crystal');burst('crystal',...pot3());render();await wait(700);await addRisk(w,me_,[1]);return}
 let out;
 if(cards.length>1){let f=empty(),steps=[];
 for(const c of cards){f=resolve(c.k,f);steps.push(...f.steps)}
@@ -152,7 +152,7 @@ const solids=before.ppt.length;flask=clone(out);holdHeat();
 if(radiation(flask)>radiation(before)){$('msg').textContent='放射性离子进瓶：每回合开始扣血，沉淀下来才能封住';banner('☢ 放射性','留在溶液里会持续伤人，沉淀可封住','#b8ff30',1500);await wait(900)}
 if(ruleIs('凝固')&&flask.ppt.length>solids){w.s+=4;w.shield+=4;float(me_,'凝固护盾 +4','#b9d8ff')}
 if(!out.steps.length){showFlask();const cond=cards[0]&&C[cards[0].k][3]=='条件';$('msg').textContent=(mine?'':cfg.name+'：')+names+(cond?' 没有能引发的反应':' 留在瓶中');await wait(600)}
-let n=0;for(const st of out.steps){w.rx++;w.maxChain=Math.max(w.maxChain,w.chain+1);const m=[1,1.5,2][Math.min(w.chain,2)],rate=flask.t>=2?1.25:1,e=fixed(st),type=st.fx;w.chain++;if(e.d&&!st.filter)e.d=Math.round(e.d*m*rate);if(e.d&&ruleIs('熔炉')&&(type=='gas'||st.eq.includes('↑')))e.d+=3;if(e.d&&gear.d)e.d+=gear.d(flask,st);
+let n=0;for(const st of out.steps){const up=Math.min(99-risk,Math.round(5*gear.k*.75));if(up>0){risk+=up;calm+=up;showFlask();float('pot','不稳定 +'+up,'#ffb060')}w.rx++;w.maxChain=Math.max(w.maxChain,w.chain+1);const m=[1,1.5,2][Math.min(w.chain,2)],rate=flask.t>=2?1.25:1,e=fixed(st),type=st.fx;w.chain++;if(e.d&&!st.filter)e.d=Math.round(e.d*m*rate);if(e.d&&ruleIs('熔炉')&&(type=='gas'||st.eq.includes('↑')))e.d+=3;if(e.d&&gear.d)e.d+=gear.d(flask,st);
 if(n++||m>1){float('pot',m>1?'连锁 ×'+m:'连锁反应！','#ffd36a');await wait(500)}
 $('msg').textContent=st.see||st.eq;burst(type,x,y);sfx(SND[type]||type);flash(type);if(S)S.fx(type,st.col);if(st.evap&&S){S.fx('steam');S.evap()}
 banner(st.eq,(st.see?st.see+'<br>':'')+(mine?'':cfg.name+' · ')+text(e)+(e.how?'<br><small>'+e.how+'</small>':''),mine?'#f4ead6':'#ff9a8a',6000);navigator.vibrate&&vibOn&&navigator.vibrate(type=='boom'||type=='thermite'?[60,40,90]:30);
@@ -172,7 +172,7 @@ showFlask();record(who,act,done,done.length?'':(C[cards[0].k][3]=='条件'?'瓶�
 questCheck(w,out.steps);if(me.hp>0&&foe.hp>0)await addRisk(w,me_,out.steps);await wait(300)}
 function over(){if(me.hp>0&&foe.hp>0)return false;busy=true;const win=foe.hp<=0;sfx(win?'win':'lose');
 if(win){if(S)S.die();burst('flash',W/2,H/3);burst('crystal',W/2,H/2,2)}
-setTimeout(()=>showEnd(win),win?1600:900);return true}
+setTimeout(()=>showEnd(win),win?3200:900);return true}
 function status(w,el){const who=w==me?'你':cfg.name,ev=[];
 if(w.r&&w.hp>0){const got=Math.min(w.max-w.hp,4);w.hp+=got;w.heal+=got;w.r--;if(got){float(el,'回复 +'+got,'#8ff5a8');burst('water',...mid($(el)),.3);ev.push('持续回复 +'+got)}}
 if(w.b){w.hp-=w.b;float(el,'灼烧 −'+w.b,'#ffb347');burst('fire',...mid($(el)),.3);ev.push('灼烧 −'+w.b);w.b--}
