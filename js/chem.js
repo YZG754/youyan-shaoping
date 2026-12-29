@@ -226,7 +226,7 @@ Q('*CaCO₃ cHCl','Ca Cl Cl ^CO₂','CaCO₃+2HCl → Ca²⁺+2Cl⁻+CO₂↑+H�
 Q('^NH₃ cHCl','NH4 Cl','NH₃+HCl → NH₄⁺+Cl⁻','大量白烟',undefined,'','gas');
 Q('^H₂S cH2SO4','*S ^SO₂','H₂S+H₂SO₄ → S↓+SO₂↑+2H₂O','浓硫酸不能干燥 H₂S',undefined,'','gas');
 Q('*S cH2SO4','^SO₂ ^SO₂ ^SO₂','S+2H₂SO₄ —Δ→ 3SO₂↑+2H₂O','硫溶解，放出气体',undefined,'HT','gas');
-Q('NaCl cH2SO4','Na SO4 ^HCl','NaCl+H₂SO₄ —Δ→ HCl↑','高沸点酸制挥发性酸',undefined,'HT','gas');
+Q('NaCl cH2SO4','Na SO4 ^HCl','NaCl+H₂SO₄ —Δ→ NaHSO₄+HCl↑','高沸点酸制挥发性酸',undefined,'HT','gas');
 Q('*Ag cHNO3','Ag NO3 ^NO₂','Ag+2HNO₃ → Ag⁺+NO₃⁻+NO₂↑+H₂O','红棕色气体',undefined,'','gas');
 Q('*Ag H H NO3','Ag ^NO','3Ag+4H⁺+NO₃⁻ → 3Ag⁺+NO↑+2H₂O','稀硝酸放出无色气体',undefined,'','bubble');
 RX.unshift(...RX.splice(n2));
@@ -237,14 +237,14 @@ RX.forEach(r=>r.heat=r.c=='ICE'?0:['boom','thermite','fire'].includes(r.fx)?1:/�
 
 const where=(f,t)=>t[0]=='*'?[f.ppt,t.slice(1)]:t[0]=='^'?[f.gas,t.slice(1)]:[f.ions,t];
 const has=(f,need)=>{const used=new Map;return need.every(t=>{const[a,k]=where(f,t),n=(used.get(t)||0)+1;used.set(t,n);return a.filter(x=>x==k).length>=n})};
-const empty=()=>({ions:[],ppt:[],gas:[],t:0});
-const clone=f=>({ions:[...f.ions],ppt:[...f.ppt],gas:[...(f.gas||[])],t:f.t||0});
+const empty=()=>({ions:[],ppt:[],gas:[],t:0,p:0});
+const clone=f=>({ions:[...f.ions],ppt:[...f.ppt],gas:[...(f.gas||[])],t:f.t||0,p:f.p||0});
 // 溶液中不足量时按“一张牌=适量”处理：同种离子需求数大于 1 时，有一份即可凑成（游戏简化），用量规则除外
 const STRICT=r=>r.x!==undefined||/CuCl₄|\*C \*C/.test(r.eq+r.n.join(' '))||/AlO₂⁻\+4H|4OH⁻ → AlO|CO₃²⁻\+H₂O$|SO₃²⁻\+H₂O$/.test(r.eq);
 const loose=r=>STRICT(r)?r.n:[...new Set(r.n)];
 function react(f,cond,excess,steps){
 for(let i=0;i<8;i++){
-const r=RX.find(r=>(!r.c||r.c==cond)&&(r.x===undefined||r.x==(excess?1:0))&&has(f,loose(r)));if(!r)break;
+const r=RX.find(r=>(!r.c||r.c==cond)&&(r.minT===undefined||f.t>=r.minT)&&(r.x===undefined||r.x==(excess?1:0))&&!(LOCK&&r.n.some(t=>t[0]=='*'&&isPpt(t.slice(1))))&&has(f,loose(r)));if(!r)break;
 for(const t of r.n){const[a,k]=where(f,t),j=a.indexOf(k);if(j>=0)a.splice(j,1)}
 for(const t of r.g){const[a,k]=where(f,t);a.push(k)}
 f.t=Math.max(-2,Math.min(3,f.t+r.heat));
@@ -256,17 +256,18 @@ function shift(f,steps){const a=f.gas,swap=(x,y)=>{let i;while((i=a.indexOf(x))>
 if(f.t>=1&&a.includes('N₂O₄')){swap('N₂O₄','NO₂');steps.push({eq:'N₂O₄ ⇌ 2NO₂',e:{d:5},fx:'gas',see:'升温向吸热方向移动，红棕色加深',col:'#a04018'})}
 else if(f.t<=-1&&a.includes('NO₂')){swap('NO₂','N₂O₄');steps.push({eq:'2NO₂ ⇌ N₂O₄',e:{s:8},fx:'ice',see:'降温向放热方向移动，颜色变浅'})}}
 function resolve(k,f0,excess){const f=clone(f0),steps=[],kind=C[k][3];
-if(CONDS.includes(k)){const before=f.t;if(k=='HT'||k=='HI'||k=='IG')f.t=Math.min(3,f.t+(k=='HI'?2:1));if(k=='ICE')f.t=Math.max(-2,f.t-2);
+if(k=='RT'||k=='PU'||k=='PD')pressCard(k,f,excess,steps);
+else if(CONDS.includes(k)){const before=f.t;if(k=='HT'||k=='HI'||k=='IG')f.t=Math.min(3,f.t+(k=='HI'?2:1));if(k=='ICE')f.t=Math.max(-2,f.t-2);
 const cond=k=='HI'?'HI':k;react(f,cond,excess,steps);
 if(k=='HI'&&!steps.length)react(f,'HT',excess,steps);
 if(f.t!=before)shift(f,steps);
 if(k=='EL'&&!steps.length)steps.push({eq:'2H₂O —⚡→ 2H₂↑+O₂↑',e:{s:4},fx:'elec',see:'电解水，两极冒泡'}),f.gas.push('H₂','O₂')}
 else if(k=='EV')evaporate(f,steps);
-else if(k=='FL'){if(f.ppt.length){steps.push({eq:'▽ '+f.ppt.join(' '),e:{d:5*f.ppt.length},fx:'water',see:'固体留在滤纸上',filter:1});f.ppt=[]}}
+else if(k=='FL'){if(f.ppt.length&&!LOCK){steps.push({eq:'▽ '+f.ppt.join(' '),e:{d:Math.min(15,f.ppt.length<=3?4*f.ppt.length:9+f.ppt.length)},fx:'water',see:'固体留在滤纸上',filter:1});f.ppt=[]}}
 else{const items=(CARD[k]||k).split(' ');
 if(k=='NaCl')steps.push({eq:'NaCl → Na⁺+Cl⁻',e:{h:8},fx:'water',see:'生理盐水补充体液'});
 for(let n=0;n<(excess?2:1);n++)for(const t of items){const[a,x]=where(f,t);
-if(t=='OH'&&!excess&&!has(f,['Al'])&&!has(f,['H'])){const p=['Al(OH)₃','Zn(OH)₂'].find(p=>f.ppt.includes(p));
+if(t=='OH'&&!LOCK&&!excess&&!has(f,['Al'])&&!has(f,['H'])){const p=['Al(OH)₃','Zn(OH)₂'].find(p=>f.ppt.includes(p));
 if(p){f.ppt.splice(f.ppt.indexOf(p),1);const al=p[0]=='A';f.ions.push(al?'AlO2':'ZnO2');steps.push({eq:al?'Al(OH)₃+OH⁻ → AlO₂⁻+2H₂O':'Zn(OH)₂+2OH⁻ → ZnO₂²⁻+2H₂O',e:{d:6},fx:'water',see:'两性氢氧化物溶于强碱'});continue}}
 a.push(x);react(f,'',excess,steps)}}
 while(f.ions.length>12){const i=f.ions.findIndex(x=>x=='Na'||x=='K'||x=='NO3');f.ions.splice(Math.max(0,i),1)}

@@ -15,7 +15,7 @@ const SYNTH={H2SO4:['H','H','SO4'],HCl:['H','Cl'],NaOH:['Na','OH'],NaCl:['Na','C
 const synthOf=keys=>Object.keys(SYNTH).find(k=>SYNTH[k].length==keys.length&&[...SYNTH[k]].sort().join()==[...keys].sort().join());
 const SPEC={Na:'Na⁺',Zn:'Zn²⁺'};
 const POOL='H H H OH OH OH Ag Ag Ba Ba Ca Ca Cu Cu Fe NH4 Cl Cl Cl SO4 SO4 CO3 CO3 CO3 I Na Zn EV EV FL FL NaCl NaCl NaCl NaOH NaOH HCl HCl H2SO4 Na2CO3 Na2CO3 BaCl2 AgNO3 CuSO4 CaCl2 FeCl3 KI NH4Cl CO2 CO2 K NO3 NO3 Mg Mg Al Al Pb Pb S S SO3 SO3 HCO3 HCO3 SCN SCN PO4 PO4'.split(' ');
-const atoms=k=>/^(EV|FL|HT|IG|HI|CAT|LT|EL|ICE)$/.test(k)?[]:[...k.matchAll(/([A-Z][a-z]?)(\d?)/g)].flatMap(m=>Array(+m[2]||1).fill(m[1]));
+const atoms=k=>/^(EV|FL|HT|IG|HI|CAT|LT|EL|ICE|RT|PU|PD)$/.test(k)?[]:[...k.matchAll(/([A-Z][a-z]?)(\d?)/g)].flatMap(m=>Array(+m[2]||1).fill(m[1]));
 // 离子反应：[离子a, 离子b, 方程式, 效果, 沉淀, 沉淀颜色, 特效]
 const IR=[
 ['H','OH','H⁺+OH⁻ → H₂O',{h:10},'','','water'],

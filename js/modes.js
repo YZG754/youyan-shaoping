@@ -40,6 +40,7 @@ const CHAPTERS=[
  quiz:['电解饱和食盐水，阴极产物是？',['H₂ 和 NaOH','Cl₂','Na'],0,'阴极 H⁺ 放电生成 H₂，附近生成 NaOH。']}];
 const FREE_POOL=[...POOL,...POOL,...SP('Fem Cum Alm Mgm Cm Sm H2g O2g Cl2g SO2g NH3g N2g CuO Fe2O3 Al2O3 SiO2 Na2O2 H2O2 NH3w dHNO3 cHNO3 cH2SO4 Cr2O7 Br HT HT IG IG HI CAT LT EL EL ICE')];
 CHAPTERS[5].pool=FREE_POOL;
+CHAPTERS[4].pool.push('PU','PU','PU','PD','PD','RT');
 const LEVELS=['简单','普通','困难'];
 FREE_POOL.push('cHCl','cHCl','MnO2','MnO2','cHNO3','dHNO3','cH2SO4','Na','Fem','Fem','Cm','Cm','Alm','Mgm','Zn','O2g','H2g','HT','ICE');
 let cfg={mode:'free',pool:FREE_POOL,hp:60,level:1,type:0,name:'对手'};
@@ -54,7 +55,7 @@ function freeMenu(){let lv=1,set=-1;const draw=()=>panelOv(`<h1 class="small">�
 $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.l){lv=+d.l;draw()}else if(d.s){set=+d.s;draw()}else if('x'in d)closeMenu();else if('go'in d){closeMenu();const t=Math.random()*6|0;begin({mode:'free',pool:set<0?FREE_POOL:CHAPTERS[set].pool,hp:[45,60,75][lv],level:lv,type:t,name:(CHAPTERS.find(c=>c.type==t)||{}).foe||'幽焰之主'})}}}
 function begin(c){cfg=c;$('home').style.display='none';$('ov').style.display='none';startAudio();start()}
 // —— 对局总结 ——
-const bottleText=f=>[f.ions.length&&'溶液 '+f.ions.map(k=>SPEC[k]||C[k][0]).join(' '),f.ppt.length&&'固体 '+f.ppt.join(' '),f.gas.length&&'气体 '+f.gas.join(' ')].filter(Boolean).join('；')||'清水';
+const bottleText=f=>[f.ions.length&&'溶液 '+f.ions.map(k=>k==fogK?'？？':SPEC[k]||C[k][0]).join(' '),f.ppt.length&&'固体 '+f.ppt.join(' '),f.gas.length&&'气体 '+f.gas.join(' ')].filter(Boolean).join('；')||'清水';
 function turnsHTML(){const t={};log.forEach(x=>(t[x.turn]=t[x.turn]||[]).push(x));
 return Object.entries(t).map(([n,list])=>`<div class="turn"><h4>第 ${n} 回合</h4>${list.map(x=>`<div class="act ${x.who=='你'?'mine':'foe'}"><p><b>${x.who}</b> ${x.act}</p>${x.steps.map(s=>`<div class="step"><span class="eq">${s.eq}</span>${s.see?`<span class="see">现象：${s.see}</span>`:''}<span class="eff">${s.eff}</span></div>`).join('')}${x.note?`<span class="see">${x.note}</span>`:''}<span class="after">结束时：你 ${x.hp[0]} ／ 对手 ${x.hp[1]} ｜ 瓶内：${x.bottle}</span></div>`).join('')}</div>`).join('')||'<p class="sub">还没有任何操作</p>'}
 function reportText(title){return[title,`回合 ${round}｜你 生命 ${Math.max(0,me.hp)} 伤害 ${me.dmg} 反应 ${me.rx} 治疗 ${me.heal} 护盾 ${me.shield} 合成 ${me.syn} 最高连锁 ${me.maxChain} 反应率 ${me.plays?Math.round(me.hit/me.plays*100):0}%`,`${cfg.name} 生命 ${Math.max(0,foe.hp)} 伤害 ${foe.dmg} 反应 ${foe.rx}`,me.bestEq?'关键一击：'+me.bestEq+'（伤害 '+me.bestDmg+'）':'',...log.map(x=>`第${x.turn}回合 ${x.who} ${x.act}\n${x.steps.map(s=>`  ${s.eq}  ${s.see?'｜'+s.see:''}  ${s.eff}`).join('\n')}${x.note?'\n  '+x.note:''}\n  → 你 ${x.hp[0]} / 对手 ${x.hp[1]}｜${x.bottle}`)].join('\n')}
