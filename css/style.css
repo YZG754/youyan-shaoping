@@ -382,3 +382,9 @@ animation:endIn .6s cubic-bezier(.22,1,.36,1)}
 #hand .card .mask small{white-space:normal;word-break:break-all;width:100%;font-size:calc(var(--cw)*.15);line-height:1.35;color:#ffe9b8}
 #hand .card .mask b{white-space:normal}
 #hand .card .mask em{font-style:normal;font-size:calc(var(--cw)*.14);color:#9fe8ff;background:#0008;border:1px solid #9fe8ff66;border-radius:99px;padding:1px 7px;margin-top:3px;white-space:nowrap}
+.cthulhu{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 42%,#06231acc,#010805f2 70%);opacity:0;transition:opacity 1.6s;text-align:center;padding:24px;cursor:pointer}
+.cthulhu.show{opacity:1}
+.ct-eye{font-size:110px;color:#7dffc8;text-shadow:0 0 40px #2affa8,0 0 120px #0a6;animation:ctPulse 2.6s ease-in-out infinite}
+@keyframes ctPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+.ct-line{font-size:clamp(18px,4.5vw,30px);letter-spacing:.14em;color:#d8ffe9;text-shadow:0 0 18px #2affa8}
+.ct-line2{font-size:clamp(13px,3vw,17px);color:#9fd8bb;max-width:560px;line-height:1.8}
