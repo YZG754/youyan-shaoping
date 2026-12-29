@@ -15,7 +15,9 @@
 <script defer src="js/audio.js"></script>
 <script defer src="js/modes.js"></script>
 <script defer src="js/arena.js"></script>
+<script defer src="js/score.js"></script>
 <script defer src="js/gear.js"></script>
+<script defer src="js/help.js"></script>
 <script defer src="js/game.js"></script>
 </head><body>
 <div id="dark"></div><div id="blood"></div><div id="flash"></div><div id="banner"></div><canvas id="fx"></canvas>
@@ -34,15 +36,7 @@
 <button class="btn go big" id="home-free">自由对战</button>
 <button class="btn big" id="home-atlas">✦ 反应图鉴</button>
 <button class="btn big" id="home-set">⚙ 设置</button>
-<details class="how"><summary>玩法说明</summary><div>
-<p><b>目标</b>：把对手血量打到 0。</p>
-<p><b>回合</b>：有 2 次行动，选手牌投入仪器。物质会留在里面，谁引发反应，效果归谁。同一回合连续反应，伤害 ×1.5、×2。</p>
-<p><b>过量</b>：两倍用量，耗 2 次行动，产物可能不同。</p>
-<p><b>工具</b>：换牌和滴管（吸走一种离子）每回合一次；倒瓶每局一次。气体一般停留两回合。</p>
-<p><b>不稳定度</b>：满 100 炸瓶，引爆的一方扣 20 血。</p>
-<p><b>仪器</b>：开局随机，双方共用。点“仪器名 ⇄”手动换，每回合一次，不耗行动。第 4 回合起偶尔会被神秘力量调包，每局最多一次。</p>
-<p>锥形瓶：无特效。烧杯：稳，但气体跑得快。试管：伤害 +3，易炸。圆底烧瓶：加热后伤害 +4。坩埚：温度不涨不稳定度。</p>
-<p>电解槽：主动通电。盐桥原电池：金属反应伤害 +5。蒸馏装置：主动蒸馏结晶。通电和蒸馏只有玩家能按。</p></div></details>
+<button class="btn big" onclick="openHelp()">📖 玩法说明</button>
 </div></div>
 <div class="ov home" id="atlas" style="display:none"><div class="atlas-box">
 <div class="atlas-head"><div class="atlas-orn">✦ ✦ ✦</div><h1 class="small">反应图鉴</h1>
