@@ -35,7 +35,25 @@ function threat(f,r){let best_=0;
     if(n>=100)continue;
     best_=Math.max(best_,value(o.steps)+(o.steps.some(quest[1])?QBONUS:0))}
   return best_}
-async function nmTurn(){let left=2;
+async function nmTurn(){
+  // 与玩家完全同权同限：倒瓶每局一次、换牌/滴管每回合一次、跳过回合 3 回合冷却
+  if(foe.dump==null){foe.dump=1;foe.endCD=0}
+  foe.swap=1;foe.drop=1;if(foe.endCD>0)foe.endCD--;
+  const loaded=flask.ions.length+flask.ppt.length+flask.gas.length;
+  if(risk>=75&&loaded&&foe.dump){foe.dump=0;const dumped=bottleText(flask);flask=empty();holdHeat();risk=0;fogK=null;gasMark=[];
+    record(cfg.name,'倒空烧瓶',[],'倒掉：'+dumped);$('msg').textContent='降临者倒空了烧瓶';sfx('water');showFlask();render();await wait(800)}
+  else if(risk>=85&&loaded&&!foe.endCD){foe.endCD=3;record(cfg.name,'跳过回合',[],'跳过进入 3 回合冷却');
+    $('msg').textContent='降临者看着快炸的瓶子，跳过了回合';render();await wait(800);return}
+  if(foe.drop&&flask.ions.length&&(toxics().length||risk>=60)){
+    const bad=['H','OH','MnO4','Cr2O7','ClO'].find(k=>flask.ions.includes(k))||flask.ions[0];
+    flask.ions.splice(flask.ions.indexOf(bad),1);foe.drop=0;
+    record(cfg.name,'用滴管吸走 '+(SPEC[bad]||C[bad][0]),[],'');sfx('water');showFlask();render();await wait(500)}
+  let left=2;
+  const solo=c=>value(resolve(c.k,flask).steps);
+  if(foe.swap&&Math.max(...foe.hand.map(solo))<6){
+    const worst=[...foe.hand].sort((a,b)=>solo(a)-solo(b)).slice(0,3);
+    foe.hand=foe.hand.filter(c=>!worst.includes(c));draw(foe,worst.length);foe.swap=0;
+    record(cfg.name,'换牌 '+worst.length+' 张',[],'');$('msg').textContent='降临者换了 '+worst.length+' 张牌';render();await wait(600)}
   while(left>0&&!over()){
     // 第一轮粗筛：只算即时收益与炸瓶风险，留前 8 名
     const cand=[];
@@ -58,6 +76,14 @@ async function nmTurn(){let left=2;
           if(n2<100)follow=Math.max(follow,moveValue(o2)-Math.max(0,n2-55)*.35)}
         s+=.85*follow}
       if(s>top){top=s;pick=m}}
-    if(!pick){record(cfg.name,'按兵不动',[],'');$('msg').textContent='降临者推演了所有打法，没有出手';break}
+    if(!pick){
+      if(!foe.endCD){foe.endCD=3;record(cfg.name,'跳过回合',[],'跳过进入 3 回合冷却');
+        $('msg').textContent='降临者推演了所有打法，跳过了回合';break}
+      // 跳过在冷却：和玩家一样必须硬着头皮打，挑最不炸的一张
+      const safe=foe.hand.map(c=>{const o=resolve(c.k,flask);return{c,n:risk+riskGain(o,o.steps)-relief(c.k)}})
+        .filter(x=>x.n<100).sort((a,b)=>a.n-b.n)[0];
+      if(!safe)break;
+      $('msg').textContent='降临者跳过冷却中，只能硬打';
+      left-=1;await play(foe,[safe.c],false);continue}
     left-=pick.cost;await play(foe,pick.cards,pick.ex);if(left>0)await wait(700)}
   if(!over()&&toxics().length){flask.gas=flask.gas.filter(x=>!TOXIC.test(x));record(cfg.name,'尾气吸收',[],'');showFlask()}}
