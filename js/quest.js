@@ -22,7 +22,11 @@ sfx('water');record('你','尾气吸收',[],'吸收了 '+t.join('、'));showFlas
 
 function revealMys(cards){return new Promise(res=>{
  const ov=document.createElement('div');ov.className='reveal-ov';
- ov.innerHTML=cards.map(c=>`<div class="reveal-card" style="--h:${C[c.k][2]}"><b>${C[c.k][0]}</b><span>${C[c.k][1]}</span><small>${C[c.k][3]}</small><div class="reveal-cover"><i>?</i><small>${CLUE[c.k]||''}</small></div></div>`).join('');
- document.body.appendChild(ov);
- requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add('go')));
- setTimeout(()=>{ov.classList.add('out');setTimeout(()=>{ov.remove();res()},260)},1750)})}
+ ov.innerHTML=cards.map(c=>`<div class="reveal-card" style="--h:${C[c.k][2]}">
+   <div class="rc-face"><b>${C[c.k][0]}</b><span class="art"><span class="mol">${atoms(c.k).map(a=>`<i style="--a:${AC[a]}"></i>`).join('')||`<em>${C[c.k][0]}</em>`}</span></span><small>${C[c.k][1]}</small><span class="rc-kind">${C[c.k][3]}</span></div>
+   <div class="reveal-cover"><span class="rc-q">?</span><small>${CLUE[c.k]||''}</small><span class="rc-edge"></span></div>
+   <div class="rc-sweep"></div></div>`).join('');
+ document.body.appendChild(ov);sfx('crystal');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{ov.classList.add('go');
+   setTimeout(()=>{sfx('bubble');ov.querySelectorAll('.reveal-card').forEach(el=>{const r=el.getBoundingClientRect();burst('crystal',r.x+r.width/2,r.y+r.height*.4,.5)})},620)}));
+ setTimeout(()=>{ov.classList.add('out');setTimeout(()=>{ov.remove();res()},300)},2300)})}
