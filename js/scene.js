@@ -30,7 +30,9 @@ const amb=new T.AmbientLight(0x454a6c,.2);sc.add(amb);const dl=new T.Directional
 const core=new T.PointLight(0x3fe0d0,1.4,9);core.position.y=-.8;sc.add(core);
 const lathe=(a,m)=>world.add(new T.Mesh(new T.LatheGeometry(a.map(p=>new T.Vector2(...p)),48),m));
 const liqM=new T.MeshBasicMaterial({color:0x3fe0d0,transparent:true,opacity:.72,depthWrite:false});const liqGlow=new T.Color(),liqTo=liqM.color.clone();
-lathe([[0,-1.55],[1.42,-1.55],[1.5,-1.38],[1,-.5],[0,-.5]],liqM);
+lathe([[0,-1.55],[1.42,-1.55],[1.5,-1.38],[1,-.5]],liqM);
+const liqTopM=new T.MeshBasicMaterial({color:0x2fb8a8,transparent:true,opacity:.88,depthWrite:false});
+const liqTop=new T.Mesh(new T.CircleGeometry(1,48),liqTopM);liqTop.rotation.x=-Math.PI/2;liqTop.position.y=-.5;liqTop.renderOrder=1;world.add(liqTop);
 lathe([[0,-1.62],[1.48,-1.62],[1.62,-1.42],[.48,.65],[.48,1.45],[.64,1.56]],new T.MeshPhongMaterial({color:0xbfe9ff,specular:0xffffff,shininess:160,transparent:true,opacity:.2,side:T.DoubleSide,depthWrite:false}));
 const ring=(r,w,y,c,o)=>{const m=new T.Mesh(new T.TorusGeometry(r,w,8,80),new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false}));m.rotation.x=Math.PI/2;m.position.y=y;world.add(m);return m};
 ring(.64,.02,1.56,0xcff6ff,.38);ring(1.55,.02,-1.6,0x9fe8ff,.6);
@@ -321,7 +323,7 @@ const gl=world.children[world.children.indexOf(liq)+1],lipAt=y=>world.children.f
  vertexShader:'varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=-p.xyz;gl_Position=projectionMatrix*p;}',
  fragmentShader:'varying vec3 n,v;void main(){float f=pow(1.-abs(dot(normalize(n),normalize(v))),4.5);gl_FragColor=vec4(.6,.82,1.,f*.42);}'}));world.add(edge);
  const face0=new T.Mesh(new T.TorusGeometry(1,.012,6,64),new T.MeshBasicMaterial({transparent:true,opacity:.35,blending:T.AdditiveBlending,depthWrite:false}));face0.rotation.x=Math.PI/2;face0.position.y=-.5;world.add(face0);
- (function glint(){requestAnimationFrame(glint);face0.material.color.copy(liqM.color);face0.position.y=liq.position.y-.5*liq.scale.y})();
+ (function glint(){requestAnimationFrame(glint);face0.material.color.copy(liqM.color);face0.position.y=liq.position.y-.5*liq.scale.y;liqTop.position.y=face0.position.y;liqTopM.color.copy(liqM.color).multiplyScalar(.6);liqTopM.opacity=liqM.opacity*.72})();
  let drop=1;(function land(){requestAnimationFrame(land);if(drop>=1)return;drop=Math.min(1,drop+.022);const q=drop;
  const y=q<.6?1-(q/.6)**2:Math.sin((q-.6)/.4*3.1416)*.07,sq=q>.6?Math.sin((q-.6)/.4*3.1416)*.08:0;
  world.position.y=y*2.4;world.scale.set(1+sq,1-sq,1+sq);if(q>=1){world.position.y=0;world.scale.set(1,1,1)}})();
