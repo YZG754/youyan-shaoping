@@ -17,8 +17,8 @@ for(const k in a){if(!b[k])continue;const x=[...a[k]],y=[];for(const v of b[k]){
 x.sort((i,j)=>i-j);y.sort((i,j)=>i-j);x.forEach((v,i)=>{if(y[i]>v)t+=y[i]-v})}return Math.round(t)}
 // 数值 = 类型分 × 现象倍率 × 元素倍率
 function fixed(st){const e={...st.e},eq=(st.eq||'').split('—')[0],z=electrons(st.eq),out=eq.split(/→|⇌/)[1]||'';
-const[bn,b]=st.fx=='boom'||st.fx=='thermite'?['爆炸',10]:st.fx=='fire'?['燃烧',8]:z?['氧化还原(电子'+z+')',4+Math.min(6,z)]:['非氧化还原',4];
+const[bn,b]=st.fx=='boom'||st.fx=='thermite'?['爆炸',8]:st.fx=='fire'?['燃烧',8]:z?['氧化还原(电子'+z+')',4+Math.min(6,z)]:['非氧化还原',4];
 const[pn,p]=out.includes('↑')?['气体',1.3]:out.includes('↓')?['沉淀',1.2]:/△|Δ|蒸/.test(st.eq+(st.see||''))?['蒸发受热',1.1]:['无',1];
-const[yn,y]=/(Li|Na|K(?!r)|Rb|Cs)(?![a-z])/.test(eq)?['碱金属',1.5]:/(Ra|Th|Po|U)(?![a-z])/.test(eq)?['放射性',1.5]:/(Pb|Hg|Ag|Ba|Cu)/.test(eq)?['重金属',1.2]:['普通',1];
-const v=Math.round(b*p*y);for(const k of['d','s','h'])if(e[k])e[k]=v;
+const[yn,y]=/(Li|Na|K(?!r)|Rb|Cs)(?![a-z])/.test(eq)?['碱金属',1.15]:/(Ra|Th|Po|U)(?![a-z])/.test(eq)?['放射性',1.5]:/(Pb|Hg|Ag|Ba|Cu)/.test(eq)?['重金属',1.2]:['普通',1];
+const v=Math.min(14,Math.round(b*p*y));for(const k of['d','s','h'])if(e[k])e[k]=v;
 Object.defineProperty(e,'how',{value:e.d||e.s||e.h?`${bn}${b} × ${pn}${p} × ${yn}${y} = ${v}`:''});return e}
