@@ -19,3 +19,10 @@ const toxics=()=>flask.gas.filter(g=>TOXIC.test(g));
 function fume(w){const t=toxics();if(!t.length)return;hurt(w,w==me?'me':'foe',3*t.length);record(w==me?'你':cfg.name,'吸入尾气',[],t.join('、')+'，受到 '+3*t.length+' 点伤害')}
 function absorb(){if(busy||!acts||!toxics().length)return;acts--;const t=toxics();flask.gas=flask.gas.filter(g=>!TOXIC.test(g));gasMark=gasMark.filter(g=>!TOXIC.test(g));
 sfx('water');record('你','尾气吸收',[],'吸收了 '+t.join('、'));showFlask();render();$('msg').textContent='尾气已吸收';if(!acts)foeTurn()}
+
+function revealMys(cards){return new Promise(res=>{
+ const ov=document.createElement('div');ov.className='reveal-ov';
+ ov.innerHTML=cards.map(c=>`<div class="reveal-card" style="--h:${C[c.k][2]}"><b>${C[c.k][0]}</b><span>${C[c.k][1]}</span><small>${C[c.k][3]}</small><div class="reveal-cover"><i>?</i><small>${CLUE[c.k]||''}</small></div></div>`).join('');
+ document.body.appendChild(ov);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add('go')));
+ setTimeout(()=>{ov.classList.add('out');setTimeout(()=>{ov.remove();res()},260)},1750)})}

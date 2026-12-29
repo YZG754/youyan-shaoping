@@ -388,3 +388,13 @@ animation:endIn .6s cubic-bezier(.22,1,.36,1)}
 @keyframes ctPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
 .ct-line{font-size:clamp(18px,4.5vw,30px);letter-spacing:.14em;color:#d8ffe9;text-shadow:0 0 18px #2affa8}
 .ct-line2{font-size:clamp(13px,3vw,17px);color:#9fd8bb;max-width:560px;line-height:1.8}
+
+.reveal-ov{position:fixed;inset:0;z-index:90;display:flex;gap:14px;align-items:center;justify-content:center;background:rgba(8,10,22,.45);transition:opacity .26s}
+.reveal-ov.out{opacity:0}
+.reveal-card{position:relative;width:118px;height:164px;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,hsl(var(--h) 55% 88%),hsl(var(--h) 45% 72%));color:#26203a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 14px 40px rgba(0,0,0,.5);animation:revealIn .35s ease}
+.reveal-card b{font-size:30px}.reveal-card span{font-size:15px;font-weight:700}.reveal-card small{font-size:11px;opacity:.75}
+.reveal-cover{position:absolute;inset:0;background:linear-gradient(165deg,#3b3560,#221e3e);color:#e8e2ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;text-align:center;transition:transform .85s cubic-bezier(.6,.05,.8,.4),opacity .85s}
+.reveal-cover i{font-size:44px;font-style:normal;font-weight:800;color:#b9a8ff}
+.reveal-cover small{font-size:11px;line-height:1.5;opacity:.9}
+.reveal-ov.go .reveal-cover{transform:translateY(108%) rotate(4deg);opacity:.15}
+@keyframes revealIn{from{transform:scale(.8) translateY(16px);opacity:0}}
