@@ -333,3 +333,26 @@ animation:endIn .6s cubic-bezier(.22,1,.36,1)}
 .cmp i{color:#8a7a55;font-style:normal}
 
 .rkind{display:inline-block;padding:1px 7px;border-radius:99px;border:1px solid #f1c76b88;color:#f1c76b;font:600 10.5px system-ui;vertical-align:2px}
+
+/* —— 状态栏：名字和血量一行，护盾等状态另起一行 —— */
+.who{min-width:0}
+.who .row{align-items:baseline;white-space:nowrap}
+.who .row b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.who .row .hp{flex:none;font-variant-numeric:tabular-nums}
+.who .st{display:flex;flex-wrap:wrap;gap:0 6px;margin-top:2px;min-height:17px;line-height:1.4;white-space:nowrap}
+@media(orientation:portrait){#flask{top:calc(max(6px,env(safe-area-inset-top)) + 86px)}#mid{margin-top:64px}}
+/* —— 手牌：化学式单行；触屏点过后不残留边框 —— */
+#hand .card b{white-space:nowrap}
+.card:focus:not(:focus-visible),.btn:focus:not(:focus-visible){outline:none}
+#hand .card{transform-origin:50% 600%}
+@media(orientation:landscape) and (max-height:600px){#mid{top:90px}}
+
+/* —— 场地与不稳定度 —— */
+#flask i.rule{cursor:pointer;background:#2a1430e6;border-color:#c08ae0;border-radius:6px}
+#flask i.risk{cursor:pointer;background:linear-gradient(90deg,#a85a14 var(--r),#10161ce6 var(--r));border-color:#e8a04a}
+#flask i.risk.hot{background:linear-gradient(90deg,#c01c14 var(--r),#10161ce6 var(--r));border-color:#ff6a5a;animation:riskp .8s infinite}
+@keyframes riskp{50%{box-shadow:0 0 14px #ff4a3a}}
+#pot.danger{border-color:#ff5a4a;color:#ffb0a0;box-shadow:0 0 18px #ff3a2a99}
+/* 选中的牌原地抬起，不挡住上方的反应与不稳定度预览 */
+#hand .card.sel{transform:rotate(var(--a)) translateY(-14px) scale(1.06)}
+#hand .card.sel:active{transform:rotate(var(--a)) translateY(-11px) scale(1.035)}
