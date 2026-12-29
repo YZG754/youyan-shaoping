@@ -213,7 +213,16 @@ $('set-music').onclick=()=>{musicOn=!musicOn;startAudio();applyAudioSettings();r
 $('set-vib').onclick=()=>{vibOn=!vibOn;saveSettings();refreshSettings();if(vibOn&&navigator.vibrate)navigator.vibrate(30)};
 $('set-quality').onclick=()=>{quality=quality==1?1.5:quality==1.5?2:1;saveSettings();if(S)S.res(Math.min(quality,devicePixelRatio||1));refreshSettings()};
 $('set-full').onclick=fullToggle;
-$('set-home').onclick=()=>{$('settings').style.display='none';busy=true;$('home').style.display='flex';render()};
+$('set-home').onclick=()=>{
+  if(cfg&&cfg.nm&&me.hp>0&&foe.hp>0){$('settings').style.display='none';banner('出不去的','降临者锁死了这间实验室','#7dffc8',2200);$('msg').textContent='噩梦模式不能返回首页。打完这一局，才能离开。';return}
+  if($('home').style.display=='none'&&me.hp>0&&foe.hp>0){
+    $('settings').style.display='none';
+    const o=panelOv('<h2>这一局还没打完</h2><p class="sub">继续打，还是重新开始？</p><div class="end-btns"><button class="btn go big" id="ask-continue">继续对局</button><button class="btn big" id="ask-restart">重新开始</button><button class="btn big" id="ask-home">回首页</button></div>');
+    $('ask-continue').onclick=()=>closeMenu();
+    $('ask-restart').onclick=()=>{closeMenu();begin(cfg)};
+    $('ask-home').onclick=()=>{closeMenu();busy=true;$('home').style.display='flex';render()};
+    return}
+  $('settings').style.display='none';busy=true;$('home').style.display='flex';render()};
 // 反应图鉴
 const tokenKey=t=>t[0]=='*'||t[0]=='^'?t.slice(1):t;
 const ATLAS=[...new Map(RX.map(r=>[r.eq+r.c,r])).values()].map(r=>({need:r.n.map(tokenKey),c:r.c,eq:r.eq,e:r.e,see:r.see,cat:r.c=='EL'?'电解':r.c?'需条件':undefined,ppt:r.g.find(t=>t[0]=='*')?.slice(1)||'',x:r.x}));

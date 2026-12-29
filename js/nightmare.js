@@ -87,3 +87,36 @@ async function nmTurn(){
       left-=1;await play(foe,[safe.c],false);continue}
     left-=pick.cost;await play(foe,pick.cards,pick.ex);if(left>0)await wait(700)}
   if(!over()&&toxics().length){flask.gas=flask.gas.filter(x=>!TOXIC.test(x));record(cfg.name,'尾气吸收',[],'');showFlask()}}
+
+// —— 噩梦锁定：进来了就出不去 ——
+const NM_KEY='hx-nightmare-save';
+function saveNm(){try{if(cfg&&cfg.nm&&me.hp>0&&foe.hp>0)
+  localStorage.setItem(NM_KEY,JSON.stringify({me,foe,flask,risk,round,endCD,acts,rule,gear:GEARS.indexOf(gear),quest:QUESTS.indexOf(quest),log}));
+  else if(cfg&&cfg.nm)localStorage.removeItem(NM_KEY)}catch(e){}}
+setInterval(saveNm,1000);addEventListener('beforeunload',saveNm);
+addEventListener('load',()=>{let s=null;try{s=JSON.parse(localStorage.getItem(NM_KEY))}catch(e){}
+  if(!s||s.me.hp<=0||s.foe.hp<=0)return;
+  startNightmare();
+  Object.assign(me,s.me);Object.assign(foe,s.foe);flask=s.flask;risk=s.risk;round=s.round;
+  endCD=s.endCD;acts=s.acts;rule=s.rule;LOCK=ruleIs('凝固');gear=GEARS[s.gear]||gear;
+  quest=QUESTS[s.quest]||quest;log=s.log||[];busy=false;sel=[];marks=null;
+  if(S)S.deity(true);showFlask();render();
+  const lines=[
+    ['Ph’nglui mglw’nafh Cthulhu R’lyeh wgah’nagl fhtagn','在拉莱耶的宅邸中，沉睡的克苏鲁候汝入梦'],
+    ['Cthulhu fhtagn','克苏鲁在沉睡——而你醒着，这才是惩罚'],
+    ['Ia! Ia! Cthulhu fhtagn!','万岁！万岁！克苏鲁在沉睡！'],
+    ['Yog-Sothoth knows the gate. Yog-Sothoth is the gate.','犹格·索托斯知晓门，犹格·索托斯即是门'],
+    ['That is not dead which can eternal lie','永恒长眠者，并非死者']];
+  const L=lines[Math.random()*lines.length|0];
+  banner(L[0],L[1],'#7dffc8',4200);
+  $('msg').textContent=L[0]+'——'+L[1]+'。打完这一局，才能离开。'});
+// 结局：克苏鲁特效与台词（showEnd 后叠加）
+const _showEnd=showEnd;
+showEnd=function(win){_showEnd(win);try{localStorage.removeItem(NM_KEY)}catch(e){}
+  if(!cfg.nm)return;
+  const d=document.createElement('div');d.className='cthulhu';
+  d.innerHTML=win
+    ?'<div class="ct-eye">◉</div><div class="ct-line">When the stars are right, they can plunge from world to world through the sky</div><div class="ct-line2">群星归位之时，祂们将自天穹降临，穿行于世界之间。你只是把那一天，又推迟了一点。</div>'
+    :'<div class="ct-eye">◉</div><div class="ct-line">Ph’nglui mglw’nafh Cthulhu R’lyeh wgah’nagl fhtagn</div><div class="ct-line2">在拉莱耶的宅邸中，沉睡的克苏鲁候汝入梦。你的意识，沉入了瓶底。</div>';
+  document.body.append(d);setTimeout(()=>d.classList.add('show'),50);
+  d.onclick=()=>d.remove();setTimeout(()=>{if(d.parentNode)d.remove()},9000)};
