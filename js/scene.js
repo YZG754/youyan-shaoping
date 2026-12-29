@@ -358,6 +358,42 @@ const gl=world.children[world.children.indexOf(liq)+1],lipAt=y=>world.children.f
  liqM.color.lerp(liqTo,Math.min(1,dt*2.2));
  fine=fine.filter(p=>{p.t+=dt;if(p.t<0)return true;const q=p.t/p.life;if(q>=1){world.remove(p.o);p.o.material.dispose();if(p.o.isMesh)p.o.geometry.dispose();return false}p.o.visible=true;p.f(q,p.o);return true})})();
  (function spin(t=0){requestAnimationFrame(spin);anim.forEach(f=>f(t))})();
+ let deity=null,was=[];X.deity=on=>{if(deity){opp.remove(deity);deity=null;was.forEach(([o,v])=>o.visible=v)}if(!on)return;
+ was=opp.children.map(o=>[o,o.visible]);was.forEach(([o])=>o.visible=false);deity=new T.Group();opp.add(deity);
+ const lit=(c,o=1)=>new T.MeshBasicMaterial({color:c,fog:false,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false,side:2}),
+ at=(g,m,x=0,y=0,z=0,p=deity)=>{const q=new T.Mesh(g,m);q.position.set(x,y,z);p.add(q);return q},grp=(y,z)=>{const q=new T.Group();q.position.set(0,y,z);deity.add(q);return q};
+ // 克苏鲁式本体：湿滑皮肉着色器 + 蠕动触手 + 满头的眼睛
+ const time={value:0},flesh=(amp,base,rim)=>new T.ShaderMaterial({uniforms:{t:time,amp:{value:amp},a:{value:new T.Color(base)},b:{value:new T.Color(rim)}},
+ vertexShader:`uniform float t,amp;varying vec3 n,v,q;void main(){vec3 p=position;float w=uv.x*uv.x*amp;p.x+=sin(t*1.7+p.y*2.6+p.z*3.)*w;p.z+=cos(t*1.3+p.x*2.2)*w*.7;p.y+=sin(t*1.1+p.x*3.)*w*.4;
+ q=position;vec4 m=modelViewMatrix*vec4(p,1.);n=normalize(normalMatrix*normal);v=-m.xyz;gl_Position=projectionMatrix*m;}`,
+ fragmentShader:`uniform float t;uniform vec3 a,b;varying vec3 n,v,q;void main(){vec3 N=normalize(n),V=normalize(v);float r=pow(1.-abs(dot(N,V)),2.2);
+ float k=sin(q.x*9.+sin(q.y*7.)*2.)*sin(q.y*11.+sin(q.z*8.)*2.)*sin(q.z*10.+sin(q.x*6.));float vein=smoothstep(.06,0.,abs(k));
+ float l=max(dot(N,normalize(vec3(.3,.8,.6))),0.);vec3 c=a*(.35+l)+b*r*1.3+b*vein*(.25+.2*sin(t*2.+q.y*3.))+pow(l,30.)*.5;gl_FragColor=vec4(c,1.);}`});
+ const skin=flesh(.22,0x1c3430,0x4fd8b0),dark=flesh(.3,0x241830,0x9a50d0),head=flesh(0,0x22403a,0x58e0b8);
+ const tentacle=(pts,r,m)=>{const c=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),g=new T.TubeGeometry(c,48,r,10),P=g.attributes.position;
+ for(let i=0;i<=48;i++){const o=c.getPointAt(i/48),k=1-i/48*.94;for(let j=0;j<=10;j++){const x=i*11+j;P.setXYZ(x,o.x+(P.getX(x)-o.x)*k,o.y+(P.getY(x)-o.y)*k,o.z+(P.getZ(x)-o.z)*k)}}
+ g.computeVertexNormals();return at(g,m)};
+ const lump=(r,sx,sy,sz,y,z,bump)=>{const g=new T.SphereGeometry(r,64,48),P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),h=P.getY(i),w=P.getZ(i),k=1+bump*Math.sin(x*11+h*5)*Math.sin(h*13)*Math.sin(w*9+x*4);P.setXYZ(i,x*k,h*k,w*k)}
+ g.computeVertexNormals();const o=at(g,head,0,y,z);o.scale.set(sx,sy,sz);return o};
+ lump(.68,1,1.22,.85,2.35,-.1,.07);lump(.95,1.15,.85,.7,.95,-.35,.11);
+ for(const d of[-1,1]){for(let i=0;i<5;i++)tentacle([[d*.5,.9-i*.2,-.3],[d*(1.3+i*.2),1.5-i*.55,-.2],[d*(2.1+i*.15),.7-i*.5,.1],[d*(1.7+i*.4),-.3-i*.3,.3],[d*(2.2+i*.2),-.1-i*.35,.5]],.3-i*.025,i%2?dark:skin);
+  tentacle([[d*.45,2.8,-.3],[d*.95,3.3,-.4],[d*1.25,3.2,-.2],[d*1.15,2.85,0]],.14,dark)}
+ for(let i=0;i<11;i++){const x=(i-5)*.095,d=x<0?-1:1,l=1.9-Math.abs(i-5)*.17+(i%2)*.3;tentacle([[x,2.05,.4],[x*1.5,1.55,.75],[x*2.2+d*.12,2.05-l,.65],[x*2.6+d*.3,1.9-l,.8],[x*2.4+d*.42,2.12-l,.85]],.105,i%3?skin:dark)}
+ const gaze=[],orb=(x,y,z,r,c)=>{const g=new T.Group();g.position.set(x,y,z);deity.add(g);
+ at(new T.SphereGeometry(r*1.35,16,12),head,0,0,-r*.6,g);at(new T.SphereGeometry(r,20,16),new T.MeshBasicMaterial({color:c,fog:false}),0,0,0,g);
+ at(new T.SphereGeometry(r*.75,12,10),new T.MeshBasicMaterial({color:0x050008,fog:false}),0,0,r*.5,g).scale.set(.32,1.15,.7);
+ at(new T.SphereGeometry(r*2.1,14,10),lit(c,.14),0,0,0,g);gaze.push(g)};
+ orb(0,2.62,.5,.17,0xffc030);
+ for(const d of[-1,1]){orb(d*.33,2.42,.47,.095,0xd8ff40);orb(d*.5,2.68,.3,.06,0xff4030);orb(d*.24,2.95,.35,.05,0xd8ff40);orb(d*.56,2.3,.27,.045,0xff4030);orb(d*.75,1.15,.3,.08,0xd8ff40)}
+ const halos=[.85,1.3,1.8].map((r,i)=>{const h=grp(2.5,-.5-i*.1);at(new T.TorusGeometry(r,.025,8,90),lit(0xffd878,.8-i*.18),0,0,0,h);
+  for(let k=0;k<12+i*6;k++){const a=k/(12+i*6)*6.283,q=at(new T.ConeGeometry(.04,.28+(k%2)*.2,4),lit(0xfff0b0,.7),Math.cos(a)*(r+.18),Math.sin(a)*(r+.18),0,h);q.rotation.z=a-1.5708}return h});
+ const wings=[];for(const side of[-1,1])for(let w=0;w<3;w++){const g=grp(1.6-w*.35,-.6);g.position.x=side*.5;for(let k=0;k<9;k++){const len=2.6-k*.2-w*.35,geo=new T.ConeGeometry(.11,len,4);geo.translate(0,len/2,0);
+  const q=at(geo,lit(k%2?0xbfd8ff:0xfff4d0,.34),0,0,-k*.01,g);q.scale.z=.15;q.rotation.z=-side*(.45+w*.55+k*.09)}wings.push([g,side,w])}
+ const eyes=[...Array(7)].map((_,i)=>{const g=grp(1,0);at(new T.SphereGeometry(.13,14,10),new T.MeshBasicMaterial({color:0xffffff,fog:false}),0,0,0,g);at(new T.SphereGeometry(.06,10,8),new T.MeshBasicMaterial({color:0x101040,fog:false}),0,0,.11,g);return g});
+ const beam=at(new T.CylinderGeometry(.9,2.1,9,32,1,true),lit(0xffe0a0,.09),0,2,-.8),me_=deity,t0=performance.now();
+ (function live(t){if(me_!==deity)return;requestAnimationFrame(live);const s=(t||t0)/1000,k=Math.min(1,Math.max(0,(s-t0/1000)/2.6));
+ me_.position.y=(1-k)**3*6-.3+Math.sin(s*1.1)*.08;time.value=s;gaze.forEach((g,i)=>{g.scale.y=Math.sin(s*1.4+i*2.3)>.97?.08:1;g.rotation.y=Math.sin(s*.7+i*.4)*.35;g.rotation.x=Math.sin(s*.5+i)*.15});halos.forEach((h,i)=>h.rotation.z=s*(i%2?-.25:.18)*(i+1)*.6);wings.forEach(([g,d,w])=>g.rotation.z=d*Math.sin(s*1.3-w*.5)*.09);
+ eyes.forEach((g,i)=>{const a=s*.35+i*.898;g.position.set(Math.cos(a)*2.3,1.7+Math.sin(a*2+i)*.7,Math.sin(a)*.6);g.scale.y=Math.sin(s*2+i*3)>.95?.15:1});beam.material.opacity=.07+Math.sin(s*2)*.025})(t0)};
  X.shatter=()=>{const hide=[gl,liq,edge,rig,inner,mist,face0],bits2=[];
  const glassM=new T.MeshPhongMaterial({color:0xcfefff,transparent:true,opacity:.55,shininess:120,side:2}),dropM=new T.MeshBasicMaterial({color:liqM.color,transparent:true,opacity:.85});
  for(let i=0;i<150;i++){const shard=i<70,a=Math.random()*6.283,y=shard?-1.6+Math.random()*3:-1.5+Math.random(),r=Math.max(.2,wallR(y))*(shard?1:Math.random()),v=1+Math.random()*3.5;

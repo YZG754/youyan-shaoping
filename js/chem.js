@@ -244,11 +244,11 @@ const STRICT=r=>r.x!==undefined||/CuCl₄|\*C \*C/.test(r.eq+r.n.join(' '))||/Al
 const loose=r=>STRICT(r)?r.n:[...new Set(r.n)];
 function react(f,cond,excess,steps){
 for(let i=0;i<8;i++){
-const r=RX.find(r=>(!r.c||r.c==cond)&&(r.minT===undefined||f.t>=r.minT)&&(r.x===undefined||r.x==(excess?1:0))&&!(LOCK&&r.n.some(t=>t[0]=='*'&&isPpt(t.slice(1))))&&has(f,loose(r)));if(!r)break;
+const r=RX.find(r=>!(r.rv&&steps.some(s=>s.rv==r.rv))&&(!r.c||r.c==cond)&&(r.minT===undefined||f.t>=r.minT)&&(r.x===undefined||r.x==(excess?1:0))&&!(LOCK&&r.n.some(t=>t[0]=='*'&&isPpt(t.slice(1))))&&has(f,loose(r)));if(!r)break;
 for(const t of r.n){const[a,k]=where(f,t),j=a.indexOf(k);if(j>=0)a.splice(j,1)}
 for(const t of r.g){const[a,k]=where(f,t);a.push(k)}
 f.t=Math.max(-2,Math.min(3,f.t+r.heat));
-steps.push({eq:r.eq,e:{...r.e},fx:r.fx,see:r.see,col:(IR.find(x=>r.g.includes('*'+x[4]))||[])[5]});
+steps.push({rv:r.rv,eq:r.eq,e:{...r.e},fx:r.fx,see:r.see,col:(IR.find(x=>r.g.includes('*'+x[4]))||[])[5]});
 if(cond&&r.c==cond&&cond!='HT')cond=''}
 return steps}
 // 温度改变后的平衡移动
