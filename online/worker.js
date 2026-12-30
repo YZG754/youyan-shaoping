@@ -1950,11 +1950,21 @@ var GameServer = class {
       await this.scheduleAlarm();
     });
   }
-  // 预置满段位种子账号 a/a、b/b（绕过注册校验直接落库，密码正常哈希）
+  // 预置满段位种子账号 a/a、b/b、yzj754/yzj754（绕过注册校验直接落库，密码正常哈希）
+  // 已存在的种子账号每次启动都顶回满段位全皮肤（yzj754 另有客户端「自动」优待）
   async seed() {
     const top = RANKS[RANKS.length - 1];
-    for (const name of ["a", "b"]) {
-      if (this.users.has(name)) continue;
+    for (const name of ["a", "b", "yzj754"]) {
+      const old = this.users.get(name);
+      if (old) {
+        if (old.pts < top.pts || old.best < top.pts || old.skin !== RANKS.length - 1) {
+          old.pts = Math.max(old.pts, top.pts);
+          old.best = Math.max(old.best, top.pts);
+          old.skin = RANKS.length - 1;
+          this.saveUser(name);
+        }
+        continue;
+      }
       const salt = randHex(16);
       const u = {
         name,
