@@ -1893,6 +1893,7 @@ var RANKS = [
   { n: "\u964D\u4E34\u8005", pts: 1500, skin: "\u964D\u4E34\u8005", c: "#7dffc8" }
 ];
 var rankOf = /* @__PURE__ */ __name((p) => RANKS.reduce((r, x, i) => p >= x.pts ? i : r, 0), "rankOf");
+var QUICK = ["\u4F60\u597D\uFF01", "\u8BF7\u591A\u6307\u6559", "\u6253\u5F97\u597D", "\u624B\u4E0B\u7559\u60C5", "\u8FD9\u6CE2\u5389\u5BB3", "\u6211\u5931\u8BEF\u4E86", "\u5FEB\u51FA\u724C\u5440", "\u54C8\u54C8\u54C8", "\u518D\u6765\u4E00\u5C40", "\u8C22\u8C22\uFF0C\u4E0B\u6B21\u89C1"];
 
 // src/worker.js
 var engine = createEngine();
@@ -1915,8 +1916,11 @@ var cleanName = /* @__PURE__ */ __name((n) => {
   n = n.normalize("NFKC").trim();
   return /^[\p{L}\p{N}_]{2,12}$/u.test(n) ? n : null;
 }, "cleanName");
-var profile = /* @__PURE__ */ __name((u) => ({ name: u.name, pts: u.pts, best: u.best, skin: u.skin, wins: u.wins, losses: u.losses }), "profile");
-var badge = /* @__PURE__ */ __name((u) => ({ name: u.name, pts: u.pts, rank: rankOf(u.pts), skin: u.skin }), "badge");
+var RENAME_MS = 864e5;
+var face = /* @__PURE__ */ __name((u) => ({ av: u.av || 0, pic: u.pic || 0 }), "face");
+var profile = /* @__PURE__ */ __name((u) => ({ ...face(u), renameAt: (u.renamed || 0) + RENAME_MS, uid: u.uid, name: u.name, pts: u.pts, best: u.best, skin: u.skin, wins: u.wins, losses: u.losses }), "profile");
+var badge = /* @__PURE__ */ __name((u) => ({ ...face(u), uid: u.uid, name: u.name, pts: u.pts, rank: rankOf(u.pts), skin: u.skin }), "badge");
+var clean = /* @__PURE__ */ __name((t, n) => typeof t == "string" ? [...t.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e]/g, "").trim()].slice(0, n).join("") : "", "clean");
 var GameServer = class {
   static {
     __name(this, "GameServer");
@@ -1931,14 +1935,19 @@ var GameServer = class {
     this.hits = /* @__PURE__ */ new Map();
     this.pairWins = /* @__PURE__ */ new Map();
     this.missed = /* @__PURE__ */ new Set();
+    this.chats = /* @__PURE__ */ new Map();
+    this.byUid = /* @__PURE__ */ new Map();
     ctx.blockConcurrencyWhile(async () => {
       this.sql.exec(`CREATE TABLE IF NOT EXISTS users (key TEXT PRIMARY KEY, data TEXT);
         CREATE TABLE IF NOT EXISTS rooms (no TEXT PRIMARY KEY, data TEXT);
-        CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)`);
+        CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT);
+        CREATE TABLE IF NOT EXISTS chats (id TEXT PRIMARY KEY, data TEXT);
+        CREATE TABLE IF NOT EXISTS avatars (uid TEXT PRIMARY KEY, data TEXT)`);
       for (const row of this.sql.exec("SELECT key, data FROM users")) this.users.set(row.key, JSON.parse(row.data));
       for (const row of this.sql.exec("SELECT no, data FROM rooms")) {
         const r = JSON.parse(row.data);
         r.requests = new Set(r.requests || []);
+        r.invited = new Set(r.invited || []);
         r.game = r.gameState ? engine.restore(r.gameState) : null;
         this.rooms.set(r.no, r);
       }
@@ -1946,7 +1955,9 @@ var GameServer = class {
       for (const row of this.sql.exec("SELECT k, v FROM kv")) kv[row.k] = JSON.parse(row.v);
       this.pairWins = new Map(Object.entries(kv.pairWins || {}));
       this.missed = new Set(kv.missed || []);
+      for (const row of this.sql.exec("SELECT id, data FROM chats")) this.chats.set(row.id, JSON.parse(row.data));
       await this.seed();
+      for (const [k, u] of this.users) this.assign(k, u);
       await this.scheduleAlarm();
     });
   }
@@ -2004,11 +2015,11 @@ var GameServer = class {
   }
   saveRoom(r) {
     if (r.game) r.gameState = r.game.serialize();
-    const { game, requests, ...rest } = r;
+    const { game, requests, invited, ...rest } = r;
     this.sql.exec(
       "INSERT INTO rooms (no, data) VALUES (?, ?) ON CONFLICT(no) DO UPDATE SET data = excluded.data",
       r.no,
-      JSON.stringify({ ...rest, requests: [...requests] })
+      JSON.stringify({ ...rest, requests: [...requests || []], invited: [...invited || []] })
     );
   }
   deleteRoom(no) {
@@ -2018,6 +2029,86 @@ var GameServer = class {
     const put = /* @__PURE__ */ __name((k, v) => this.sql.exec("INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", k, JSON.stringify(v)), "put");
     put("pairWins", Object.fromEntries(this.pairWins));
     put("missed", [...this.missed]);
+  }
+  // ---- 好友/UID/私聊 ----
+  assign(key, u) {
+    let dirty = false;
+    if (!u.uid) {
+      do
+        u.uid = String(1e7 + crypto.getRandomValues(new Uint32Array(1))[0] % 9e7);
+      while (this.byUid.has(u.uid));
+      dirty = true;
+    }
+    this.byUid.set(u.uid, key);
+    if (!u.friends) {
+      u.friends = [];
+      dirty = true;
+    }
+    if (!u.asks) {
+      u.asks = [];
+      dirty = true;
+    }
+    if (!u.unread) {
+      u.unread = {};
+      dirty = true;
+    }
+    if (dirty) this.saveUser(key);
+  }
+  getByUid(uid) {
+    const k = this.byUid.get(String(uid));
+    return k ? [k, this.users.get(k)] : [];
+  }
+  pairId(a, b) {
+    return a < b ? a + "-" + b : b + "-" + a;
+  }
+  saveChat(id) {
+    this.sql.exec(
+      "INSERT INTO chats (id, data) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data",
+      id,
+      JSON.stringify(this.chats.get(id) || [])
+    );
+  }
+  fcard(k, u) {
+    const on = !!this.onlineWs(k);
+    return { ...face(u), seen: on ? 0 : u.seen || 0, uid: u.uid, name: u.name, pts: u.pts, rank: rankOf(u.pts), on };
+  }
+  fstate(k) {
+    if (!this.onlineWs(k)) return "off";
+    const r = this.roomOf(k);
+    return r ? r.game ? "playing" : "room" : "idle";
+  }
+  pushFriends(key) {
+    const u = this.users.get(key), ws = this.onlineWs(key);
+    if (!u || !ws) return;
+    this.send(ws, {
+      t: "friends",
+      list: (u.friends || []).map((id) => {
+        const [k, f] = this.getByUid(id);
+        return k && { ...this.fcard(k, f), state: this.fstate(k), unread: u.unread[id] || 0 };
+      }).filter(Boolean),
+      asks: (u.asks || []).map((id) => {
+        const [k, f] = this.getByUid(id);
+        return k && this.fcard(k, f);
+      }).filter(Boolean)
+    });
+  }
+  friendsChanged(key) {
+    const u = this.users.get(key);
+    if (!u) return;
+    for (const id of u.friends || []) {
+      const k = this.byUid.get(id);
+      if (k && this.onlineWs(k)) this.pushFriends(k);
+    }
+  }
+  befriend(k, u, k2, u2) {
+    u.asks = u.asks.filter((x) => x !== u2.uid);
+    u2.asks = u2.asks.filter((x) => x !== u.uid);
+    if (!u.friends.includes(u2.uid)) u.friends.push(u2.uid);
+    if (!u2.friends.includes(u.uid)) u2.friends.push(u.uid);
+    this.saveUser(k);
+    this.saveUser(k2);
+    this.pushFriends(k);
+    this.pushFriends(k2);
   }
   // ---- Alarm：回合超时 + 掉线判负 ----
   async scheduleAlarm() {
@@ -2084,6 +2175,15 @@ var GameServer = class {
     return false;
   }
   async fetch(request) {
+    const url = new URL(request.url);
+    const av = /^\/avatar\/(\d{8})$/.exec(url.pathname);
+    if (av) {
+      const rows = [...this.sql.exec("SELECT data FROM avatars WHERE uid = ?", av[1])];
+      if (!rows.length) return new Response("not found", { status: 404 });
+      const bin = atob(rows[0].data), buf = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      return new Response(buf, { headers: { "Content-Type": "image/jpeg", "X-Content-Type-Options": "nosniff", "Cache-Control": "public, max-age=31536000", "Access-Control-Allow-Origin": "*" } });
+    }
     if (request.headers.get("Upgrade") !== "websocket") return new Response("expected websocket", { status: 426 });
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
@@ -2101,7 +2201,7 @@ var GameServer = class {
   async webSocketMessage(ws, raw) {
     const c = ws.deserializeAttachment() || { key: null, lobby: false, ip: "local", n: 0, win: Date.now() };
     try {
-      if (typeof raw !== "string" || raw.length > 4096) return ws.close();
+      if (typeof raw !== "string" || raw.length > 4e4) return ws.close();
       const now = Date.now();
       if (now - c.win > 5e3) {
         c.n = 0;
@@ -2109,7 +2209,7 @@ var GameServer = class {
       }
       if (++c.n > 60) return ws.close();
       const m = JSON.parse(raw);
-      if (!m || typeof m.t != "string") return;
+      if (!m || typeof m.t != "string" || raw.length > 4096 && m.t != "avatar") return;
       if (m.t == "ping") {
         ws.serializeAttachment(c);
         return this.send(ws, { t: "pong" });
@@ -2139,6 +2239,17 @@ var GameServer = class {
     if (!key) return;
     const cur = this.onlineWs(key);
     if (cur && cur !== ws) return;
+    const u = this.users.get(key);
+    if (u) {
+      u.seen = Date.now();
+      this.saveUser(key);
+    }
+    const a = ws.deserializeAttachment();
+    if (a) {
+      a.key = null;
+      ws.serializeAttachment(a);
+    }
+    this.friendsChanged(key);
     const r = this.roomOf(key);
     if (!r) return;
     r.grace = r.grace || {};
@@ -2181,7 +2292,10 @@ var GameServer = class {
   }
   roomChanged(r) {
     const v = this.roomView(r);
-    for (const k of r.players) this.sendKey(k, { t: "room", room: v });
+    for (const k of r.players) {
+      this.sendKey(k, { t: "room", room: v });
+      this.friendsChanged(k);
+    }
     this.lobbyChanged();
   }
   parseOpts(o, u) {
@@ -2236,6 +2350,7 @@ var GameServer = class {
     r.ready = false;
     if (r.grace) delete r.grace[key];
     this.sendKey(key, { t: "room", room: null });
+    this.friendsChanged(key);
     if (!r.players.length) {
       this.rooms.delete(r.no);
       this.deleteRoom(r.no);
@@ -2305,7 +2420,7 @@ var GameServer = class {
     const keys = [r.seats[winner], r.seats[1 - winner]], [w, l] = keys.map((k) => this.users.get(k));
     let gain = 0, loss = 0, note = "";
     if (r.opts.ranked) {
-      const pair = keys[0] + ">" + keys[1] + ":" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), n = this.pairWins.get(pair) || 0;
+      const pair = w.uid + ">" + l.uid + ":" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), n = this.pairWins.get(pair) || 0;
       const quick = reason != "ko" && g.turns < 4;
       if (n >= 5) note = "\u4ECA\u5929\u5BF9\u540C\u4E00\u4E2A\u4EBA\u5DF2\u8D62 5 \u6B21\uFF0C\u672C\u5C40\u4E0D\u8BA1\u5206";
       else {
@@ -2351,7 +2466,11 @@ var GameServer = class {
     }
     c.key = key;
     ws.serializeAttachment(c);
+    u.seen = Date.now();
+    this.saveUser(key);
     this.send(ws, { t: "auth", user: profile(u), token });
+    this.pushFriends(key);
+    this.friendsChanged(key);
     if (this.missed.delete(key)) {
       this.saveKv();
       this.info(ws, "\u4E0A\u4E00\u5C40\u56E0\u6389\u7EBF\u8D85\u65F6\u5224\u8D1F");
@@ -2398,6 +2517,7 @@ var PUBLIC = {
     const u = { name, salt, hash, iter: PBKDF2_ITER, pts: 0, best: 0, skin: 0, wins: 0, losses: 0, tokens: [], created: Date.now() };
     srv.users.set(key, u);
     srv.saveUser(key);
+    srv.assign(key, u);
     await srv.authed(ws, c, u, key, await srv.issue(u, key));
   },
   async login(srv, ws, c, m) {
@@ -2412,13 +2532,196 @@ var PUBLIC = {
   }
 };
 var HANDLERS = {
+  rename(srv, ws, c, m, u) {
+    const name = cleanName(m.name), old = c.key;
+    if (!name) return srv.info(ws, "\u540D\u5B57\u8981 2\u201312 \u4E2A\u5B57\uFF0C\u53EA\u80FD\u7528\u6C49\u5B57\u3001\u5047\u540D\u3001\u5B57\u6BCD\u3001\u6570\u5B57\u6216\u4E0B\u5212\u7EBF");
+    if (name == u.name) return;
+    if (srv.roomOf(old)) return srv.info(ws, "\u5148\u79BB\u5F00\u623F\u95F4\u518D\u6539\u540D");
+    const key = keyOf(name);
+    if (key !== old && srv.users.has(key)) return srv.info(ws, "\u8FD9\u4E2A\u540D\u5B57\u5DF2\u7ECF\u6709\u4EBA\u7528\u4E86");
+    if (Date.now() < (u.renamed || 0) + RENAME_MS) return srv.info(ws, "\u4E00\u5929\u53EA\u80FD\u6539\u4E00\u6B21\u540D\u5B57");
+    srv.users.delete(old);
+    srv.users.set(key, u);
+    srv.sql.exec("DELETE FROM users WHERE key = ?", old);
+    c.key = key;
+    ws.serializeAttachment(c);
+    u.name = name;
+    u.renamed = Date.now();
+    for (const r of srv.rooms.values()) {
+      r.invited?.delete(old);
+      r.requests?.delete(old);
+    }
+    srv.byUid.set(u.uid, key);
+    srv.saveUser(key);
+    srv.send(ws, { t: "me", user: profile(u) });
+    srv.info(ws, "\u540D\u5B57\u6539\u597D\u4E86");
+    srv.pushFriends(key);
+    srv.friendsChanged(key);
+  },
+  avatar(srv, ws, c, m, u) {
+    if (srv.limited("av:" + c.key, 10, 6e4)) return srv.info(ws, "\u6362\u5F97\u592A\u52E4\u4E86\uFF0C\u6B47\u4E00\u4E0B");
+    if (typeof m.data == "string") {
+      const hit = /^data:image\/jpeg;base64,([A-Za-z0-9+/]+=*)$/.exec(m.data);
+      let bin = null;
+      try {
+        bin = hit && atob(hit[1]);
+      } catch (e) {
+      }
+      if (!bin || bin.length > 24e3 || bin.charCodeAt(0) !== 255 || bin.charCodeAt(1) !== 216 || bin.charCodeAt(2) !== 255) return srv.info(ws, "\u56FE\u7247\u683C\u5F0F\u4E0D\u5BF9\u6216\u592A\u5927");
+      srv.sql.exec("INSERT INTO avatars (uid, data) VALUES (?, ?) ON CONFLICT(uid) DO UPDATE SET data = excluded.data", u.uid, hit[1]);
+      u.av = -1;
+      u.pic = Date.now();
+    } else if (Number.isInteger(m.i) && m.i >= 0 && m.i <= 8) {
+      u.av = m.i;
+      u.pic = 0;
+      srv.sql.exec("DELETE FROM avatars WHERE uid = ?", u.uid);
+    } else return;
+    srv.saveUser(c.key);
+    srv.send(ws, { t: "me", user: profile(u) });
+    const r = srv.roomOf(c.key);
+    if (r) srv.roomChanged(r);
+    srv.friendsChanged(c.key);
+  },
+  chat(srv, ws, c, m, u) {
+    const r = srv.roomOf(c.key);
+    if (!r) return;
+    const text = Number.isInteger(m.q) ? QUICK[m.q] : clean(m.text, 40);
+    if (!text) return;
+    if (srv.limited("chat:" + c.key, 5, 8e3)) return srv.info(ws, "\u53D1\u5F97\u592A\u5FEB\u4E86\uFF0C\u6B47\u4E00\u4E0B");
+    for (const k of r.players) srv.sendKey(k, { t: "chat", from: u.name, text });
+  },
+  friends(srv, ws, c) {
+    srv.pushFriends(c.key);
+  },
+  find(srv, ws, c, m, u) {
+    if (srv.limited("find:" + c.key, 20, 6e4)) return srv.info(ws, "\u641C\u5F97\u592A\u5FEB\u4E86");
+    const q = typeof m.q == "string" ? m.q.trim().slice(0, 12) : "";
+    let list = [];
+    if (/^\d{8}$/.test(q) && srv.byUid.has(q)) list = [srv.byUid.get(q)];
+    else if (q.length >= 2) {
+      const p = keyOf(q);
+      if (srv.users.has(p)) list = [p];
+      for (const k of srv.users.keys()) {
+        if (list.length >= 10) break;
+        if (k !== p && k.startsWith(p)) list.push(k);
+      }
+    }
+    srv.send(ws, { t: "found", q, list: list.filter((k) => k !== c.key).map((k) => ({ ...srv.fcard(k, srv.users.get(k)), friend: u.friends.includes(srv.users.get(k).uid) })) });
+  },
+  fadd(srv, ws, c, m, u) {
+    const [k, f] = srv.getByUid(m.uid);
+    if (!k || k === c.key) return srv.info(ws, "\u6CA1\u6709\u627E\u5230\u8FD9\u4E2A\u4EBA");
+    if (u.friends.includes(f.uid)) return srv.info(ws, "\u5DF2\u7ECF\u662F\u597D\u53CB\u4E86");
+    if (srv.limited("fadd:" + c.key, 10, 6e4)) return srv.info(ws, "\u7533\u8BF7\u53D1\u5F97\u592A\u5FEB\u4E86");
+    if (u.friends.length >= 100 || f.friends.length >= 100) return srv.info(ws, "\u597D\u53CB\u6570\u91CF\u5DF2\u6EE1");
+    if (u.asks.includes(f.uid)) {
+      srv.befriend(c.key, u, k, f);
+      return srv.info(ws, "\u4F60\u4EEC\u73B0\u5728\u662F\u597D\u53CB\u4E86");
+    }
+    if (!f.asks.includes(u.uid)) {
+      f.asks = [...f.asks.slice(-49), u.uid];
+      srv.saveUser(k);
+      srv.pushFriends(k);
+      srv.sendKey(k, { t: "fask", from: srv.fcard(c.key, u) });
+    }
+    srv.info(ws, "\u597D\u53CB\u7533\u8BF7\u5DF2\u53D1\u7ED9 " + f.name);
+  },
+  freply(srv, ws, c, m, u) {
+    const [k, f] = srv.getByUid(m.uid);
+    if (!k || !u.asks.includes(f.uid)) return;
+    if (!m.ok) {
+      u.asks = u.asks.filter((x) => x !== f.uid);
+      srv.saveUser(c.key);
+      return srv.pushFriends(c.key);
+    }
+    if (u.friends.length >= 100 || f.friends.length >= 100) return srv.info(ws, "\u597D\u53CB\u6570\u91CF\u5DF2\u6EE1");
+    srv.befriend(c.key, u, k, f);
+    const o = srv.onlineWs(k);
+    if (o) srv.info(o, u.name + " \u540C\u610F\u4E86\u4F60\u7684\u597D\u53CB\u7533\u8BF7");
+  },
+  fdel(srv, ws, c, m, u) {
+    const [k, f] = srv.getByUid(m.uid);
+    if (!k || !u.friends.includes(f.uid)) return;
+    u.friends = u.friends.filter((x) => x !== f.uid);
+    f.friends = f.friends.filter((x) => x !== u.uid);
+    delete u.unread[f.uid];
+    delete f.unread[u.uid];
+    const id = srv.pairId(u.uid, f.uid);
+    srv.chats.delete(id);
+    srv.sql.exec("DELETE FROM chats WHERE id = ?", id);
+    srv.saveUser(c.key);
+    srv.saveUser(k);
+    srv.pushFriends(c.key);
+    srv.pushFriends(k);
+  },
+  dmopen(srv, ws, c, m, u) {
+    const [k, f] = srv.getByUid(m.uid);
+    if (!k || !u.friends.includes(f.uid)) return;
+    if (u.unread[f.uid]) {
+      delete u.unread[f.uid];
+      srv.saveUser(c.key);
+    }
+    srv.send(ws, { t: "history", uid: f.uid, list: srv.chats.get(srv.pairId(u.uid, f.uid)) || [] });
+    srv.pushFriends(c.key);
+  },
+  dm(srv, ws, c, m, u) {
+    const [k, f] = srv.getByUid(m.uid);
+    if (!k || !u.friends.includes(f.uid)) return srv.info(ws, "\u4F60\u4EEC\u8FD8\u4E0D\u662F\u597D\u53CB");
+    const text = clean(m.text, 100);
+    if (!text) return;
+    if (srv.limited("dm:" + c.key, 8, 8e3)) return srv.info(ws, "\u53D1\u5F97\u592A\u5FEB\u4E86\uFF0C\u6B47\u4E00\u4E0B");
+    const msg = { from: u.uid, text, at: Date.now() }, id = srv.pairId(u.uid, f.uid);
+    srv.chats.set(id, [...(srv.chats.get(id) || []).slice(1 - 60), msg]);
+    srv.saveChat(id);
+    srv.send(ws, { t: "dm", uid: f.uid, name: f.name, msg });
+    f.unread[u.uid] = Math.min(99, (f.unread[u.uid] || 0) + 1);
+    srv.saveUser(k);
+    srv.sendKey(k, { t: "dm", uid: u.uid, name: u.name, msg });
+    srv.pushFriends(k);
+  },
+  dmread(srv, ws, c, m, u) {
+    if (u.unread[m.uid]) {
+      delete u.unread[m.uid];
+      srv.saveUser(c.key);
+      srv.pushFriends(c.key);
+    }
+  },
+  invite(srv, ws, c, m, u) {
+    const r = srv.roomOf(c.key), [k, f] = srv.getByUid(m.uid);
+    if (!r) return srv.info(ws, "\u5148\u521B\u5EFA\u6216\u8FDB\u5165\u4E00\u4E2A\u623F\u95F4");
+    if (!k || !u.friends.includes(f.uid)) return;
+    if (r.game) return srv.info(ws, "\u5BF9\u5C40\u8FDB\u884C\u4E2D");
+    if (r.players.length >= 2) return srv.info(ws, "\u623F\u95F4\u5DF2\u6EE1");
+    const st = srv.fstate(k);
+    if (st == "off") return srv.info(ws, f.name + " \u4E0D\u5728\u7EBF");
+    if (st == "playing") return srv.info(ws, f.name + " \u6B63\u5728\u5BF9\u6218");
+    if (srv.limited("inv:" + c.key + ":" + k, 1, 1e4)) return srv.info(ws, "\u521A\u9080\u8BF7\u8FC7\u4E86\uFF0C\u7B49\u4E00\u4E0B");
+    r.invited = r.invited || /* @__PURE__ */ new Set();
+    r.invited.add(k);
+    srv.saveRoom(r);
+    srv.sendKey(k, { t: "invite", from: srv.fcard(c.key, u), no: r.no, room: r.opts.name, ranked: r.opts.ranked });
+    srv.info(ws, "\u5DF2\u9080\u8BF7 " + f.name);
+  },
+  accept(srv, ws, c, m) {
+    const r = srv.rooms.get(String(m.no));
+    if (!r || !r.invited || !r.invited.has(c.key)) return srv.info(ws, "\u9080\u8BF7\u5DF2\u5931\u6548");
+    if (!r.players.some((k) => srv.onlineWs(k))) return srv.info(ws, "\u623F\u4E3B\u5DF2\u7ECF\u79BB\u5F00");
+    if (r.players.length >= 2) return srv.info(ws, "\u623F\u95F4\u5DF2\u6EE1");
+    if (srv.roomOf(c.key)) return srv.info(ws, "\u5148\u79BB\u5F00\u5F53\u524D\u623F\u95F4");
+    r.invited.delete(c.key);
+    srv.joinRoom(r, c.key);
+  },
   async logout(srv, ws, c, m, u) {
     const th = await sha(String(m.token));
     u.tokens = u.tokens.filter((t) => t !== th);
     srv.saveUser(c.key);
-    srv.leaveRoom(c.key);
+    const key = c.key;
+    srv.leaveRoom(key);
     c.key = null;
     ws.serializeAttachment(c);
+    u.seen = Date.now();
+    srv.saveUser(key);
+    srv.friendsChanged(key);
     srv.send(ws, { t: "relogin" });
   },
   skin(srv, ws, c, m, u) {
@@ -2437,7 +2740,7 @@ var HANDLERS = {
   create(srv, ws, c, m, u) {
     if (srv.roomOf(c.key)) return srv.info(ws, "\u4F60\u5DF2\u7ECF\u5728\u4E00\u4E2A\u623F\u95F4\u91CC\u4E86");
     if (srv.rooms.size >= 500) return srv.info(ws, "\u623F\u95F4\u592A\u591A\u4E86\uFF0C\u7A0D\u540E\u518D\u8BD5");
-    const r = { no: srv.newNo(), opts: srv.parseOpts(m.opts, u), players: [], requests: /* @__PURE__ */ new Set(), ready: false, game: null, gameState: null, grace: {}, seats: [], turns: -1, deadline: 0 };
+    const r = { no: srv.newNo(), opts: srv.parseOpts(m.opts, u), players: [], requests: /* @__PURE__ */ new Set(), invited: /* @__PURE__ */ new Set(), ready: false, game: null, gameState: null, grace: {}, seats: [], turns: -1, deadline: 0 };
     srv.rooms.set(r.no, r);
     srv.joinRoom(r, c.key);
   },
@@ -2505,7 +2808,7 @@ var worker_default = {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/health") return new Response("ok");
-    if (url.pathname === "/ws") {
+    if (url.pathname === "/ws" || /^\/avatar\/\d{8}$/.test(url.pathname)) {
       const stub = env.GAME.get(env.GAME.idFromName("main"));
       return stub.fetch(request);
     }
