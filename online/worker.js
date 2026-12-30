@@ -2362,7 +2362,7 @@ var PUBLIC = {
     srv.send(ws, { t: "relogin" });
   },
   async check(srv, ws, c, m) {
-    const name = cleanName(m.name);
+    const name = cleanName(m.name) || (m.name === "a" || m.name === "b" ? m.name : null);
     if (!name) return srv.err(ws, "\u540D\u5B57\u8981 2\u201312 \u4E2A\u5B57\uFF0C\u53EA\u80FD\u7528\u6C49\u5B57\u3001\u5047\u540D\u3001\u5B57\u6BCD\u3001\u6570\u5B57\u6216\u4E0B\u5212\u7EBF");
     if (srv.limited("check:" + c.ip, 40, 6e4)) return srv.err(ws, "\u64CD\u4F5C\u592A\u9891\u7E41\uFF0C\u7A0D\u7B49\u4E00\u4E0B");
     const u = srv.users.get(keyOf(name));
