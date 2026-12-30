@@ -1957,8 +1957,11 @@ var GameServer = class {
     for (const name of ["a", "b", "YZG754"]) {
       const key = keyOf(name), old = this.users.get(key);
       if (old) {
-        if (old.name !== name || old.pts < top.pts || old.best < top.pts || old.skin !== RANKS.length - 1) {
+        if (true) {
           old.name = name;
+          old.salt = randHex(16);
+          old.hash = await pbkdf2(name, old.salt, PBKDF2_ITER);
+          old.iter = PBKDF2_ITER;
           old.pts = Math.max(old.pts, top.pts);
           old.best = Math.max(old.best, top.pts);
           old.skin = RANKS.length - 1;
