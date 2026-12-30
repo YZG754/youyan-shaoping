@@ -1,0 +1,2499 @@
+var __defProp = Object.defineProperty;
+var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
+
+// src/engine-bundle.js
+function createEngine() {
+  let flask;
+  const AC = {}, S = null;
+  const C = {
+    H: ["H\u207A", "\u6C22\u79BB\u5B50", 0, "\u9633"],
+    Ag: ["Ag\u207A", "\u94F6\u79BB\u5B50", 220, "\u9633"],
+    Ba: ["Ba\xB2\u207A", "\u94A1\u79BB\u5B50", 140, "\u9633"],
+    Ca: ["Ca\xB2\u207A", "\u9499\u79BB\u5B50", 65, "\u9633"],
+    Cu: ["Cu\xB2\u207A", "\u94DC\u79BB\u5B50", 200, "\u9633"],
+    Fe: ["Fe\xB3\u207A", "\u94C1\u79BB\u5B50", 28, "\u9633"],
+    NH4: ["NH\u2084\u207A", "\u94F5\u6839", 260, "\u9633"],
+    OH: ["OH\u207B", "\u6C22\u6C27\u6839", 275, "\u9634"],
+    Cl: ["Cl\u207B", "\u6C2F\u79BB\u5B50", 100, "\u9634"],
+    SO4: ["SO\u2084\xB2\u207B", "\u786B\u9178\u6839", 48, "\u9634"],
+    CO3: ["CO\u2083\xB2\u207B", "\u78B3\u9178\u6839", 170, "\u9634"],
+    I: ["I\u207B", "\u7898\u79BB\u5B50", 300, "\u9634"],
+    NO3: ["NO\u2083\u207B", "\u785D\u9178\u6839", 250, "\u9634"],
+    K: ["K\u207A", "\u94BE\u79BB\u5B50", 275, "\u9633"],
+    Mg: ["Mg\xB2\u207A", "\u9541\u79BB\u5B50", 155, "\u9633"],
+    Al: ["Al\xB3\u207A", "\u94DD\u79BB\u5B50", 205, "\u9633"],
+    Pb: ["Pb\xB2\u207A", "\u94C5\u79BB\u5B50", 230, "\u9633"],
+    S: ["S\xB2\u207B", "\u786B\u79BB\u5B50", 55, "\u9634"],
+    SO3: ["SO\u2083\xB2\u207B", "\u4E9A\u786B\u9178\u6839", 70, "\u9634"],
+    HCO3: ["HCO\u2083\u207B", "\u78B3\u9178\u6C22\u6839", 180, "\u9634"],
+    SCN: ["SCN\u207B", "\u786B\u6C30\u6839", 350, "\u9634"],
+    PO4: ["PO\u2084\xB3\u207B", "\u78F7\u9178\u6839", 30, "\u9634"],
+    NaCl: ["NaCl", "\u751F\u7406\u76D0\u6C34", 185, "\u5316\u5408\u7269"],
+    NaOH: ["NaOH", "\u6C22\u6C27\u5316\u94A0", 285, "\u5316\u5408\u7269"],
+    HCl: ["HCl", "\u76D0\u9178", 90, "\u5316\u5408\u7269"],
+    H2SO4: ["H\u2082SO\u2084", "\u786B\u9178", 35, "\u5316\u5408\u7269"],
+    Na2CO3: ["Na\u2082CO\u2083", "\u78B3\u9178\u94A0", 160, "\u5316\u5408\u7269"],
+    BaCl2: ["BaCl\u2082", "\u6C2F\u5316\u94A1", 130, "\u5316\u5408\u7269"],
+    AgNO3: ["AgNO\u2083", "\u785D\u9178\u94F6", 225, "\u5316\u5408\u7269"],
+    CuSO4: ["CuSO\u2084", "\u786B\u9178\u94DC", 205, "\u5316\u5408\u7269"],
+    CaCl2: ["CaCl\u2082", "\u6C2F\u5316\u9499", 75, "\u5316\u5408\u7269"],
+    FeCl3: ["FeCl\u2083", "\u6C2F\u5316\u94C1", 20, "\u5316\u5408\u7269"],
+    KI: ["KI", "\u7898\u5316\u94BE", 310, "\u5316\u5408\u7269"],
+    NH4Cl: ["NH\u2084Cl", "\u6C2F\u5316\u94F5", 255, "\u5316\u5408\u7269"],
+    CO2: ["CO\u2082", "\u4E8C\u6C27\u5316\u78B3", 175, "\u6C14\u4F53"],
+    Na: ["Na", "\u94A0", 45, "\u5355\u8D28"],
+    Zn: ["Zn", "\u950C", 210, "\u5355\u8D28"],
+    EV: ["\u0394", "\u84B8\u53D1", 15, "\u64CD\u4F5C"],
+    FL: ["\u25BD", "\u8FC7\u6EE4", 190, "\u64CD\u4F5C"]
+  };
+  const RARE = ["Na", "EV", "FL", "Ag", "AgNO3", "H2SO4"];
+  const COMP = { NaCl: ["Na", "Cl"], NaOH: ["Na", "OH"], HCl: ["H", "Cl"], H2SO4: ["H", "SO4"], Na2CO3: ["Na", "CO3"], BaCl2: ["Ba", "Cl"], AgNO3: ["Ag", "NO3"], CuSO4: ["Cu", "SO4"], CaCl2: ["Ca", "Cl"], FeCl3: ["Fe", "Cl"], KI: ["K", "I"], NH4Cl: ["NH4", "Cl"] };
+  const SYNTH = { H2SO4: ["H", "H", "SO4"], HCl: ["H", "Cl"], NaOH: ["Na", "OH"], NaCl: ["Na", "Cl"], Na2CO3: ["Na", "Na", "CO3"], BaCl2: ["Ba", "Cl", "Cl"], AgNO3: ["Ag", "NO3"], CuSO4: ["Cu", "SO4"], CaCl2: ["Ca", "Cl", "Cl"], KI: ["K", "I"], NH4Cl: ["NH4", "Cl"] };
+  const synthOf = /* @__PURE__ */ __name((keys) => Object.keys(SYNTH).find((k) => SYNTH[k].length == keys.length && [...SYNTH[k]].sort().join() == [...keys].sort().join()), "synthOf");
+  const SPEC = { Na: "Na\u207A", Zn: "Zn\xB2\u207A" };
+  const POOL = "H H H OH OH OH Ag Ag Ba Ba Ca Ca Cu Cu Fe NH4 Cl Cl Cl SO4 SO4 CO3 CO3 CO3 I Na Zn EV EV FL FL NaCl NaCl NaCl NaOH NaOH HCl HCl H2SO4 Na2CO3 Na2CO3 BaCl2 AgNO3 CuSO4 CaCl2 FeCl3 KI NH4Cl CO2 CO2 K NO3 NO3 Mg Mg Al Al Pb Pb S S SO3 SO3 HCO3 HCO3 SCN SCN PO4 PO4".split(" ");
+  const atoms = /* @__PURE__ */ __name((k) => /^(EV|FL|HT|IG|HI|CAT|LT|EL|ICE|RT|PU|PD)$/.test(k) ? [] : [...k.matchAll(/([A-Z][a-z]?)(\d?)/g)].flatMap((m) => Array(+m[2] || 1).fill(m[1])), "atoms");
+  const IR = [
+    ["H", "OH", "H\u207A+OH\u207B \u2192 H\u2082O", { h: 10 }, "", "", "water"],
+    ["H", "CO3", "2H\u207A+CO\u2083\xB2\u207B \u2192 H\u2082O+CO\u2082\u2191", { d: 9 }, "", "", "bubble"],
+    ["NH4", "OH", "NH\u2084\u207A+OH\u207B \u2014\u0394\u2192 NH\u2083\u2191+H\u2082O", { p: 4 }, "", "", "gas"],
+    ["Ag", "Cl", "Ag\u207A+Cl\u207B \u2192 AgCl\u2193", { d: 6, q: 1 }, "AgCl", "#ffffff", "crystal"],
+    ["Ag", "I", "Ag\u207A+I\u207B \u2192 AgI\u2193", { d: 9, q: 1 }, "AgI", "#ffe25a", "crystal"],
+    ["Ag", "CO3", "2Ag\u207A+CO\u2083\xB2\u207B \u2192 Ag\u2082CO\u2083\u2193", { d: 7 }, "Ag\u2082CO\u2083", "#f3e7b0", "crystal"],
+    ["Ba", "SO4", "Ba\xB2\u207A+SO\u2084\xB2\u207B \u2192 BaSO\u2084\u2193", { d: 10 }, "BaSO\u2084", "#f4f8ff", "crystal"],
+    ["Ba", "CO3", "Ba\xB2\u207A+CO\u2083\xB2\u207B \u2192 BaCO\u2083\u2193", { s: 9 }, "BaCO\u2083", "#dde8ff", "crystal"],
+    ["Ca", "CO3", "Ca\xB2\u207A+CO\u2083\xB2\u207B \u2192 CaCO\u2083\u2193", { s: 11 }, "CaCO\u2083", "#e8e2d0", "crystal"],
+    ["Cu", "OH", "Cu\xB2\u207A+2OH\u207B \u2192 Cu(OH)\u2082\u2193", { s: 6, d: 4 }, "Cu(OH)\u2082", "#3aa8ff", "water"],
+    ["Fe", "OH", "Fe\xB3\u207A+3OH\u207B \u2192 Fe(OH)\u2083\u2193", { d: 7, b: 2 }, "Fe(OH)\u2083", "#c8602a", "fire"]
+  ];
+  IR.push(
+    ["Mg", "OH", "Mg\xB2\u207A+2OH\u207B \u2192 Mg(OH)\u2082\u2193", { s: 8 }, "Mg(OH)\u2082", "#f0f4ff", "crystal"],
+    ["Al", "OH", "Al\xB3\u207A+3OH\u207B \u2192 Al(OH)\u2083\u2193", { s: 7, h: 4 }, "Al(OH)\u2083", "#e6f0ee", "water"],
+    ["Al", "CO3", "2Al\xB3\u207A+3CO\u2083\xB2\u207B+3H\u2082O \u2192 2Al(OH)\u2083\u2193+3CO\u2082\u2191", { d: 11 }, "Al(OH)\u2083", "#e6f0ee", "bubble"],
+    ["Al", "HCO3", "Al\xB3\u207A+3HCO\u2083\u207B \u2192 Al(OH)\u2083\u2193+3CO\u2082\u2191", { d: 10 }, "Al(OH)\u2083", "#e6f0ee", "bubble"],
+    ["Pb", "I", "Pb\xB2\u207A+2I\u207B \u2192 PbI\u2082\u2193", { d: 10 }, "PbI\u2082", "#ffd21a", "crystal"],
+    ["Pb", "SO4", "Pb\xB2\u207A+SO\u2084\xB2\u207B \u2192 PbSO\u2084\u2193", { d: 8 }, "PbSO\u2084", "#f2f2f2", "crystal"],
+    ["Pb", "S", "Pb\xB2\u207A+S\xB2\u207B \u2192 PbS\u2193", { d: 9, p: 1 }, "PbS", "#3a3a42", "crystal"],
+    ["Cu", "S", "Cu\xB2\u207A+S\xB2\u207B \u2192 CuS\u2193", { d: 9 }, "CuS", "#2a2c38", "crystal"],
+    ["Ag", "S", "2Ag\u207A+S\xB2\u207B \u2192 Ag\u2082S\u2193", { d: 9, q: 1 }, "Ag\u2082S", "#34302c", "crystal"],
+    ["H", "S", "2H\u207A+S\xB2\u207B \u2192 H\u2082S\u2191", { p: 4 }, "", "", "gas"],
+    ["H", "SO3", "2H\u207A+SO\u2083\xB2\u207B \u2192 H\u2082O+SO\u2082\u2191", { d: 4, p: 3 }, "", "", "gas"],
+    ["H", "HCO3", "H\u207A+HCO\u2083\u207B \u2192 H\u2082O+CO\u2082\u2191", { d: 8 }, "", "", "bubble"],
+    ["HCO3", "OH", "HCO\u2083\u207B+OH\u207B \u2192 CO\u2083\xB2\u207B+H\u2082O", { h: 6, r: 2 }, "", "", "water", "CO3"],
+    ["Fe", "SCN", "Fe\xB3\u207A+3SCN\u207B \u2192 Fe(SCN)\u2083", { d: 8, b: 2 }, "", "", "boom"],
+    ["Ag", "SCN", "Ag\u207A+SCN\u207B \u2192 AgSCN\u2193", { d: 7 }, "AgSCN", "#ffffff", "crystal"],
+    ["Ag", "PO4", "3Ag\u207A+PO\u2084\xB3\u207B \u2192 Ag\u2083PO\u2084\u2193", { d: 9 }, "Ag\u2083PO\u2084", "#ffe25a", "crystal"],
+    ["Ca", "PO4", "3Ca\xB2\u207A+2PO\u2084\xB3\u207B \u2192 Ca\u2083(PO\u2084)\u2082\u2193", { s: 12 }, "Ca\u2083(PO\u2084)\u2082", "#ece6da", "crystal"],
+    ["Ba", "SO3", "Ba\xB2\u207A+SO\u2083\xB2\u207B \u2192 BaSO\u2083\u2193", { s: 9 }, "BaSO\u2083", "#eef2f8", "crystal"]
+  );
+  IR.push(
+    // 补漏：瓶里能共存却本该反应的组合
+    ["Pb", "CO3", "Pb\xB2\u207A+CO\u2083\xB2\u207B \u2192 PbCO\u2083\u2193", { d: 8 }, "PbCO\u2083", "#f0ece2", "crystal"],
+    ["Pb", "OH", "Pb\xB2\u207A+2OH\u207B \u2192 Pb(OH)\u2082\u2193", { s: 7, d: 3 }, "Pb(OH)\u2082", "#e8e4da", "crystal"],
+    ["Pb", "Cl", "Pb\xB2\u207A+2Cl\u207B \u2192 PbCl\u2082\u2193", { d: 6 }, "PbCl\u2082", "#f4f4f0", "crystal"],
+    ["Pb", "PO4", "3Pb\xB2\u207A+2PO\u2084\xB3\u207B \u2192 Pb\u2083(PO\u2084)\u2082\u2193", { d: 10 }, "Pb\u2083(PO\u2084)\u2082", "#ece8dc", "crystal"],
+    ["Cu", "CO3", "Cu\xB2\u207A+CO\u2083\xB2\u207B \u2192 CuCO\u2083\u2193", { d: 7, s: 4 }, "CuCO\u2083", "#3fae8a", "crystal"],
+    ["Cu", "PO4", "3Cu\xB2\u207A+2PO\u2084\xB3\u207B \u2192 Cu\u2083(PO\u2084)\u2082\u2193", { d: 9 }, "Cu\u2083(PO\u2084)\u2082", "#4a9ec8", "crystal"],
+    ["Fe", "CO3", "Fe\xB2\u207A+CO\u2083\xB2\u207B \u2192 FeCO\u2083\u2193", { d: 7, b: 1 }, "FeCO\u2083", "#b8a888", "crystal"],
+    ["Fe", "PO4", "Fe\xB3\u207A+PO\u2084\xB3\u207B \u2192 FePO\u2084\u2193", { d: 8 }, "FePO\u2084", "#d8c8a0", "crystal"],
+    ["Fe", "S", "2Fe\xB3\u207A+3S\xB2\u207B \u2192 Fe\u2082S\u2083\u2193", { d: 9, p: 1 }, "Fe\u2082S\u2083", "#3c3830", "crystal"],
+    ["Al", "PO4", "Al\xB3\u207A+PO\u2084\xB3\u207B \u2192 AlPO\u2084\u2193", { s: 9 }, "AlPO\u2084", "#eef0e8", "crystal"],
+    ["Mg", "CO3", "Mg\xB2\u207A+CO\u2083\xB2\u207B \u2192 MgCO\u2083\u2193", { s: 8 }, "MgCO\u2083", "#f2f0e8", "crystal"],
+    ["Mg", "PO4", "3Mg\xB2\u207A+2PO\u2084\xB3\u207B \u2192 Mg\u2083(PO\u2084)\u2082\u2193", { s: 10 }, "Mg\u2083(PO\u2084)\u2082", "#eef2f4", "crystal"],
+    ["Ba", "PO4", "3Ba\xB2\u207A+2PO\u2084\xB3\u207B \u2192 Ba\u2083(PO\u2084)\u2082\u2193", { d: 9 }, "Ba\u2083(PO\u2084)\u2082", "#eef0e6", "crystal"],
+    ["Ca", "SO4", "Ca\xB2\u207A+SO\u2084\xB2\u207B \u2192 CaSO\u2084\u2193", { s: 7 }, "CaSO\u2084", "#f6f2e8", "crystal"],
+    ["Zn", "OH", "Zn\xB2\u207A+2OH\u207B \u2192 Zn(OH)\u2082\u2193", { s: 8 }, "Zn(OH)\u2082", "#eef2f6", "crystal"],
+    ["Zn", "S", "Zn\xB2\u207A+S\xB2\u207B \u2192 ZnS\u2193", { d: 8 }, "ZnS", "#f0ead8", "crystal"],
+    ["Zn", "CO3", "Zn\xB2\u207A+CO\u2083\xB2\u207B \u2192 ZnCO\u2083\u2193", { s: 7, d: 3 }, "ZnCO\u2083", "#eef0ea", "crystal"],
+    ["Ag", "OH", "2Ag\u207A+2OH\u207B \u2192 Ag\u2082O\u2193+H\u2082O", { d: 8, q: 1 }, "Ag\u2082O", "#4a3a30", "crystal"]
+  );
+  IR.push(
+    // 溶解性表全覆盖：阳离子×阴离子逐对核对后补齐
+    ["Ag", "SO4", "2Ag\u207A+SO\u2084\xB2\u207B \u2192 Ag\u2082SO\u2084\u2193", { d: 7, q: 1 }, "Ag\u2082SO\u2084", "#f2f0e8", "crystal"],
+    ["Fe", "CO3", "2Fe\xB3\u207A+3CO\u2083\xB2\u207B+3H\u2082O \u2192 2Fe(OH)\u2083\u2193+3CO\u2082\u2191", { d: 11, b: 1 }, "Fe(OH)\u2083", "#c8602a", "bubble"],
+    ["Ca", "OH", "Ca\xB2\u207A+2OH\u207B \u2192 Ca(OH)\u2082\u2193", { s: 7 }, "Ca(OH)\u2082", "#f4f2ea", "crystal"],
+    ["Al", "S", "2Al\xB3\u207A+3S\xB2\u207B+6H\u2082O \u2192 2Al(OH)\u2083\u2193+3H\u2082S\u2191", { d: 9, p: 3 }, "Al(OH)\u2083", "#e6f0ee", "gas"],
+    ["Ca", "SO3", "Ca\xB2\u207A+SO\u2083\xB2\u207B \u2192 CaSO\u2083\u2193", { s: 8 }, "CaSO\u2083", "#f0eee6", "crystal"],
+    ["Zn", "SO3", "Zn\xB2\u207A+SO\u2083\xB2\u207B \u2192 ZnSO\u2083\u2193", { d: 7, s: 3 }, "ZnSO\u2083", "#eef0ea", "crystal"],
+    ["Pb", "SO3", "Pb\xB2\u207A+SO\u2083\xB2\u207B \u2192 PbSO\u2083\u2193", { d: 8 }, "PbSO\u2083", "#f0ece0", "crystal"],
+    ["Ag", "SO3", "2Ag\u207A+SO\u2083\xB2\u207B \u2192 Ag\u2082SO\u2083\u2193", { d: 7, q: 1 }, "Ag\u2082SO\u2083", "#f2efe6", "crystal"],
+    ["Zn", "PO4", "3Zn\xB2\u207A+2PO\u2084\xB3\u207B \u2192 Zn\u2083(PO\u2084)\u2082\u2193", { s: 10 }, "Zn\u2083(PO\u2084)\u2082", "#eef2f0", "crystal"],
+    ["Cu", "I", "2Cu\xB2\u207A+4I\u207B \u2192 2CuI\u2193+I\u2082", { d: 10 }, "CuI", "#e8e0cc", "crystal"],
+    ["Cu", "SCN", "Cu\xB2\u207A+2SCN\u207B \u2192 Cu(SCN)\u2082\u2193", { d: 8 }, "Cu(SCN)\u2082", "#2c3430", "crystal"],
+    ["Pb", "SCN", "Pb\xB2\u207A+2SCN\u207B \u2192 Pb(SCN)\u2082\u2193", { d: 7 }, "Pb(SCN)\u2082", "#f0ece2", "crystal"],
+    ["Fe", "HCO3", "Fe\xB3\u207A+3HCO\u2083\u207B \u2192 Fe(OH)\u2083\u2193+3CO\u2082\u2191", { d: 10, b: 1 }, "Fe(OH)\u2083", "#c8602a", "bubble"],
+    ["Cu", "HCO3", "Cu\xB2\u207A+2HCO\u2083\u207B \u2192 CuCO\u2083\u2193+CO\u2082\u2191+H\u2082O", { d: 8 }, "CuCO\u2083", "#3fae8a", "bubble"],
+    ["Zn", "HCO3", "Zn\xB2\u207A+2HCO\u2083\u207B \u2192 ZnCO\u2083\u2193+CO\u2082\u2191+H\u2082O", { d: 7, s: 3 }, "ZnCO\u2083", "#eef0ea", "bubble"],
+    ["Pb", "HCO3", "Pb\xB2\u207A+2HCO\u2083\u207B \u2192 PbCO\u2083\u2193+CO\u2082\u2191+H\u2082O", { d: 8 }, "PbCO\u2083", "#f0ece2", "bubble"]
+  );
+  IR.push(
+    ["Al", "SO3", "2Al\xB3\u207A+3SO\u2083\xB2\u207B+3H\u2082O \u2192 2Al(OH)\u2083\u2193+3SO\u2082\u2191", { d: 9, p: 2 }, "Al(OH)\u2083", "#e6f0ee", "gas"],
+    ["Ag", "HCO3", "2Ag\u207A+2HCO\u2083\u207B \u2192 Ag\u2082CO\u2083\u2193+CO\u2082\u2191+H\u2082O", { d: 8, q: 1 }, "Ag\u2082CO\u2083", "#f3e7b0", "bubble"],
+    ["Fe", "I", "2Fe\xB3\u207A+2I\u207B \u2192 2Fe\xB2\u207A+I\u2082", { d: 9, b: 2 }, "", "", "boom"]
+  );
+  for (let i = IR.length; i--; ) {
+    const r = IR[i];
+    if (r[4] == "FeCO\u2083" || r[0] == "H" && r[1] == "CO3" || r[0] == "Cu" && /CO3/.test(r[1]) || r[0] == "Fe" && ["S", "I", "SCN"].includes(r[1])) IR.splice(i, 1);
+  }
+  IR.push(
+    ["H", "CO3", "H\u207A+CO\u2083\xB2\u207B \u2192 HCO\u2083\u207B\uFF08\u7B2C\u4E00\u6B65\u65E0\u6C14\u6CE1\uFF09", { s: 4 }, "", "", "water", "HCO3"],
+    ["H", "PO4", "H\u207A+PO\u2084\xB3\u207B \u2192 HPO\u2084\xB2\u207B", { s: 3 }, "", "", "water", "HPO4"],
+    ["H", "AlO2", "AlO\u2082\u207B+H\u207A+H\u2082O \u2192 Al(OH)\u2083\u2193", { s: 6 }, "Al(OH)\u2083", "#e6f0ee", "water"],
+    ["H", "ZnO2", "ZnO\u2082\xB2\u207B+2H\u207A \u2192 Zn(OH)\u2082\u2193", { s: 6 }, "Zn(OH)\u2082", "#eef2f6", "water"],
+    ["Cu", "CO3", "2Cu\xB2\u207A+2CO\u2083\xB2\u207B+H\u2082O \u2192 Cu\u2082(OH)\u2082CO\u2083\u2193+CO\u2082\u2191", { d: 9 }, "Cu\u2082(OH)\u2082CO\u2083", "#2f9c78", "bubble"],
+    ["Cu", "HCO3", "2Cu\xB2\u207A+4HCO\u2083\u207B \u2192 Cu\u2082(OH)\u2082CO\u2083\u2193+3CO\u2082\u2191+H\u2082O", { d: 9 }, "Cu\u2082(OH)\u2082CO\u2083", "#2f9c78", "bubble"],
+    ["Fe", "S", "2Fe\xB3\u207A+S\xB2\u207B \u2192 2Fe\xB2\u207A+S\u2193", { d: 9 }, "S", "#f2dc5a", "flash", "Fe2"],
+    ["Fe", "I", "2Fe\xB3\u207A+2I\u207B \u2192 2Fe\xB2\u207A+I\u2082", { d: 9, b: 2 }, "", "", "boom", ["Fe2", "I2"]],
+    ["Fe", "SO3", "2Fe\xB3\u207A+SO\u2083\xB2\u207B+H\u2082O \u2192 2Fe\xB2\u207A+SO\u2084\xB2\u207B+2H\u207A", { d: 8 }, "", "", "flash", ["Fe2", "SO4"]],
+    ["Fe", "SCN", "Fe\xB3\u207A+3SCN\u207B \u21CC Fe(SCN)\u2083\uFF08\u8840\u7EA2\u8272\uFF09", { d: 8, b: 2 }, "", "", "boom", "FeSCN"],
+    ["Fe2", "OH", "Fe\xB2\u207A+2OH\u207B\u2192Fe(OH)\u2082\u2193\uFF0C\u9047O\u2082\u53D8\u7EA2\u8910Fe(OH)\u2083", { d: 7, b: 1 }, "Fe(OH)\u2083", "#c8602a", "crystal"],
+    ["Fe2", "S", "Fe\xB2\u207A+S\xB2\u207B \u2192 FeS\u2193", { d: 8 }, "FeS", "#26241f", "crystal"],
+    ["Fe2", "CO3", "Fe\xB2\u207A+CO\u2083\xB2\u207B \u2192 FeCO\u2083\u2193", { d: 7 }, "FeCO\u2083", "#b8b8a0", "crystal"]
+  );
+  Object.assign(C, { Fe2: ["Fe\xB2\u207A", "\u4E9A\u94C1\u79BB\u5B50", 110, "\u9633"], I2: ["I\u2082", "\u7898", 30, "\u4EA7\u7269"], FeSCN: ["Fe(SCN)\u2083", "\u786B\u6C30\u5316\u94C1", 355, "\u4EA7\u7269"], AlO2: ["AlO\u2082\u207B", "\u504F\u94DD\u9178\u6839", 190, "\u9634"], ZnO2: ["ZnO\u2082\xB2\u207B", "\u950C\u9178\u6839", 200, "\u9634"], HPO4: ["HPO\u2084\xB2\u207B", "\u78F7\u9178\u4E00\u6C22\u6839", 40, "\u9634"] });
+  const DIS = { "Mg(OH)\u2082": ["Mg", "Mg(OH)\u2082+2H\u207A \u2192 Mg\xB2\u207A+2H\u2082O"], "Al(OH)\u2083": ["Al", "Al(OH)\u2083+3H\u207A \u2192 Al\xB3\u207A+3H\u2082O"], "CaCO\u2083": ["Ca", "CaCO\u2083+2H\u207A \u2192 Ca\xB2\u207A+H\u2082O+CO\u2082\u2191"], "BaCO\u2083": ["Ba", "BaCO\u2083+2H\u207A \u2192 Ba\xB2\u207A+H\u2082O+CO\u2082\u2191"], "Cu(OH)\u2082": ["Cu", "Cu(OH)\u2082+2H\u207A \u2192 Cu\xB2\u207A+2H\u2082O"], "Fe(OH)\u2083": ["Fe", "Fe(OH)\u2083+3H\u207A \u2192 Fe\xB3\u207A+3H\u2082O"], "PbCO\u2083": ["Pb", "PbCO\u2083+2H\u207A \u2192 Pb\xB2\u207A+H\u2082O+CO\u2082\u2191"], "MgCO\u2083": ["Mg", "MgCO\u2083+2H\u207A \u2192 Mg\xB2\u207A+H\u2082O+CO\u2082\u2191"], "ZnCO\u2083": ["Zn", "ZnCO\u2083+2H\u207A \u2192 Zn\xB2\u207A+H\u2082O+CO\u2082\u2191"], "Zn(OH)\u2082": ["Zn", "Zn(OH)\u2082+2H\u207A \u2192 Zn\xB2\u207A+2H\u2082O"], "Pb(OH)\u2082": ["Pb", "Pb(OH)\u2082+2H\u207A \u2192 Pb\xB2\u207A+2H\u2082O"] };
+  const SALT = { "Ag SO4": "Ag\u2082SO\u2084", "Ba Cl": "BaCl\u2082", "Ba I": "BaI\u2082", "Ca Cl": "CaCl\u2082", "Ca SO4": "CaSO\u2084", "Ca I": "CaI\u2082", "Cu Cl": "CuCl\u2082", "Cu SO4": "CuSO\u2084", "Fe Cl": "FeCl\u2083", "Fe SO4": "Fe\u2082(SO\u2084)\u2083", "NH4 Cl": "NH\u2084Cl", "NH4 SO4": "(NH\u2084)\u2082SO\u2084", "NH4 I": "NH\u2084I", "Na Cl": "NaCl", "Na SO4": "Na\u2082SO\u2084", "Na CO3": "Na\u2082CO\u2083", "Na I": "NaI", "Zn Cl": "ZnCl\u2082", "Zn SO4": "ZnSO\u2084", "Zn I": "ZnI\u2082", "K Cl": "KCl", "K SO4": "K\u2082SO\u2084", "K CO3": "K\u2082CO\u2083", "K I": "KI", "K NO3": "KNO\u2083", "Na NO3": "NaNO\u2083", "Ag NO3": "AgNO\u2083", "Ba NO3": "Ba(NO\u2083)\u2082", "Ca NO3": "Ca(NO\u2083)\u2082", "Cu NO3": "Cu(NO\u2083)\u2082", "Fe NO3": "Fe(NO\u2083)\u2083", "NH4 NO3": "NH\u2084NO\u2083", "Zn NO3": "Zn(NO\u2083)\u2082" };
+  Object.assign(SALT, {
+    "Mg Cl": "MgCl\u2082",
+    "Mg SO4": "MgSO\u2084",
+    "Mg NO3": "Mg(NO\u2083)\u2082",
+    "Al Cl": "AlCl\u2083",
+    "Al SO4": "Al\u2082(SO\u2084)\u2083",
+    "Al NO3": "Al(NO\u2083)\u2083",
+    "Pb NO3": "Pb(NO\u2083)\u2082",
+    "K S": "K\u2082S",
+    "Na S": "Na\u2082S",
+    "K SO3": "K\u2082SO\u2083",
+    "Na SO3": "Na\u2082SO\u2083",
+    "K HCO3": "KHCO\u2083",
+    "Na HCO3": "NaHCO\u2083",
+    "K SCN": "KSCN",
+    "Na SCN": "NaSCN",
+    "NH4 SCN": "NH\u2084SCN",
+    "K PO4": "K\u2083PO\u2084",
+    "Na PO4": "Na\u2083PO\u2084"
+  });
+  Object.assign(DIS, { "Ag\u2082CO\u2083": ["Ag", "Ag\u2082CO\u2083+2H\u207A \u2192 2Ag\u207A+H\u2082O+CO\u2082\u2191"], "CaSO\u2083": ["Ca", "CaSO\u2083+2H\u207A \u2192 Ca\xB2\u207A+H\u2082O+SO\u2082\u2191"], "BaSO\u2083": ["Ba", "BaSO\u2083+2H\u207A \u2192 Ba\xB2\u207A+H\u2082O+SO\u2082\u2191"], "Ca(OH)\u2082": ["Ca", "Ca(OH)\u2082+2H\u207A \u2192 Ca\xB2\u207A+2H\u2082O"], "Ca\u2083(PO\u2084)\u2082": ["Ca", "Ca\u2083(PO\u2084)\u2082+4H\u207A \u2192 3Ca\xB2\u207A+2H\u2082PO\u2084\u207B"], "Cu\u2082(OH)\u2082CO\u2083": ["Cu", "Cu\u2082(OH)\u2082CO\u2083+4H\u207A \u2192 2Cu\xB2\u207A+CO\u2082\u2191+3H\u2082O"], "FeS": ["Fe2", "FeS+2H\u207A \u2192 Fe\xB2\u207A+H\u2082S\u2191"], "FeCO\u2083": ["Fe2", "FeCO\u2083+2H\u207A \u2192 Fe\xB2\u207A+H\u2082O+CO\u2082\u2191"] });
+  Object.assign(SALT, { "Na AlO2": "NaAlO\u2082", "K AlO2": "KAlO\u2082", "Na ZnO2": "Na\u2082ZnO\u2082", "K ZnO2": "K\u2082ZnO\u2082", "Na HPO4": "Na\u2082HPO\u2084", "K HPO4": "K\u2082HPO\u2084", "Fe2 SO4": "FeSO\u2084" });
+  const isAnion = /* @__PURE__ */ __name((k) => ["AlO2", "ZnO2", "HPO4", "SiO3", "Br", "CrO4", "Cr2O7", "HSO3", "ClO", "NO2i", "OH", "Cl", "SO4", "CO3", "I", "NO3", "S", "SO3", "HCO3", "SCN", "PO4"].includes(k), "isAnion");
+  const text = /* @__PURE__ */ __name((e) => [e.d && `\u4F24\u5BB3 ${e.d}`, e.s && `\u62A4\u76FE ${e.s}`, e.h && `\u6CBB\u7597 ${e.h}`, e.b && `\u707C\u70E7 ${e.b}`, e.p && `\u4E2D\u6BD2 ${e.p}`, e.r && `\u6301\u7EED\u56DE\u590D ${e.r} \u56DE\u5408`, e.q && "\u593A\u724C 1"].filter(Boolean).join("\uFF0C"), "text");
+  Object.assign(C, {
+    Br: ["Br\u207B", "\u6EB4\u79BB\u5B50", 15, "\u9634"],
+    Cr2O7: ["Cr\u2082O\u2087\xB2\u207B", "\u91CD\u94EC\u9178\u6839", 25, "\u9634"],
+    CrO4: ["CrO\u2084\xB2\u207B", "\u94EC\u9178\u6839", 52, "\u9634"],
+    SiO3: ["SiO\u2083\xB2\u207B", "\u7845\u9178\u6839", 195, "\u9634"],
+    Fem: ["Fe", "\u94C1", 18, "\u5355\u8D28"],
+    Cum: ["Cu", "\u94DC", 22, "\u5355\u8D28"],
+    Alm: ["Al", "\u94DD", 200, "\u5355\u8D28"],
+    Mgm: ["Mg", "\u9541", 150, "\u5355\u8D28"],
+    Cm: ["C", "\u78B3", 0, "\u5355\u8D28"],
+    Sm: ["S", "\u786B", 55, "\u5355\u8D28"],
+    H2g: ["H\u2082", "\u6C22\u6C14", 200, "\u6C14\u4F53"],
+    O2g: ["O\u2082", "\u6C27\u6C14", 190, "\u6C14\u4F53"],
+    Cl2g: ["Cl\u2082", "\u6C2F\u6C14", 80, "\u6C14\u4F53"],
+    SO2g: ["SO\u2082", "\u4E8C\u6C27\u5316\u786B", 60, "\u6C14\u4F53"],
+    NH3g: ["NH\u2083", "\u6C28\u6C14", 230, "\u6C14\u4F53"],
+    N2g: ["N\u2082", "\u6C2E\u6C14", 215, "\u6C14\u4F53"],
+    NO2g: ["NO\u2082", "\u4E8C\u6C27\u5316\u6C2E", 20, "\u6C14\u4F53"],
+    CuO: ["CuO", "\u6C27\u5316\u94DC", 210, "\u5316\u5408\u7269"],
+    Fe2O3: ["Fe\u2082O\u2083", "\u6C27\u5316\u94C1", 8, "\u5316\u5408\u7269"],
+    Al2O3: ["Al\u2082O\u2083", "\u6C27\u5316\u94DD", 220, "\u5316\u5408\u7269"],
+    SiO2: ["SiO\u2082", "\u4E8C\u6C27\u5316\u7845", 180, "\u5316\u5408\u7269"],
+    Na2O2: ["Na\u2082O\u2082", "\u8FC7\u6C27\u5316\u94A0", 50, "\u5316\u5408\u7269"],
+    CaCO3s: ["CaCO\u2083", "\u77F3\u7070\u77F3", 35, "\u5316\u5408\u7269"],
+    H2O2: ["H\u2082O\u2082", "\u53CC\u6C27\u6C34", 325, "\u5316\u5408\u7269"],
+    NH3w: ["NH\u2083\xB7H\u2082O", "\u6C28\u6C34", 240, "\u5316\u5408\u7269"],
+    Na2SiO3: ["Na\u2082SiO\u2083", "\u7845\u9178\u94A0", 195, "\u5316\u5408\u7269"],
+    dHNO3: ["\u7A00HNO\u2083", "\u7A00\u785D\u9178", 45, "\u5316\u5408\u7269"],
+    cHNO3: ["\u6D53HNO\u2083", "\u6D53\u785D\u9178", 30, "\u5316\u5408\u7269"],
+    cH2SO4: ["\u6D53H\u2082SO\u2084", "\u6D53\u786B\u9178", 40, "\u5316\u5408\u7269"],
+    HT: ["\u0394", "\u52A0\u70ED", 20, "\u6761\u4EF6"],
+    IG: ["\u71C3", "\u70B9\u71C3", 10, "\u6761\u4EF6"],
+    HI: ["\u21C8", "\u9AD8\u6E29", 0, "\u6761\u4EF6"],
+    CAT: ["cat", "\u50AC\u5316\u5242", 280, "\u6761\u4EF6"],
+    LT: ["h\u03BD", "\u5149\u7167", 55, "\u6761\u4EF6"],
+    EL: ["\u26A1", "\u901A\u7535", 215, "\u6761\u4EF6"],
+    ICE: ["\u2744", "\u51B0\u6D74", 195, "\u6761\u4EF6"]
+  });
+  C.EV = ["\u2668", "\u84B8\u53D1", 15, "\u64CD\u4F5C"];
+  RARE.push("HI", "EL", "cHNO3", "cH2SO4", "Na2O2");
+  const CARD = {
+    Fem: "*Fe",
+    Cum: "*Cu",
+    Alm: "*Al",
+    Mgm: "*Mg",
+    Cm: "*C",
+    Sm: "*S",
+    Na: "*Na",
+    Zn: "*Zn",
+    H2g: "^H\u2082",
+    O2g: "^O\u2082",
+    Cl2g: "^Cl\u2082",
+    CO2: "^CO\u2082",
+    SO2g: "^SO\u2082",
+    NH3g: "^NH\u2083",
+    N2g: "^N\u2082",
+    NO2g: "^NO\u2082",
+    CuO: "*CuO",
+    Fe2O3: "*Fe\u2082O\u2083",
+    Al2O3: "*Al\u2082O\u2083",
+    SiO2: "*SiO\u2082",
+    Na2O2: "*Na\u2082O\u2082",
+    CaCO3s: "*CaCO\u2083",
+    H2O2: "H2O2",
+    NH3w: "NH3w",
+    Na2SiO3: "Na Na SiO3",
+    dHNO3: "H NO3",
+    cHNO3: "cHNO3",
+    cH2SO4: "cH2SO4"
+  };
+  Object.entries(COMP).forEach(([k, v]) => CARD[k] = v.join(" "));
+  const CONDS = ["HT", "IG", "HI", "CAT", "LT", "EL", "ICE"];
+  const RX = [];
+  const R = /* @__PURE__ */ __name((n, c, g, eq, e, fx, see, x) => RX.push({ n: n.split(" ").filter(Boolean), c, g: g.split(" ").filter(Boolean), eq, e, fx, see, x }), "R");
+  R("*Na", "", "Na OH ^H\u2082", "2Na+2H\u2082O \u2192 2Na\u207A+2OH\u207B+H\u2082\u2191", { d: 6 }, "boom", "\u94A0\u6D6E\u5728\u6C34\u9762\u7194\u6210\u5C0F\u7403\uFF0C\u5636\u5636\u6E38\u52A8");
+  R("*Na\u2082O\u2082 ^CO\u2082", "", "Na CO3 ^O\u2082", "2Na\u2082O\u2082+2CO\u2082 \u2192 4Na\u207A+2CO\u2083\xB2\u207B+O\u2082", { d: 6, h: 6 }, "flash", "\u6DE1\u9EC4\u8272\u56FA\u4F53\u53D8\u767D\uFF0C\u653E\u51FA\u6C27\u6C14");
+  R("*Na\u2082O\u2082", "", "Na OH ^O\u2082", "2Na\u2082O\u2082+2H\u2082O \u2192 4Na\u207A+4OH\u207B+O\u2082\u2191", { d: 5, h: 5 }, "bubble", "\u5267\u70C8\u653E\u70ED\uFF0C\u6C14\u6CE1\u6D8C\u51FA");
+  R("^Cl\u2082 OH", "", "Cl ClO", "Cl\u2082+2OH\u207B \u2192 Cl\u207B+ClO\u207B+H\u2082O", { s: 7 }, "water", "\u9EC4\u7EFF\u8272\u892A\u53BB");
+  R("^Cl\u2082 I", "", "Cl I2", "Cl\u2082+2I\u207B \u2192 2Cl\u207B+I\u2082", { d: 8, p: 2 }, "fire", "\u6EB6\u6DB2\u53D8\u68D5\u9EC4");
+  R("^Cl\u2082 Fe2", "", "Cl Fe", "2Fe\xB2\u207A+Cl\u2082 \u2192 2Fe\xB3\u207A+2Cl\u207B", { d: 8 }, "flash", "\u6D45\u7EFF\u53D8\u68D5\u9EC4");
+  R("^Cl\u2082 Br", "", "Cl Br2", "Cl\u2082+2Br\u207B \u2192 2Cl\u207B+Br\u2082", { d: 7, b: 1 }, "fire", "\u6EB6\u6DB2\u53D8\u6A59\u8272");
+  R("^Cl\u2082 *Fe", "HT", "Fe Cl", "2Fe+3Cl\u2082 \u2014\u0394\u2192 2Fe\xB3\u207A+6Cl\u207B", { d: 13 }, "fire", "\u68D5\u8910\u8272\u6D53\u70DF");
+  R("^Cl\u2082 *Cu", "IG", "Cu Cl", "Cu+Cl\u2082 \u2014\u0394\u2192 Cu\xB2\u207A+2Cl\u207B", { d: 11 }, "fire", "\u68D5\u9EC4\u8272\u7684\u70DF");
+  R("^H\u2082 ^Cl\u2082", "IG", "H Cl", "H\u2082+Cl\u2082 \u2014\u0394\u2192 2H\u207A+2Cl\u207B", { d: 10 }, "boom", "\u82CD\u767D\u8272\u706B\u7130");
+  R("^H\u2082 ^Cl\u2082", "LT", "H Cl", "H\u2082+Cl\u2082 \u2014h\u03BD\u2192 2H\u207A+2Cl\u207B", { d: 14 }, "boom", "\u5F3A\u5149\u7167\u5C04\uFF0C\u731B\u70C8\u7206\u70B8");
+  R("^Cl\u2082", "LT", "H Cl ^O\u2082", "2Cl\u2082+2H\u2082O \u2014h\u03BD\u2192 4H\u207A+4Cl\u207B+O\u2082\u2191", { d: 5 }, "flash", "\u6C2F\u6C34\u89C1\u5149\u653E\u51FA\u6C27\u6C14");
+  R("*AgCl", "LT", "*Ag ^Cl\u2082", "2AgCl \u2014h\u03BD\u2192 2Ag+Cl\u2082\u2191", { d: 6 }, "flash", "\u767D\u8272\u6C89\u6DC0\u89C1\u5149\u53D8\u7070\u9ED1");
+  R("*Fe Fe", "", "Fe2 Fe2 Fe2", "Fe+2Fe\xB3\u207A \u2192 3Fe\xB2\u207A", { s: 8 }, "water", "\u68D5\u9EC4\u8272\u53D8\u6D45\u7EFF");
+  R("*Cu Fe Fe", "", "Cu Fe2 Fe2", "Cu+2Fe\xB3\u207A \u2192 Cu\xB2\u207A+2Fe\xB2\u207A", { d: 7 }, "water", "\u94DC\u6EB6\u89E3\uFF0C\u6EB6\u6DB2\u53D8\u84DD\u7EFF");
+  R("*Fe Cu", "", "Fe2 *Cu", "Fe+Cu\xB2\u207A \u2192 Fe\xB2\u207A+Cu", { d: 6, s: 5 }, "flash", "\u94C1\u8868\u9762\u6790\u51FA\u7EA2\u8272\u7684\u94DC");
+  R("*Fe H H", "", "Fe2 ^H\u2082", "Fe+2H\u207A \u2192 Fe\xB2\u207A+H\u2082\u2191", { d: 7 }, "bubble", "\u94C1\u5C51\u5192\u6CE1\uFF0C\u6EB6\u6DB2\u6D45\u7EFF");
+  R("*Cu Ag Ag", "", "Cu *Ag *Ag", "Cu+2Ag\u207A \u2192 Cu\xB2\u207A+2Ag", { d: 11 }, "crystal", "\u94F6\u767D\u8272\u6676\u4F53\u957F\u6210\u201C\u94F6\u6811\u201D");
+  R("*Fe ^O\u2082", "IG", "*Fe\u2083O\u2084", "3Fe+2O\u2082 \u2014\u0394\u2192 Fe\u2083O\u2084", { d: 11 }, "fire", "\u706B\u661F\u56DB\u5C04");
+  R("*Cu ^O\u2082", "HT", "*CuO", "2Cu+O\u2082 \u2014\u0394\u2192 2CuO", { s: 6 }, "fire", "\u7EA2\u8272\u53D8\u9ED1\u8272");
+  R("*CuO ^H\u2082", "HT", "*Cu", "CuO+H\u2082 \u2014\u0394\u2192 Cu+H\u2082O", { d: 7, s: 4 }, "fire", "\u9ED1\u8272\u53D8\u7EA2\u8272");
+  R("*CuO H H", "", "Cu", "CuO+2H\u207A \u2192 Cu\xB2\u207A+H\u2082O", { h: 6 }, "water", "\u9ED1\u8272\u56FA\u4F53\u6EB6\u89E3\uFF0C\u6EB6\u6DB2\u53D8\u84DD");
+  R("*Fe\u2082O\u2083 H H H H H H", "", "Fe Fe", "Fe\u2082O\u2083+6H\u207A \u2192 2Fe\xB3\u207A+3H\u2082O", { d: 8 }, "water", "\u7EA2\u68D5\u8272\u56FA\u4F53\u6EB6\u89E3");
+  R("^SO\u2082 OH OH", "", "SO3", "SO\u2082+2OH\u207B \u2192 SO\u2083\xB2\u207B+H\u2082O", { s: 10 }, "water", "\u6C14\u4F53\u88AB\u5B8C\u5168\u5438\u6536", 0);
+  R("^SO\u2082 OH", "", "HSO3", "SO\u2082+OH\u207B \u2192 HSO\u2083\u207B", { s: 6, h: 4 }, "water", "SO\u2082 \u8FC7\u91CF\uFF0C\u751F\u6210\u9178\u5F0F\u76D0");
+  R("*S ^O\u2082", "IG", "^SO\u2082", "S+O\u2082 \u2014\u0394\u2192 SO\u2082", { d: 6, p: 2 }, "fire", "\u84DD\u7D2B\u8272\u706B\u7130");
+  R("^SO\u2082 ^O\u2082", "CAT", "H H SO4", "2SO\u2082+O\u2082+2H\u2082O \u2014cat\u2192 4H\u207A+2SO\u2084\xB2\u207B", { d: 10 }, "gas", "\u63A5\u89E6\u6CD5\u5236\u786B\u9178");
+  R("^SO\u2082 ^H\u2082S", "", "*S", "SO\u2082+2H\u2082S \u2192 3S\u2193+2H\u2082O", { d: 9 }, "crystal", "\u74F6\u58C1\u51FA\u73B0\u6DE1\u9EC4\u8272\u56FA\u4F53");
+  R("^SO\u2082 ^Cl\u2082", "", "H H H H SO4 Cl Cl", "SO\u2082+Cl\u2082+2H\u2082O \u2192 4H\u207A+SO\u2084\xB2\u207B+2Cl\u207B", { h: 6, s: 4 }, "water", "\u6F02\u767D\u6027\u4E00\u8D77\u6D88\u5931\u4E86");
+  R("*Cu cH2SO4", "HT", "Cu SO4 ^SO\u2082", "Cu+2H\u2082SO\u2084 \u2014\u0394\u2192 Cu\xB2\u207A+SO\u2084\xB2\u207B+SO\u2082\u2191+2H\u2082O", { d: 12, p: 2 }, "gas", "\u523A\u6FC0\u6027\u6C14\u4F53\u5192\u51FA");
+  R("*C cH2SO4", "HT", "^CO\u2082 ^SO\u2082", "C+2H\u2082SO\u2084 \u2014\u0394\u2192 CO\u2082\u2191+2SO\u2082\u2191+2H\u2082O", { d: 12, p: 2 }, "gas", "\u9ED1\u8272\u56FA\u4F53\u6D88\u5931\uFF0C\u4E24\u79CD\u6C14\u4F53");
+  R("*Fe cH2SO4", "HT", "Fe SO4 ^SO\u2082", "2Fe+6H\u2082SO\u2084 \u2014\u0394\u2192 2Fe\xB3\u207A+3SO\u2084\xB2\u207B+3SO\u2082\u2191+6H\u2082O", { d: 12, p: 2 }, "gas", "\u52A0\u70ED\u540E\u949D\u5316\u819C\u88AB\u7834\u574F");
+  R("*Fe cH2SO4", "", "*\u949D\u5316Fe cH2SO4", "", { s: 12 }, "crystal", "\u51B7\u7684\u6D53\u786B\u9178\u4F7F\u94C1\u949D\u5316\uFF0C\u8868\u9762\u751F\u6210\u81F4\u5BC6\u6C27\u5316\u819C");
+  R("*Al cH2SO4", "", "*\u949D\u5316Al cH2SO4", "", { s: 12 }, "crystal", "\u51B7\u7684\u6D53\u786B\u9178\u4F7F\u94DD\u949D\u5316");
+  R("*Cu cHNO3", "", "Cu NO3 NO3 ^NO\u2082 ^NO\u2082", "Cu+4HNO\u2083 \u2192 Cu\xB2\u207A+2NO\u2083\u207B+2NO\u2082\u2191+2H\u2082O", { d: 12 }, "gas", "\u7EA2\u68D5\u8272\u6C14\u4F53\u51B2\u51FA");
+  R("*Cu H H NO3", "", "Cu ^NO", "3Cu+8H\u207A+2NO\u2083\u207B \u2192 3Cu\xB2\u207A+2NO\u2191+4H\u2082O", { d: 9 }, "bubble", "\u65E0\u8272\u6C14\u6CE1\uFF0C\u9047\u7A7A\u6C14\u53D8\u7EA2\u68D5");
+  R("*Fe H H NO3", "", "Fe ^NO", "Fe+4H\u207A+NO\u2083\u207B \u2192 Fe\xB3\u207A+NO\u2191+2H\u2082O", { d: 9 }, "bubble", "\u7A00\u785D\u9178\u8DB3\u91CF\uFF0C\u94C1\u53D8\u6210 +3 \u4EF7", 0);
+  R("*Fe H H NO3", "", "Fe2 ^NO", "3Fe+8H\u207A+2NO\u2083\u207B \u2192 3Fe\xB2\u207A+2NO\u2191+4H\u2082O", { d: 8, s: 4 }, "bubble", "\u94C1\u8FC7\u91CF\uFF0C\u53EA\u80FD\u5230 +2 \u4EF7", 1);
+  R("*Fe cHNO3", "HT", "Fe NO3 NO3 NO3 ^NO\u2082 ^NO\u2082 ^NO\u2082", "Fe+6HNO\u2083 \u2014\u0394\u2192 Fe\xB3\u207A+3NO\u2083\u207B+3NO\u2082\u2191+3H\u2082O", { d: 13 }, "gas", "\u52A0\u70ED\u540E\u949D\u5316\u819C\u88AB\u7834\u574F");
+  R("*Fe cHNO3", "", "*\u949D\u5316Fe cHNO3", "", { s: 12 }, "crystal", "\u51B7\u7684\u6D53\u785D\u9178\u4F7F\u94C1\u949D\u5316");
+  R("*Al cHNO3", "", "*\u949D\u5316Al cHNO3", "", { s: 12 }, "crystal", "\u51B7\u7684\u6D53\u785D\u9178\u4F7F\u94DD\u949D\u5316");
+  R("*C cHNO3", "HT", "^CO\u2082 ^NO\u2082", "C+4HNO\u2083 \u2014\u0394\u2192 CO\u2082\u2191+4NO\u2082\u2191+2H\u2082O", { d: 12, p: 2 }, "gas", "\u7EA2\u68D5\u8272\u6C14\u4F53");
+  R("^N\u2082 ^H\u2082", "CAT", "^NH\u2083", "N\u2082+3H\u2082 \u21CC 2NH\u2083", { s: 8, d: 4 }, "gas", "\u9AD8\u6E29\u9AD8\u538B\u50AC\u5316\uFF0C\u53EF\u9006\u53CD\u5E94\u53EA\u6709\u90E8\u5206\u8F6C\u5316");
+  R("^NH\u2083 ^O\u2082", "CAT", "^NO", "4NH\u2083+5O\u2082 \u2014cat\u2192 4NO+6H\u2082O", { d: 8 }, "fire", "\u94C2\u4E1D\u4FDD\u6301\u7EA2\u70ED");
+  R("^NO ^O\u2082", "", "^NO\u2082", "2NO+O\u2082 \u2192 2NO\u2082", { d: 5, p: 1 }, "gas", "\u65E0\u8272\u6C14\u4F53\u7ACB\u523B\u53D8\u7EA2\u68D5");
+  R("^NO\u2082 OH OH", "", "NO3 NO2i", "2NO\u2082+2OH\u207B \u2192 NO\u2083\u207B+NO\u2082\u207B+H\u2082O", { s: 8 }, "water", "\u7EA2\u68D5\u8272\u88AB\u5438\u6536");
+  R("^NH\u2083 H", "", "NH4", "NH\u2083+H\u207A \u2192 NH\u2084\u207A", { s: 5 }, "water", "\u6C14\u4F53\u88AB\u9178\u5438\u6536");
+  R("^NH\u2083 ^HCl", "", "NH4 Cl", "NH\u2083+HCl \u2192 NH\u2084\u207A+Cl\u207B", { d: 6 }, "gas", "\u767D\u70DF");
+  R("NH4 OH", "HT", "^NH\u2083", "NH\u2084\u207A+OH\u207B \u2014\u0394\u2192 NH\u2083\u2191+H\u2082O", { d: 6, p: 2 }, "gas", "\u523A\u6FC0\u6027\u6C14\u5473\uFF0C\u6E7F\u7EA2\u77F3\u854A\u8BD5\u7EB8\u53D8\u84DD");
+  R("*Al H H H", "", "Al ^H\u2082", "2Al+6H\u207A \u2192 2Al\xB3\u207A+3H\u2082\u2191", { d: 8 }, "bubble", "\u94DD\u7247\u5FEB\u901F\u5192\u6CE1");
+  R("*Al OH", "", "AlO2 ^H\u2082", "2Al+2OH\u207B+2H\u2082O \u2192 2AlO\u2082\u207B+3H\u2082\u2191", { d: 9 }, "bubble", "\u94DD\u4E5F\u80FD\u6EB6\u4E8E\u5F3A\u78B1");
+  R("*Al *Fe\u2082O\u2083", "HI", "*Al\u2082O\u2083 *Fe", "2Al+Fe\u2082O\u2083 \u2014\u0394\u2192 Al\u2082O\u2083+2Fe", { d: 20, b: 2 }, "thermite", "\u94DD\u70ED\u53CD\u5E94\uFF01\u767D\u70BD\u7684\u94C1\u6C34\u6D41\u4E0B");
+  R("*Al *CuO", "HI", "*Al\u2082O\u2083 *Cu", "2Al+3CuO \u2014\u0394\u2192 Al\u2082O\u2083+3Cu", { d: 18, b: 2 }, "thermite", "\u94DD\u70ED\u53CD\u5E94");
+  R("*Al\u2082O\u2083 OH OH", "", "AlO2 AlO2", "Al\u2082O\u2083+2OH\u207B \u2192 2AlO\u2082\u207B+H\u2082O", { h: 6 }, "water", "\u4E24\u6027\u6C27\u5316\u7269\u6EB6\u4E8E\u78B1");
+  R("*Al\u2082O\u2083 H H H H H H", "", "Al Al", "Al\u2082O\u2083+6H\u207A \u2192 2Al\xB3\u207A+3H\u2082O", { h: 6 }, "water", "\u4E24\u6027\u6C27\u5316\u7269\u6EB6\u4E8E\u9178");
+  R("*Mg H H", "", "Mg ^H\u2082", "Mg+2H\u207A \u2192 Mg\xB2\u207A+H\u2082\u2191", { d: 9 }, "bubble", "\u9541\u6761\u5267\u70C8\u5192\u6CE1");
+  R("*Mg ^O\u2082", "IG", "*MgO", "2Mg+O\u2082 \u2014\u0394\u2192 2MgO", { d: 12, b: 1 }, "flash", "\u8000\u773C\u767D\u5149");
+  R("*Mg ^CO\u2082", "IG", "*MgO *C", "2Mg+CO\u2082 \u2014\u0394\u2192 2MgO+C", { d: 13 }, "thermite", "\u9541\u5728\u4E8C\u6C27\u5316\u78B3\u91CC\u7EE7\u7EED\u71C3\u70E7\uFF01");
+  R("*Mg *SiO\u2082", "HI", "*MgO *Si", "2Mg+SiO\u2082 \u2014\u0394\u2192 2MgO+Si", { d: 10, s: 6 }, "thermite", "\u7F6E\u6362\u51FA\u7070\u9ED1\u8272\u7684\u7845");
+  R("*C ^O\u2082", "IG", "^CO\u2082", "C+O\u2082 \u2014\u0394\u2192 CO\u2082", { d: 7, b: 2 }, "fire", "\u6728\u70AD\u53D1\u7EA2\u5149");
+  R("*C ^CO\u2082", "HI", "^CO ^CO", "C+CO\u2082 \u2014\u0394\u2192 2CO", { d: 6, p: 2 }, "fire", "\u5438\u70ED\u53CD\u5E94");
+  R("*CuO *C", "HI", "*Cu ^CO\u2082", "2CuO+C \u2014\u0394\u2192 2Cu+CO\u2082\u2191", { d: 9 }, "fire", "\u9ED1\u8272\u7C89\u672B\u91CC\u95EA\u51FA\u7EA2\u94DC");
+  R("*Fe\u2082O\u2083 ^CO", "HI", "*Fe ^CO\u2082", "Fe\u2082O\u2083+3CO \u2014\u0394\u2192 2Fe+3CO\u2082", { d: 11 }, "fire", "\u9AD8\u7089\u70BC\u94C1");
+  R("*SiO\u2082 OH OH", "", "SiO3", "SiO\u2082+2OH\u207B \u2192 SiO\u2083\xB2\u207B+H\u2082O", { s: 8 }, "water", "\u73BB\u7483\u88AB\u5F3A\u78B1\u8150\u8680");
+  R("*SiO\u2082 *C", "HI", "*Si ^CO", "SiO\u2082+2C \u2014\u0394\u2192 Si+2CO\u2191", { d: 10 }, "thermite", "\u5236\u5F97\u7C97\u7845");
+  R("SiO3 ^CO\u2082", "", "*H\u2082SiO\u2083 CO3", "SiO\u2083\xB2\u207B+CO\u2082+H\u2082O \u2192 H\u2082SiO\u2083\u2193+CO\u2083\xB2\u207B", { s: 9 }, "crystal", "\u767D\u8272\u80F6\u72B6\u6C89\u6DC0\uFF1A\u78B3\u9178\u9178\u6027\u5F3A\u4E8E\u7845\u9178");
+  R("SiO3 H H", "", "*H\u2082SiO\u2083", "SiO\u2083\xB2\u207B+2H\u207A \u2192 H\u2082SiO\u2083\u2193", { s: 9 }, "crystal", "\u767D\u8272\u80F6\u72B6\u6C89\u6DC0");
+  R("^H\u2082 ^O\u2082", "IG", "", "2H\u2082+O\u2082 \u2014\u0394\u2192 2H\u2082O", { d: 12 }, "boom", "\u7206\u9E23\uFF01");
+  R("^CO ^O\u2082", "IG", "^CO\u2082", "2CO+O\u2082 \u2014\u0394\u2192 2CO\u2082", { d: 10 }, "fire", "\u84DD\u8272\u706B\u7130");
+  R("H2O2", "CAT", "^O\u2082", "2H\u2082O\u2082 \u2014cat\u2192 2H\u2082O+O\u2082\u2191", { h: 6 }, "bubble", "\u6CE1\u6CAB\u55B7\u6D8C");
+  R("H2O2 Fe2 H H", "", "Fe", "2Fe\xB2\u207A+H\u2082O\u2082+2H\u207A \u2192 2Fe\xB3\u207A+2H\u2082O", { d: 9 }, "flash", "\u6D45\u7EFF\u53D8\u68D5\u9EC4");
+  R("*CaCO\u2083", "HI", "*CaO ^CO\u2082", "CaCO\u2083 \u2014\u0394\u2192 CaO+CO\u2082\u2191", { s: 8 }, "fire", "\u7145\u70E7\u77F3\u7070\u77F3");
+  R("*CaO", "", "Ca OH OH", "CaO+H\u2082O \u2192 Ca\xB2\u207A+2OH\u207B", { d: 6, h: 3 }, "boom", "\u751F\u77F3\u7070\u9047\u6C34\u653E\u51FA\u5927\u91CF\u70ED");
+  R("*CaCO\u2083 H H", "", "Ca ^CO\u2082", "CaCO\u2083+2H\u207A \u2192 Ca\xB2\u207A+H\u2082O+CO\u2082\u2191", { d: 6 }, "bubble", "\u6C89\u6DC0\u6EB6\u89E3\u5192\u6CE1");
+  R("*Zn Cu", "", "Zn *Cu", "Zn+Cu\xB2\u207A \u2192 Zn\xB2\u207A+Cu", { d: 7, s: 6 }, "flash", "\u950C\u8868\u9762\u6790\u51FA\u94DC");
+  R("*Zn *Cu H H", "", "Zn *Cu ^H\u2082", "Zn+2H\u207A \u2192 Zn\xB2\u207A+H\u2082\u2191", { d: 12 }, "elec", "\u6784\u6210\u539F\u7535\u6C60\uFF1A\u94DC\u6781\u5192\u6CE1\uFF0C\u53CD\u5E94\u660E\u663E\u52A0\u5FEB");
+  R("*Zn H H", "", "Zn ^H\u2082", "Zn+2H\u207A \u2192 Zn\xB2\u207A+H\u2082\u2191", { d: 8 }, "bubble", "\u950C\u7C92\u5192\u6CE1");
+  R("*Zn Ag Ag", "", "Zn *Ag *Ag", "Zn+2Ag\u207A \u2192 Zn\xB2\u207A+2Ag", { d: 10 }, "crystal", "\u6790\u51FA\u94F6");
+  R("Cu Cl Cl", "EL", "*Cu ^Cl\u2082", "Cu\xB2\u207A+2Cl\u207B \u2014\u0394\u2192 Cu+Cl\u2082\u2191", { d: 11 }, "elec", "\u9634\u6781\u6790\u94DC\uFF0C\u9633\u6781\u653E\u6C2F\u6C14");
+  R("Na Cl Cl", "EL", "Na OH OH ^H\u2082 ^Cl\u2082", "2Cl\u207B+2H\u2082O \u2014\u0394\u2192 2OH\u207B+H\u2082\u2191+Cl\u2082\u2191", { d: 10, s: 4 }, "elec", "\u4E24\u6781\u90FD\u5192\u6CE1\uFF1B\u6CA1\u6709\u9694\u819C\u65F6 Cl\u2082 \u4F1A\u88AB NaOH \u5438\u6536");
+  R("Cu Cu SO4", "EL", "*Cu *Cu ^O\u2082 H H H H SO4", "2Cu\xB2\u207A+2H\u2082O \u2014\u0394\u2192 2Cu+O\u2082\u2191+4H\u207A", { d: 9 }, "elec", "\u9634\u6781\u6790\u94DC\uFF0C\u9633\u6781\u653E\u6C27");
+  R("Ag Ag Ag Ag", "EL", "*Ag *Ag *Ag *Ag ^O\u2082 H H H H", "4Ag\u207A+2H\u2082O \u2014\u0394\u2192 4Ag+O\u2082\u2191+4H\u207A", { d: 14 }, "elec", "\u7535\u89E3\u6790\u94F6");
+  R("*Al\u2082O\u2083", "EL", "*Al *Al ^O\u2082", "2Al\u2082O\u2083 \u2014\u0394\u2192 4Al+3O\u2082\u2191", { d: 8, s: 8 }, "elec", "\u7194\u878D\u7535\u89E3\u51B6\u70BC\u94DD");
+  R("^CO\u2082 *Ca(OH)\u2082", "", "Ca HCO3 HCO3", "Ca(OH)\u2082+2CO\u2082 \u2192 Ca\xB2\u207A+2HCO\u2083\u207B", { h: 8 }, "bubble", "CO\u2082 \u8FC7\u91CF\uFF0C\u77F3\u7070\u6C34\u4E0D\u6D51\u6D4A", 1);
+  R("^CO\u2082 *Ca(OH)\u2082", "", "*CaCO\u2083", "Ca(OH)\u2082+CO\u2082 \u2192 CaCO\u2083\u2193+H\u2082O", { s: 10 }, "crystal", "\u77F3\u7070\u6C34\u53D8\u6D51\u6D4A", 0);
+  R("^CO\u2082 OH", "", "HCO3", "CO\u2082+OH\u207B \u2192 HCO\u2083\u207B", { h: 5, s: 3 }, "bubble", "CO\u2082 \u8FC7\u91CF\uFF0C\u751F\u6210\u78B3\u9178\u6C22\u76D0", 1);
+  R("^CO\u2082 OH OH", "", "CO3", "CO\u2082+2OH\u207B \u2192 CO\u2083\xB2\u207B+H\u2082O", { s: 7, r: 1 }, "bubble", "\u78B1\u8FC7\u91CF\uFF0C\u751F\u6210\u78B3\u9178\u76D0");
+  R("^CO\u2082 OH", "", "HCO3", "CO\u2082+OH\u207B \u2192 HCO\u2083\u207B", { s: 5 }, "bubble", "\u78B1\u4E0D\u8DB3\uFF0C\u53EA\u80FD\u751F\u6210\u78B3\u9178\u6C22\u76D0");
+  R("^CO\u2082 AlO2", "", "*Al(OH)\u2083 HCO3", "AlO\u2082\u207B+CO\u2082+2H\u2082O \u2192 Al(OH)\u2083\u2193+HCO\u2083\u207B", { s: 8 }, "crystal", "\u767D\u8272\u6C89\u6DC0\uFF0C\u901A\u8FC7\u91CF CO\u2082 \u4E5F\u4E0D\u6EB6\u89E3");
+  R("^CO\u2082 *CaCO\u2083", "", "Ca HCO3 HCO3", "CaCO\u2083+CO\u2082+H\u2082O \u2192 Ca\xB2\u207A+2HCO\u2083\u207B", { h: 8 }, "bubble", "\u6D51\u6D4A\u53D8\u6F84\u6E05");
+  R("^CO\u2082 CO3", "", "HCO3 HCO3", "CO\u2083\xB2\u207B+CO\u2082+H\u2082O \u2192 2HCO\u2083\u207B", { h: 5 }, "bubble", "\u78B3\u9178\u76D0\u8F6C\u4E3A\u78B3\u9178\u6C22\u76D0");
+  R("NH3w Al", "", "*Al(OH)\u2083 NH4 NH4 NH4", "Al\xB3\u207A+3NH\u2083\xB7H\u2082O \u2192 Al(OH)\u2083\u2193+3NH\u2084\u207A", { s: 9 }, "crystal", "\u6C28\u6C34\u518D\u591A\uFF0CAl(OH)\u2083 \u4E5F\u4E0D\u6EB6\u89E3");
+  R("NH3w Cu", "", "CuNH3 NH4", "Cu\xB2\u207A+4NH\u2083\xB7H\u2082O \u2192 [Cu(NH\u2083)\u2084]\xB2\u207A+4H\u2082O", { d: 10 }, "water", "\u8FC7\u91CF\u6C28\u6C34\uFF1A\u6C89\u6DC0\u6EB6\u89E3\u6210\u6DF1\u84DD\u8272", 1);
+  R("NH3w Cu", "", "*Cu(OH)\u2082 NH4 NH4", "Cu\xB2\u207A+2NH\u2083\xB7H\u2082O \u2192 Cu(OH)\u2082\u2193+2NH\u2084\u207A", { s: 6, d: 3 }, "crystal", "\u84DD\u8272\u6C89\u6DC0", 0);
+  R("NH3w Ag", "", "AgNH3", "Ag\u207A+2NH\u2083\xB7H\u2082O \u2192 [Ag(NH\u2083)\u2082]\u207A+2H\u2082O", { d: 7, s: 5 }, "water", "\u94F6\u6C28\u6EB6\u6DB2", 1);
+  R("NH3w H", "", "NH4", "NH\u2083\xB7H\u2082O+H\u207A \u2192 NH\u2084\u207A+H\u2082O", { h: 6 }, "water", "\u5F31\u78B1\u4E2D\u548C\u5F3A\u9178", 0);
+  R("Al OH OH OH OH", "", "AlO2", "Al\xB3\u207A+4OH\u207B \u2192 AlO\u2082\u207B+2H\u2082O", { d: 10 }, "water", "\u78B1\u8FC7\u91CF\uFF1A\u6C89\u6DC0\u751F\u6210\u540E\u53C8\u6EB6\u89E3");
+  R("AlO2 H H H H", "", "Al", "AlO\u2082\u207B+4H\u207A \u2192 Al\xB3\u207A+2H\u2082O", { d: 9 }, "water", "\u9178\u8FC7\u91CF\uFF1A\u6C89\u6DC0\u751F\u6210\u540E\u53C8\u6EB6\u89E3");
+  R("AlO2 H", "", "*Al(OH)\u2083", "AlO\u2082\u207B+H\u207A+H\u2082O \u2192 Al(OH)\u2083\u2193", { s: 8 }, "crystal", "\u767D\u8272\u80F6\u72B6\u6C89\u6DC0", 0);
+  R("Al OH", "", "AlO2", "Al\xB3\u207A+4OH\u207B \u2192 AlO\u2082\u207B+2H\u2082O", { d: 10 }, "water", "\u78B1\u8FC7\u91CF\uFF1A\u6C89\u6DC0\u751F\u6210\u540E\u53C8\u6EB6\u89E3", 1);
+  R("AlO2 H", "", "Al", "AlO\u2082\u207B+4H\u207A \u2192 Al\xB3\u207A+2H\u2082O", { d: 9 }, "water", "\u9178\u8FC7\u91CF\uFF1A\u6C89\u6DC0\u751F\u6210\u540E\u53C8\u6EB6\u89E3", 1);
+  R("*\u949D\u5316Fe cHNO3", "HT", "Fe NO3 NO3 NO3 ^NO\u2082 ^NO\u2082 ^NO\u2082", "Fe+6HNO\u2083 \u2014\u0394\u2192 Fe\xB3\u207A+3NO\u2083\u207B+3NO\u2082\u2191+3H\u2082O", { d: 13 }, "gas", "\u52A0\u70ED\u540E\u949D\u5316\u819C\u88AB\u7834\u574F");
+  R("*\u949D\u5316Fe cH2SO4", "HT", "Fe SO4 ^SO\u2082", "2Fe+6H\u2082SO\u2084 \u2014\u0394\u2192 2Fe\xB3\u207A+3SO\u2084\xB2\u207B+3SO\u2082\u2191+6H\u2082O", { d: 12, p: 2 }, "gas", "\u52A0\u70ED\u540E\u949D\u5316\u819C\u88AB\u7834\u574F");
+  R("Cr2O7 OH OH", "", "CrO4 CrO4", "Cr\u2082O\u2087\xB2\u207B+2OH\u207B \u21CC 2CrO\u2084\xB2\u207B+H\u2082O", { s: 8 }, "water", "\u5E73\u8861\u53F3\u79FB\uFF1A\u6A59\u8272\u53D8\u9EC4\u8272");
+  R("CrO4 CrO4 H H", "", "Cr2O7", "2CrO\u2084\xB2\u207B+2H\u207A \u21CC Cr\u2082O\u2087\xB2\u207B+H\u2082O", { d: 8 }, "fire", "\u5E73\u8861\u5DE6\u79FB\uFF1A\u9EC4\u8272\u53D8\u6A59\u8272");
+  R("Ba CrO4", "", "*BaCrO\u2084", "Ba\xB2\u207A+CrO\u2084\xB2\u207B \u2192 BaCrO\u2084\u2193", { d: 9 }, "crystal", "\u9EC4\u8272\u6C89\u6DC0");
+  [["AgCl", "I", "AgI", "Cl", "AgCl+I\u207B \u2192 AgI+Cl\u207B", "\u767D\u8272\u6C89\u6DC0\u53D8\u9EC4\u8272"], ["AgI Ag", "S", null, null], ["ZnS", "Cu", "CuS", "Zn", "ZnS+Cu\xB2\u207A \u2192 CuS+Zn\xB2\u207A", "\u767D\u8272\u6C89\u6DC0\u53D8\u9ED1\u8272"], ["FeS", "Cu", "CuS", "Fe2", "FeS+Cu\xB2\u207A \u2192 CuS+Fe\xB2\u207A", "\u6C89\u6DC0\u989C\u8272\u52A0\u6DF1"]].forEach(([a, x, b, y, eq, see]) => b && R("*" + a + " " + x, "", "*" + b + " " + y, eq, { d: 7 }, "crystal", "\u6C89\u6DC0\u8F6C\u5316\uFF1A" + see));
+  R("*AgCl S", "", "*Ag\u2082S Cl Cl", "2AgCl+S\xB2\u207B \u2192 Ag\u2082S+2Cl\u207B", { d: 8 }, "crystal", "\u6C89\u6DC0\u8F6C\u5316\u4E3A\u66F4\u96BE\u6EB6\u7684 Ag\u2082S");
+  R("*Mg(OH)\u2082 Fe Fe", "", "*Fe(OH)\u2083 *Fe(OH)\u2083 Mg Mg Mg", "3Mg(OH)\u2082+2Fe\xB3\u207A \u2192 2Fe(OH)\u2083+3Mg\xB2\u207A", { d: 8 }, "crystal", "\u6C89\u6DC0\u8F6C\u5316\uFF1A\u767D\u8272\u53D8\u7EA2\u8910\u8272");
+  R("*CaSO\u2084 CO3", "", "*CaCO\u2083 SO4", "CaSO\u2084+CO\u2083\xB2\u207B \u2192 CaCO\u2083+SO\u2084\xB2\u207B", { s: 8 }, "crystal", "\u9505\u57A2\u5904\u7406\u7684\u539F\u7406");
+  Object.assign(C, { ClO: ["ClO\u207B", "\u6B21\u6C2F\u9178\u6839", 95, "\u9634"], HSO3: ["HSO\u2083\u207B", "\u4E9A\u786B\u9178\u6C22\u6839", 65, "\u9634"], Br2: ["Br\u2082", "\u6EB4", 15, "\u4EA7\u7269"], NO2i: ["NO\u2082\u207B", "\u4E9A\u785D\u9178\u6839", 35, "\u9634"], CuNH3: ["[Cu(NH\u2083)\u2084]\xB2\u207A", "\u94DC\u6C28\u79BB\u5B50", 235, "\u9633"], AgNH3: ["[Ag(NH\u2083)\u2082]\u207A", "\u94F6\u6C28\u79BB\u5B50", 215, "\u9633"], NH3w: C.NH3w, H2O2: C.H2O2, cHNO3: C.cHNO3, cH2SO4: C.cH2SO4 });
+  RX.forEach((r) => {
+    if (!r.eq) r.eq = (r.n[0].includes("Fe") ? "Fe" : "Al") + "+" + (r.n[1] == "cHNO3" ? "HNO\u2083(c)" : "H\u2082SO\u2084(c)") + " \u2192 \u2715";
+  });
+  RX.filter((r) => r.c == "EL").forEach((r) => r.eq = r.eq.replace("\u2014\u0394\u2192", "\u2014\u26A1\u2192"));
+  const SEE = { crystal: "\u751F\u6210\u6C89\u6DC0", bubble: "\u4EA7\u751F\u6C14\u6CE1", water: "\u6EB6\u6DB2\u53D1\u751F\u53D8\u5316", gas: "\u653E\u51FA\u6C14\u4F53", fire: "\u989C\u8272\u9AA4\u53D8", boom: "\u5267\u70C8\u53CD\u5E94", flash: "\u95EA\u5149" };
+  IR.forEach(([a, b, eq, e, ppt, col, fx, extra]) => {
+    const g = [].concat(extra || []);
+    if (ppt) g.push("*" + ppt);
+    const m = eq.match(/(CO₂|SO₂|H₂S|NH₃)↑/);
+    if (m) g.push("^" + m[1]);
+    if (a == "H" && b == "OH") return R("H OH", "", "", eq, e, fx, "\u9178\u78B1\u4E2D\u548C\uFF0C\u653E\u70ED");
+    if (a == "NH4" && b == "OH") return R("NH4 OH", "", "NH3w", "NH\u2084\u207A+OH\u207B \u2192 NH\u2083\xB7H\u2082O", { p: 2 }, "gas", "\u751F\u6210\u5F31\u78B1\u4E00\u6C34\u5408\u6C28\uFF0C\u4E0D\u52A0\u70ED\u51E0\u4E4E\u4E0D\u653E\u6C14");
+    R(a + " " + b, "", g.join(" "), eq, e, fx, ppt ? "\u751F\u6210" + ppt + "\u6C89\u6DC0" : SEE[fx] || "");
+  });
+  Object.entries(DIS).forEach(([p, [back, eq]]) => R("*" + p + " H H", "", back + (eq.includes("CO\u2082") ? " ^CO\u2082" : eq.includes("SO\u2082") ? " ^SO\u2082" : eq.includes("H\u2082S") ? " ^H\u2082S" : ""), eq, { d: 6 }, "bubble", "\u9178\u6EB6\u89E3\u6C89\u6DC0"));
+  const n0 = RX.length, w = "#eef2f0", T = /* @__PURE__ */ __name((n, g, eq, see, fx = "crystal", c = "", d = 8) => R(n, c, g, eq, { d }, fx, see), "T");
+  C.HClO = ["HClO", "\u6B21\u6C2F\u9178", 100, "\u4EA7\u7269"];
+  T("Ag Br", "*AgBr", "Ag\u207A+Br\u207B \u2192 AgBr\u2193", "\u6DE1\u9EC4\u8272\u6C89\u6DC0");
+  T("Al AlO2 AlO2 AlO2", "*Al(OH)\u2083 *Al(OH)\u2083", "Al\xB3\u207A+3AlO\u2082\u207B+6H\u2082O \u2192 4Al(OH)\u2083\u2193", "\u53CC\u6C34\u89E3\uFF0C\u5927\u91CF\u767D\u8272\u7D6E\u72B6\u7269");
+  T("Al SiO3", "*Al(OH)\u2083 *H\u2082SiO\u2083", "2Al\xB3\u207A+3SiO\u2083\xB2\u207B+6H\u2082O \u2192 2Al(OH)\u2083\u2193+3H\u2082SiO\u2083\u2193", "\u53CC\u6C34\u89E3");
+  T("Fe AlO2", "*Fe(OH)\u2083 *Al(OH)\u2083", "Fe\xB3\u207A+3AlO\u2082\u207B+6H\u2082O \u2192 Fe(OH)\u2083\u2193+3Al(OH)\u2083\u2193", "\u53CC\u6C34\u89E3");
+  T("Fe SiO3", "*Fe(OH)\u2083 *H\u2082SiO\u2083", "2Fe\xB3\u207A+3SiO\u2083\xB2\u207B+6H\u2082O \u2192 2Fe(OH)\u2083\u2193+3H\u2082SiO\u2083\u2193", "\u53CC\u6C34\u89E3");
+  T("NH4 AlO2", "*Al(OH)\u2083 ^NH\u2083", "NH\u2084\u207A+AlO\u2082\u207B+H\u2082O \u2192 Al(OH)\u2083\u2193+NH\u2083\u2191", "\u53CC\u6C34\u89E3", "gas");
+  T("NH4 SiO3", "*H\u2082SiO\u2083 ^NH\u2083 NH3w", "2NH\u2084\u207A+SiO\u2083\xB2\u207B \u2192 H\u2082SiO\u2083\u2193+2NH\u2083\u2191", "\u53CC\u6C34\u89E3", "gas");
+  T("Ca SiO3", "*CaSiO\u2083", "Ca\xB2\u207A+SiO\u2083\xB2\u207B \u2192 CaSiO\u2083\u2193", "\u767D\u8272\u6C89\u6DC0");
+  T("Al ClO", "*Al(OH)\u2083 HClO HClO HClO", "Al\xB3\u207A+3ClO\u207B+3H\u2082O \u2192 Al(OH)\u2083\u2193+3HClO", "\u53CC\u6C34\u89E3");
+  T("Fe ClO", "*Fe(OH)\u2083 HClO HClO HClO", "Fe\xB3\u207A+3ClO\u207B+3H\u2082O \u2192 Fe(OH)\u2083\u2193+3HClO", "\u53CC\u6C34\u89E3");
+  T("H ClO", "HClO", "H\u207A+ClO\u207B \u2192 HClO", "\u751F\u6210\u5F31\u9178\uFF0C\u6F02\u767D\u6027\u589E\u5F3A", "water");
+  T("HClO", "H Cl ^O\u2082", "2HClO \u2014h\u03BD\u2192 2H\u207A+2Cl\u207B+O\u2082\u2191", "\u6B21\u6C2F\u9178\u89C1\u5149\u5206\u89E3", "flash", "LT");
+  T("*Al Cu", "Al *Cu", "2Al+3Cu\xB2\u207A \u2192 2Al\xB3\u207A+3Cu", "\u94DD\u8868\u9762\u6790\u51FA\u7EA2\u8272\u94DC", "flash");
+  T("*Mg Cu", "Mg *Cu", "Mg+Cu\xB2\u207A \u2192 Mg\xB2\u207A+Cu", "\u9541\u8868\u9762\u6790\u51FA\u94DC", "flash");
+  T("*Zn Fe2", "Zn *Fe", "Zn+Fe\xB2\u207A \u2192 Zn\xB2\u207A+Fe", "\u7F6E\u6362\u51FA\u94C1", "flash");
+  T("*Mg Fe2", "Mg *Fe", "Mg+Fe\xB2\u207A \u2192 Mg\xB2\u207A+Fe", "\u7F6E\u6362\u51FA\u94C1", "flash");
+  T("*Fe Ag Ag", "Fe2 *Ag *Ag", "Fe+2Ag\u207A \u2192 Fe\xB2\u207A+2Ag", "\u6790\u51FA\u94F6");
+  T("Br2 I I", "Br Br I2", "Br\u2082+2I\u207B \u2192 2Br\u207B+I\u2082", "\u6A59\u8272\u53D8\u68D5\u9EC4", "water");
+  T("H2O2 I I H H", "I2", "H\u2082O\u2082+2I\u207B+2H\u207A \u2192 I\u2082+2H\u2082O", "\u6EB6\u6DB2\u53D8\u68D5\u9EC4", "water");
+  T("H2O2 I I", "I2 OH OH", "H\u2082O\u2082+2I\u207B \u2192 I\u2082+2OH\u207B", "\u6EB6\u6DB2\u53D8\u68D5\u9EC4", "water");
+  T("^SO\u2082 Fe Fe", "Fe2 Fe2 SO4 H H H H", "2Fe\xB3\u207A+SO\u2082+2H\u2082O \u2192 2Fe\xB2\u207A+SO\u2084\xB2\u207B+4H\u207A", "\u68D5\u9EC4\u53D8\u6D45\u7EFF", "water");
+  T("^Cl\u2082 S", "*S Cl Cl", "Cl\u2082+S\xB2\u207B \u2192 S\u2193+2Cl\u207B", "\u6DE1\u9EC4\u8272\u6D51\u6D4A");
+  T("^Cl\u2082 SO3", "Cl Cl SO4 H H", "Cl\u2082+SO\u2083\xB2\u207B+H\u2082O \u2192 2Cl\u207B+SO\u2084\xB2\u207B+2H\u207A", "\u9EC4\u7EFF\u8272\u892A\u53BB", "water");
+  T("Br2 ^SO\u2082", "H H H H SO4 Br Br", "Br\u2082+SO\u2082+2H\u2082O \u2192 4H\u207A+SO\u2084\xB2\u207B+2Br\u207B", "\u6EB4\u6C34\u892A\u8272", "water");
+  T("I2 ^SO\u2082", "H H H H SO4 I I", "I\u2082+SO\u2082+2H\u2082O \u2192 4H\u207A+SO\u2084\xB2\u207B+2I\u207B", "\u7898\u6C34\u892A\u8272", "water");
+  T("*Cu(OH)\u2082", "*CuO", "Cu(OH)\u2082 \u2014\u0394\u2192 CuO+H\u2082O", "\u84DD\u8272\u56FA\u4F53\u53D8\u9ED1", "fire", "HT");
+  T("*Fe(OH)\u2083", "*Fe\u2082O\u2083", "2Fe(OH)\u2083 \u2014\u0394\u2192 Fe\u2082O\u2083+3H\u2082O", "\u7EA2\u8910\u53D8\u7EA2\u68D5", "fire", "HT");
+  T("*Al(OH)\u2083", "*Al\u2082O\u2083", "2Al(OH)\u2083 \u2014\u0394\u2192 Al\u2082O\u2083+3H\u2082O", "\u767D\u8272\u56FA\u4F53\u8131\u6C34", "fire", "HT");
+  T("*Mg(OH)\u2082", "*MgO", "Mg(OH)\u2082 \u2014\u0394\u2192 MgO+H\u2082O", "\u8131\u6C34", "fire", "HT");
+  T("*H\u2082SiO\u2083", "*SiO\u2082", "H\u2082SiO\u2083 \u2014\u0394\u2192 SiO\u2082+H\u2082O", "\u80F6\u72B6\u7269\u53D8\u5E72", "fire", "HT");
+  T("Ca HCO3 HCO3", "*CaCO\u2083", "Ca(HCO\u2083)\u2082 \u2014\u0394\u2192 CaCO\u2083\u2193+CO\u2082\u2191+H\u2082O", "\u6C34\u57A2\u6790\u51FA", "gas", "HT");
+  T("*Fe *S", "*FeS", "Fe+S \u2014\u0394\u2192 FeS", "\u7EA2\u70ED\u6301\u7EED\uFF0C\u751F\u6210\u9ED1\u8272\u56FA\u4F53", "fire", "HT");
+  T("*Cu *S", "*Cu\u2082S", "2Cu+S \u2014\u0394\u2192 Cu\u2082S", "\u751F\u6210\u9ED1\u8272\u56FA\u4F53", "fire", "HT");
+  T("*CaSiO\u2083 H H", "Ca *H\u2082SiO\u2083", "CaSiO\u2083+2H\u207A \u2192 Ca\xB2\u207A+H\u2082SiO\u2083\u2193", "\u5F3A\u9178\u5236\u5F31\u9178", "water");
+  T("*FeS H H", "Fe2 ^H\u2082S", "FeS+2H\u207A \u2192 Fe\xB2\u207A+H\u2082S\u2191", "\u81ED\u9E21\u86CB\u6C14\u5473", "bubble");
+  RX.unshift(...RX.splice(n0));
+  for (const k of ["Br", "ClO", "AlO2", "SiO3"]) if (!POOL.includes(k)) POOL.push(k, k);
+  const n1 = RX.length, E = /* @__PURE__ */ __name((n, g, eq, see, e = { d: 11 }, fx = "elec", c = "") => R(n, c, g, eq, e, fx, see), "E");
+  C.CuCl4 = ["[CuCl\u2084]\xB2\u207B", "\u56DB\u6C2F\u5408\u94DC", 130, "\u4EA7\u7269"];
+  E("*Zn *Fe H H", "Zn *Fe ^H\u2082", "Zn+2H\u207A \u2192 Zn\xB2\u207A+H\u2082\u2191", "\u539F\u7535\u6C60\uFF1A\u950C\u4F5C\u8D1F\u6781\u6EB6\u89E3\uFF0C\u94C1\u88AB\u4FDD\u62A4");
+  E("*Fe *Cu H H", "Fe2 *Cu ^H\u2082", "Fe+2H\u207A \u2192 Fe\xB2\u207A+H\u2082\u2191", "\u539F\u7535\u6C60\uFF1A\u94C1\u4F5C\u8D1F\u6781\uFF0C\u94DC\u6781\u5192\u6C14\u6CE1");
+  E("*Fe *C H H", "Fe2 *C ^H\u2082", "Fe+2H\u207A \u2192 Fe\xB2\u207A+H\u2082\u2191", "\u6790\u6C22\u8150\u8680\uFF1A\u78B3\u6781\u5192\u6C14\u6CE1");
+  E("*Mg *Al H H", "Mg *Al ^H\u2082", "Mg+2H\u207A \u2192 Mg\xB2\u207A+H\u2082\u2191", "\u9178\u6027\u4E2D\uFF1A\u9541\u4F5C\u8D1F\u6781");
+  E("*Mg *Al OH OH", "AlO2 AlO2 *Mg ^H\u2082", "2Al+2OH\u207B+2H\u2082O \u2192 2AlO\u2082\u207B+3H\u2082\u2191", "\u78B1\u6027\u4E2D\u53CD\u8FC7\u6765\uFF1A\u94DD\u4F5C\u8D1F\u6781\uFF0C\u9541\u4F5C\u6B63\u6781", { d: 13 });
+  E("*Al *Cu cHNO3", "*\u949D\u5316Al Cu NO3 NO3 ^NO\u2082 ^NO\u2082", "Cu+4HNO\u2083 \u2192 Cu\xB2\u207A+2NO\u2083\u207B+2NO\u2082\u2191+2H\u2082O", "\u6D53\u785D\u9178\u4E2D\u94DD\u949D\u5316\uFF0C\u94DC\u53CD\u800C\u4F5C\u8D1F\u6781", { d: 14 });
+  E("*Fe *C ^O\u2082", "*C *Fe(OH)\u2083", "4Fe+3O\u2082+6H\u2082O \u2192 4Fe(OH)\u2083", "\u5438\u6C27\u8150\u8680\uFF1A\u751F\u6210\u94C1\u9508", { d: 8, p: 2 });
+  E("*Zn *Fe ^O\u2082", "*Fe *Zn(OH)\u2082", "2Zn+O\u2082+2H\u2082O \u2192 2Zn(OH)\u2082", "\u727A\u7272\u9633\u6781\uFF1A\u950C\u88AB\u8150\u8680\uFF0C\u94C1\u5B8C\u597D", { s: 14 });
+  E("*C *C ^H\u2082 ^O\u2082", "*C *C", "2H\u2082+O\u2082 \u2192 2H\u2082O", "\u6C22\u6C27\u71C3\u6599\u7535\u6C60\uFF1A\u5316\u5B66\u80FD\u76F4\u63A5\u53D8\u7535\u80FD", { h: 12, s: 6 });
+  E("Cu Cl Cl Cl Cl", "CuCl4", "Cu\xB2\u207A+4Cl\u207B \u21CC [CuCl\u2084]\xB2\u207B", "Cl\u207B \u6D53\u5EA6\u5927\uFF0C\u5E73\u8861\u53F3\u79FB\uFF0C\u84DD\u8272\u53D8\u7EFF", { s: 8 }, "water");
+  E("Cu Cl", "CuCl4", "Cu\xB2\u207A+4Cl\u207B \u21CC [CuCl\u2084]\xB2\u207B", "\u5347\u6E29\u5411\u5438\u70ED\u65B9\u5411\u79FB\u52A8\uFF0C\u6EB6\u6DB2\u53D8\u7EFF", { s: 6 }, "water", "HT");
+  E("CuCl4", "Cu Cl", "[CuCl\u2084]\xB2\u207B \u21CC Cu\xB2\u207A+4Cl\u207B", "\u964D\u6E29\u5E73\u8861\u5DE6\u79FB\uFF0C\u7EFF\u8272\u53D8\u56DE\u84DD\u8272", { d: 7 }, "water", "ICE");
+  E("FeSCN OH OH OH", "*Fe(OH)\u2083 SCN SCN SCN", "Fe(SCN)\u2083+3OH\u207B \u2192 Fe(OH)\u2083\u2193+3SCN\u207B", "Fe\xB3\u207A \u6D53\u5EA6\u4E0B\u964D\uFF0C\u5E73\u8861\u5DE6\u79FB\uFF0C\u8840\u7EA2\u8272\u892A\u53BB", { d: 9 }, "crystal");
+  E("FeSCN *Fe", "Fe2 Fe2 Fe2 SCN SCN SCN", "2Fe(SCN)\u2083+Fe \u2192 3Fe\xB2\u207A+6SCN\u207B", "\u94C1\u7C89\u6D88\u8017 Fe\xB3\u207A\uFF0C\u8840\u7EA2\u8272\u892A\u53BB", { s: 9 }, "water");
+  RX.unshift(...RX.splice(n1));
+  const n2 = RX.length, Q = /* @__PURE__ */ __name((n, g, eq, see, x, c = "", fx = "water", e = { d: 9 }) => R(n, c, g, eq, e, fx, see, x), "Q");
+  Object.assign(C, { cHCl: ["\u6D53HCl", "\u6D53\u76D0\u9178", 95, "\u5316\u5408\u7269"], MnO2: ["MnO\u2082", "\u4E8C\u6C27\u5316\u9530", 285, "\u5316\u5408\u7269"], Mn2: ["Mn\xB2\u207A", "\u9530\u79BB\u5B50", 330, "\u9633"] });
+  Object.assign(CARD, { cHCl: "cHCl", MnO2: "*MnO\u2082" });
+  Q("NH4 HCO3 OH", "NH4 CO3", "HCO\u2083\u207B+OH\u207B \u2192 CO\u2083\xB2\u207B+H\u2082O", "\u5C11\u91CF\u78B1\u5148\u548C HCO\u2083\u207B \u53CD\u5E94", 0);
+  Q("^SO\u2082 *Ca(OH)\u2082", "*CaSO\u2083", "Ca(OH)\u2082+SO\u2082 \u2192 CaSO\u2083\u2193+H\u2082O", "\u767D\u8272\u6D51\u6D4A", 0, "", "crystal");
+  Q("^SO\u2082 *Ca(OH)\u2082", "Ca HSO3 HSO3", "Ca(OH)\u2082+2SO\u2082 \u2192 Ca\xB2\u207A+2HSO\u2083\u207B", "SO\u2082 \u8FC7\u91CF\uFF0C\u4E0D\u6D51\u6D4A", 1);
+  Q("SiO3 ^CO\u2082", "*H\u2082SiO\u2083 HCO3 HCO3", "SiO\u2083\xB2\u207B+2CO\u2082+2H\u2082O \u2192 H\u2082SiO\u2083\u2193+2HCO\u2083\u207B", "CO\u2082 \u8FC7\u91CF\uFF0C\u751F\u6210\u78B3\u9178\u6C22\u76D0", 1, "", "crystal");
+  Q("ClO ^CO\u2082", "HClO HCO3", "ClO\u207B+CO\u2082+H\u2082O \u2192 HClO+HCO\u2083\u207B", "\u65E0\u8BBA\u7528\u91CF\u90FD\u53EA\u751F\u6210 HCO\u2083\u207B");
+  Q("*C ^O\u2082", "^CO", "2C+O\u2082 \u2014\u0394\u2192 2CO", "\u78B3\u8FC7\u91CF\uFF0C\u4E0D\u5B8C\u5168\u71C3\u70E7", 1, "IG", "fire");
+  Q("Fe2 Ag", "Fe *Ag", "Fe\xB2\u207A+Ag\u207A \u2192 Fe\xB3\u207A+Ag", "Ag\u207A \u8FC7\u91CF\u65F6\u7EE7\u7EED\u6C27\u5316 Fe\xB2\u207A", 1, "", "crystal");
+  Q("*MnO\u2082 cHCl", "Mn2 Cl Cl ^Cl\u2082", "MnO\u2082+4HCl \u2014\u0394\u2192 Mn\xB2\u207A+2Cl\u207B+Cl\u2082\u2191+2H\u2082O", "\u9EC4\u7EFF\u8272\u6C14\u4F53\uFF1B\u7A00\u76D0\u9178\u4E0D\u53CD\u5E94", void 0, "HT", "gas");
+  Q("*CaCO\u2083 cHCl", "Ca Cl Cl ^CO\u2082", "CaCO\u2083+2HCl \u2192 Ca\xB2\u207A+2Cl\u207B+CO\u2082\u2191+H\u2082O", "\u5267\u70C8\u5192\u6CE1", void 0, "", "bubble");
+  Q("^NH\u2083 cHCl", "NH4 Cl", "NH\u2083+HCl \u2192 NH\u2084\u207A+Cl\u207B", "\u5927\u91CF\u767D\u70DF", void 0, "", "gas");
+  Q("^H\u2082S cH2SO4", "*S ^SO\u2082", "H\u2082S+H\u2082SO\u2084 \u2192 S\u2193+SO\u2082\u2191+2H\u2082O", "\u6D53\u786B\u9178\u4E0D\u80FD\u5E72\u71E5 H\u2082S", void 0, "", "gas");
+  Q("*S cH2SO4", "^SO\u2082 ^SO\u2082 ^SO\u2082", "S+2H\u2082SO\u2084 \u2014\u0394\u2192 3SO\u2082\u2191+2H\u2082O", "\u786B\u6EB6\u89E3\uFF0C\u653E\u51FA\u6C14\u4F53", void 0, "HT", "gas");
+  Q("NaCl cH2SO4", "Na SO4 ^HCl", "NaCl+H\u2082SO\u2084 \u2014\u0394\u2192 NaHSO\u2084+HCl\u2191", "\u9AD8\u6CB8\u70B9\u9178\u5236\u6325\u53D1\u6027\u9178", void 0, "HT", "gas");
+  Q("*Ag cHNO3", "Ag NO3 ^NO\u2082", "Ag+2HNO\u2083 \u2192 Ag\u207A+NO\u2083\u207B+NO\u2082\u2191+H\u2082O", "\u7EA2\u68D5\u8272\u6C14\u4F53", void 0, "", "gas");
+  Q("*Ag H H NO3", "Ag ^NO", "3Ag+4H\u207A+NO\u2083\u207B \u2192 3Ag\u207A+NO\u2191+2H\u2082O", "\u7A00\u785D\u9178\u653E\u51FA\u65E0\u8272\u6C14\u4F53", void 0, "", "bubble");
+  RX.unshift(...RX.splice(n2));
+  for (const k of ["cHCl", "MnO2"]) POOL.push(k);
+  RX.forEach((r) => r.eq = r.eq.replace(/（.*?）/g, "").replace(/，遇O₂变红褐Fe\(OH\)₃/, "").replace(/(→)Fe/, " $1 Fe"));
+  RX.forEach((r) => r.heat = r.c == "ICE" ? 0 : ["boom", "thermite", "fire"].includes(r.fx) ? 1 : /吸热/.test(r.see) ? -1 : 0);
+  const where = /* @__PURE__ */ __name((f, t) => t[0] == "*" ? [f.ppt, t.slice(1)] : t[0] == "^" ? [f.gas, t.slice(1)] : [f.ions, t], "where");
+  const has = /* @__PURE__ */ __name((f, need) => {
+    const used = /* @__PURE__ */ new Map();
+    return need.every((t) => {
+      const [a, k] = where(f, t), n = (used.get(t) || 0) + 1;
+      used.set(t, n);
+      return a.filter((x) => x == k).length >= n;
+    });
+  }, "has");
+  const empty = /* @__PURE__ */ __name(() => ({ ions: [], ppt: [], gas: [], t: 0, p: 0 }), "empty");
+  const clone = /* @__PURE__ */ __name((f) => ({ ions: [...f.ions], ppt: [...f.ppt], gas: [...f.gas || []], t: f.t || 0, p: f.p || 0 }), "clone");
+  const STRICT = /* @__PURE__ */ __name((r) => r.x !== void 0 || /CuCl₄|\*C \*C/.test(r.eq + r.n.join(" ")) || /AlO₂⁻\+4H|4OH⁻ → AlO|CO₃²⁻\+H₂O$|SO₃²⁻\+H₂O$/.test(r.eq), "STRICT");
+  const loose = /* @__PURE__ */ __name((r) => STRICT(r) ? r.n : [...new Set(r.n)], "loose");
+  function react(f, cond, excess2, steps) {
+    for (let i = 0; i < 8; i++) {
+      const r = RX.find((r2) => !(r2.rv && steps.some((s) => s.rv == r2.rv)) && (!r2.c || r2.c == cond) && (r2.minT === void 0 || f.t >= r2.minT) && (r2.x === void 0 || r2.x == (excess2 ? 1 : 0)) && !(LOCK && r2.n.some((t) => t[0] == "*" && isPpt(t.slice(1)))) && has(f, loose(r2)));
+      if (!r) break;
+      for (const t of r.n) {
+        const [a, k] = where(f, t), j = a.indexOf(k);
+        if (j >= 0) a.splice(j, 1);
+      }
+      for (const t of r.g) {
+        const [a, k] = where(f, t);
+        a.push(k);
+      }
+      f.t = Math.max(-2, Math.min(3, f.t + r.heat));
+      steps.push({ rv: r.rv, eq: r.eq, e: { ...r.e }, fx: r.fx, see: r.see, col: (IR.find((x) => r.g.includes("*" + x[4])) || [])[5] });
+      if (cond && r.c == cond && cond != "HT") cond = "";
+    }
+    return steps;
+  }
+  __name(react, "react");
+  function shift(f, steps) {
+    const a = f.gas, swap = /* @__PURE__ */ __name((x, y) => {
+      let i;
+      while ((i = a.indexOf(x)) >= 0) a[i] = y;
+    }, "swap");
+    if (f.t >= 1 && a.includes("N\u2082O\u2084")) {
+      swap("N\u2082O\u2084", "NO\u2082");
+      steps.push({ eq: "N\u2082O\u2084 \u21CC 2NO\u2082", e: { d: 5 }, fx: "gas", see: "\u5347\u6E29\u5411\u5438\u70ED\u65B9\u5411\u79FB\u52A8\uFF0C\u7EA2\u68D5\u8272\u52A0\u6DF1", col: "#a04018" });
+    } else if (f.t <= -1 && a.includes("NO\u2082")) {
+      swap("NO\u2082", "N\u2082O\u2084");
+      steps.push({ eq: "2NO\u2082 \u21CC N\u2082O\u2084", e: { s: 8 }, fx: "ice", see: "\u964D\u6E29\u5411\u653E\u70ED\u65B9\u5411\u79FB\u52A8\uFF0C\u989C\u8272\u53D8\u6D45" });
+    }
+  }
+  __name(shift, "shift");
+  function resolve(k, f0, excess2) {
+    const f = clone(f0), steps = [], kind = C[k][3];
+    if (k == "RT" || k == "PU" || k == "PD") pressCard(k, f, excess2, steps);
+    else if (CONDS.includes(k)) {
+      const before = f.t;
+      if (k == "HT" || k == "HI" || k == "IG") f.t = Math.min(3, f.t + (k == "HI" ? 2 : 1));
+      if (k == "ICE") f.t = Math.max(-2, f.t - 2);
+      const cond = k == "HI" ? "HI" : k;
+      react(f, cond, excess2, steps);
+      if (k == "HI" && !steps.length) react(f, "HT", excess2, steps);
+      if (f.t != before) shift(f, steps);
+      if (k == "EL" && !steps.length) steps.push({ eq: "2H\u2082O \u2014\u26A1\u2192 2H\u2082\u2191+O\u2082\u2191", e: { s: 4 }, fx: "elec", see: "\u7535\u89E3\u6C34\uFF0C\u4E24\u6781\u5192\u6CE1" }), f.gas.push("H\u2082", "O\u2082");
+    } else if (k == "EV") evaporate(f, steps);
+    else if (k == "FL") {
+      if (f.ppt.length && !LOCK) {
+        steps.push({ eq: "\u25BD " + f.ppt.join(" "), e: { d: Math.min(15, f.ppt.length <= 3 ? 4 * f.ppt.length : 9 + f.ppt.length) }, fx: "water", see: "\u56FA\u4F53\u7559\u5728\u6EE4\u7EB8\u4E0A", filter: 1 });
+        f.ppt = [];
+      }
+    } else {
+      const items = (CARD[k] || k).split(" ");
+      if (k == "NaCl") steps.push({ eq: "NaCl \u2192 Na\u207A+Cl\u207B", e: { h: 8 }, fx: "water", see: "\u751F\u7406\u76D0\u6C34\u8865\u5145\u4F53\u6DB2" });
+      for (let n = 0; n < (excess2 ? 2 : 1); n++) for (const t of items) {
+        const [a, x] = where(f, t);
+        if (t == "OH" && !LOCK && !excess2 && !has(f, ["Al"]) && !has(f, ["H"])) {
+          const p = ["Al(OH)\u2083", "Zn(OH)\u2082"].find((p2) => f.ppt.includes(p2));
+          if (p) {
+            f.ppt.splice(f.ppt.indexOf(p), 1);
+            const al = p[0] == "A";
+            f.ions.push(al ? "AlO2" : "ZnO2");
+            steps.push({ eq: al ? "Al(OH)\u2083+OH\u207B \u2192 AlO\u2082\u207B+2H\u2082O" : "Zn(OH)\u2082+2OH\u207B \u2192 ZnO\u2082\xB2\u207B+2H\u2082O", e: { d: 6 }, fx: "water", see: "\u4E24\u6027\u6C22\u6C27\u5316\u7269\u6EB6\u4E8E\u5F3A\u78B1" });
+            continue;
+          }
+        }
+        a.push(x);
+        react(f, "", excess2, steps);
+      }
+    }
+    while (f.ions.length > 12) {
+      const i = f.ions.findIndex((x) => x == "Na" || x == "K" || x == "NO3");
+      f.ions.splice(Math.max(0, i), 1);
+    }
+    while (f.ppt.length > 6) f.ppt.shift();
+    while (f.gas.length > 5) f.gas.shift();
+    return { ...f, steps };
+  }
+  __name(resolve, "resolve");
+  function evaporate(f, steps) {
+    const out = [], take = /* @__PURE__ */ __name((x) => f.ions.splice(f.ions.indexOf(x), 1), "take"), hot = /* @__PURE__ */ __name((eq, see) => steps.push({ eq, e: { s: 4 }, fx: "gas", see }), "hot");
+    while (f.ions.includes("H") && f.ions.includes("Cl")) {
+      take("H");
+      take("Cl");
+      hot("H\u207A+Cl\u207B \u2192 HCl\u2191", "\u6325\u53D1\u6027\u9178\u968F\u6C34\u6C7D\u9038\u51FA");
+    }
+    while (f.ions.filter((x) => x == "HCO3").length > 1) {
+      take("HCO3");
+      take("HCO3");
+      f.ions.push("CO3");
+      hot("2HCO\u2083\u207B \u2192 CO\u2083\xB2\u207B+CO\u2082\u2191+H\u2082O", "\u78B3\u9178\u6C22\u76D0\u53D7\u70ED\u5206\u89E3");
+    }
+    for (; ; ) {
+      let p;
+      for (const an of f.ions.filter(isAnion)) {
+        const c = f.ions.find((x) => SALT[x + " " + an]);
+        if (c) {
+          p = [c, an];
+          break;
+        }
+      }
+      if (!p) break;
+      out.push(SALT[p.join(" ")]);
+      p.forEach(take);
+    }
+    if (out.length) steps.push({ eq: "\u2668 \u2192 " + out.join(" "), e: { s: 6 * out.length, d: 2 * out.length, h: out.includes("NaCl") ? 5 : 0 }, fx: "crystal", see: "\u6790\u51FA\u6676\u4F53", col: "#cfe8ff", evap: 1 });
+  }
+  __name(evaporate, "evaporate");
+  function ph(f) {
+    const n = /* @__PURE__ */ __name((k) => f.ions.filter((x) => x == k).length, "n"), h = n("H") + 2 * n("cH2SO4") + n("cHNO3") + n("cHCl"), o = n("OH");
+    const any = /* @__PURE__ */ __name((a) => a.some((k) => f.ions.includes(k)), "any");
+    let v = 7;
+    if (h > o) v = -Math.log10(Math.min(1, 0.1 * (h - o)));
+    else if (o > h) v = 14 + Math.log10(Math.min(1, 0.1 * (o - h)));
+    else if (any(["AlO2", "SiO3", "CO3", "S", "PO4", "SO3", "HCO3", "NH3w", "ClO"])) v = any(["AlO2", "SiO3", "CO3", "S", "PO4"]) ? 11 : 8.5;
+    else if (any(["Fe", "Al", "NH4", "Cu", "Zn", "HSO3", "Fe2"])) v = 4.5;
+    return [`pH ${v.toFixed(1)}`, v < 6.5 ? 0 : v > 7.5 ? 290 : 120, v];
+  }
+  __name(ph, "ph");
+  Object.assign(C, {
+    Li: ["Li\u207A", "\u9502\u79BB\u5B50", 350, "\u9633"],
+    Sr: ["Sr\xB2\u207A", "\u9536\u79BB\u5B50", 5, "\u9633"],
+    Co: ["Co\xB2\u207A", "\u94B4\u79BB\u5B50", 335, "\u9633"],
+    Ni: ["Ni\xB2\u207A", "\u954D\u79BB\u5B50", 140, "\u9633"],
+    Hg: ["Hg\xB2\u207A", "\u6C5E\u79BB\u5B50", 215, "\u9633"],
+    Ce: ["Ce\u2074\u207A", "\u94C8\u79BB\u5B50", 42, "\u9633"],
+    MnO4: ["MnO\u2084\u207B", "\u9AD8\u9530\u9178\u6839", 290, "\u9634"],
+    Au: ["Au", "\u91D1", 46, "\u5355\u8D28"],
+    Cs: ["Cs", "\u94EF", 52, "\u5355\u8D28"],
+    UO2: ["UO\u2082\xB2\u207A", "\u94C0\u9170", 72, "\u9633"],
+    Th: ["Th\u2074\u207A", "\u948D\u79BB\u5B50", 95, "\u9633"],
+    Ra: ["Ra\xB2\u207A", "\u956D\u79BB\u5B50", 120, "\u9633"],
+    Csi: ["Cs\u207A", "\u94EF\u79BB\u5B50", 52, "\u4EA7\u7269"],
+    Ce3: ["Ce\xB3\u207A", "\u4E9A\u94C8\u79BB\u5B50", 60, "\u4EA7\u7269"],
+    CoCl4: ["[CoCl\u2084]\xB2\u207B", "\u56DB\u6C2F\u5408\u94B4", 220, "\u4EA7\u7269"],
+    AuCl4: ["[AuCl\u2084]\u207B", "\u56DB\u6C2F\u5408\u91D1", 46, "\u4EA7\u7269"],
+    UO2c: ["[UO\u2082(CO\u2083)\u2083]\u2074\u207B", "\u94C0\u9170\u7EDC\u79BB\u5B50", 70, "\u4EA7\u7269"]
+  });
+  Object.assign(CARD, { Au: "*Au", Cs: "*Cs" });
+  Object.assign(AC, { Li: "#e06090", Sr: "#ff6a5a", Co: "#e870a0", Ni: "#50d080", Hg: "#c0c8d8", Ce: "#e8c060", Au: "#ffcc33", Cs: "#e8d890", U: "#b8ff30", Th: "#80ffb0", Ra: "#50ffd0" });
+  const RADIO = ["UO2", "UO2c", "Th", "Ra"];
+  const radiation = /* @__PURE__ */ __name((f) => 3 * new Set(f.ions.filter((k) => RADIO.includes(k)).map((k) => k == "UO2c" ? "UO2" : k)).size, "radiation");
+  const RAREPPT = {
+    "Li\u2082CO\u2083": "#f4f4f4",
+    "Li\u2083PO\u2084": "#f0f0ec",
+    "SrSO\u2084": "#f8f4f0",
+    "SrCO\u2083": "#f4ece8",
+    "Mn(OH)\u2082": "#eee4dc",
+    "MnS": "#e8a890",
+    "Co(OH)\u2082": "#e87890",
+    "CoCO\u2083": "#c860a0",
+    "CoS": "#18161c",
+    "Ni(OH)\u2082": "#70d890",
+    "NiCO\u2083": "#90e0b0",
+    "NiS": "#201c18",
+    "HgS": "#14121a",
+    "HgI\u2082": "#f05020",
+    "Hg": "#d0d8e8",
+    "Ce(OH)\u2084": "#e8d060",
+    "HgO": "#f0c820",
+    "MnCO\u2083": "#f4e4e0",
+    "Co": "#8890a0",
+    "Ni": "#b8c0b0",
+    "Au": "#ffcc33",
+    "Cs": "#e8d890",
+    "MnO\u2082": "#241c1c",
+    "UO\u2082(OH)\u2082": "#e8e020",
+    "(UO\u2082)\u2083(PO\u2084)\u2082": "#d8e840",
+    "Th(OH)\u2084": "#eef4ee",
+    "Th\u2083(PO\u2084)\u2084": "#e8f0e8",
+    "RaSO\u2084": "#d8fff0",
+    "RaCO\u2083": "#d0ffe8"
+  };
+  (() => {
+    const m0 = RX.length, A = /* @__PURE__ */ __name((n, g, eq, see, e = { d: 9 }, fx = "crystal", c = "") => R(n, c, g, eq, e, fx, see), "A");
+    const P = /* @__PURE__ */ __name((a, b, p, eq, see, e) => A(a + " " + b, "*" + p, eq, see, e), "P");
+    P("Li", "CO3", "Li\u2082CO\u2083", "2Li\u207A+CO\u2083\xB2\u207B \u2192 Li\u2082CO\u2083\u2193", "\u5FAE\u6EB6\u7684\u767D\u8272\u6C89\u6DC0", { s: 9 });
+    P("Li", "PO4", "Li\u2083PO\u2084", "3Li\u207A+PO\u2084\xB3\u207B \u2192 Li\u2083PO\u2084\u2193", "\u767D\u8272\u6C89\u6DC0", { s: 9 });
+    P("Sr", "SO4", "SrSO\u2084", "Sr\xB2\u207A+SO\u2084\xB2\u207B \u2192 SrSO\u2084\u2193", "\u767D\u8272\u6C89\u6DC0", { d: 9 });
+    P("Sr", "CO3", "SrCO\u2083", "Sr\xB2\u207A+CO\u2083\xB2\u207B \u2192 SrCO\u2083\u2193", "\u767D\u8272\u6C89\u6DC0", { s: 10 });
+    P("Mn2", "OH", "Mn(OH)\u2082", "Mn\xB2\u207A+2OH\u207B \u2192 Mn(OH)\u2082\u2193", "\u767D\u8272\u6C89\u6DC0\uFF0C\u9047\u6C27\u6C14\u4F1A\u53D8\u68D5", { s: 8 });
+    P("Mn2", "S", "MnS", "Mn\xB2\u207A+S\xB2\u207B \u2192 MnS\u2193", "\u8089\u8272\u6C89\u6DC0", { d: 8 });
+    P("Co", "OH", "Co(OH)\u2082", "Co\xB2\u207A+2OH\u207B \u2192 Co(OH)\u2082\u2193", "\u7C89\u7EA2\u8272\u6C89\u6DC0", { d: 9 });
+    P("Co", "CO3", "CoCO\u2083", "Co\xB2\u207A+CO\u2083\xB2\u207B \u2192 CoCO\u2083\u2193", "\u7D2B\u7EA2\u8272\u6C89\u6DC0", { s: 9 });
+    P("Co", "S", "CoS", "Co\xB2\u207A+S\xB2\u207B \u2192 CoS\u2193", "\u9ED1\u8272\u6C89\u6DC0", { d: 9 });
+    P("Ni", "OH", "Ni(OH)\u2082", "Ni\xB2\u207A+2OH\u207B \u2192 Ni(OH)\u2082\u2193", "\u82F9\u679C\u7EFF\u6C89\u6DC0", { d: 9 });
+    P("Ni", "CO3", "NiCO\u2083", "Ni\xB2\u207A+CO\u2083\xB2\u207B \u2192 NiCO\u2083\u2193", "\u6D45\u7EFF\u8272\u6C89\u6DC0", { s: 9 });
+    P("Ni", "S", "NiS", "Ni\xB2\u207A+S\xB2\u207B \u2192 NiS\u2193", "\u9ED1\u8272\u6C89\u6DC0", { d: 9 });
+    P("Hg", "S", "HgS", "Hg\xB2\u207A+S\xB2\u207B \u2192 HgS\u2193", "\u6781\u96BE\u6EB6\u7684\u9ED1\u8272\u6C89\u6DC0\uFF0C\u5267\u6BD2\u88AB\u9501\u4F4F", { d: 12, p: 2 });
+    P("Hg", "I", "HgI\u2082", "Hg\xB2\u207A+2I\u207B \u2192 HgI\u2082\u2193", "\u6A59\u7EA2\u8272\u6C89\u6DC0\uFF0C\u6709\u6BD2", { d: 10, p: 3 });
+    A("*Cu Hg", "Cu *Hg", "Cu+Hg\xB2\u207A \u2192 Cu\xB2\u207A+Hg", "\u94DC\u7247\u8868\u9762\u6302\u4E0A\u6C34\u94F6", { d: 9, p: 2 }, "flash");
+    A("*Mn(OH)\u2082 ^O\u2082", "*MnO\u2082", "2Mn(OH)\u2082+O\u2082 \u2192 2MnO\u2082+2H\u2082O", "\u767D\u8272\u6C89\u6DC0\u53D8\u68D5\u9ED1", { d: 8 });
+    A("Co Cl", "CoCl4", "Co\xB2\u207A+4Cl\u207B \u21CC [CoCl\u2084]\xB2\u207B", "\u53D7\u70ED\u7531\u7C89\u7EA2\u53D8\u84DD\uFF0C\u53D8\u8272\u7845\u80F6\u7684\u539F\u7406", { d: 8, s: 4 }, "water", "HT");
+    A("CoCl4", "Co Cl", "[CoCl\u2084]\xB2\u207B \u21CC Co\xB2\u207A+4Cl\u207B", "\u964D\u6E29\u7531\u84DD\u53D8\u56DE\u7C89\u7EA2", { s: 8 }, "water", "ICE");
+    P("Ce", "OH", "Ce(OH)\u2084", "Ce\u2074\u207A+4OH\u207B \u2192 Ce(OH)\u2084\u2193", "\u9EC4\u8272\u6C89\u6DC0", { d: 10 });
+    A("Ce Fe2", "Ce3 Fe", "Ce\u2074\u207A+Fe\xB2\u207A \u2192 Ce\xB3\u207A+Fe\xB3\u207A", "\u94C8\u91CF\u6CD5\uFF1A\u7A00\u571F\u4E5F\u80FD\u5F53\u6C27\u5316\u5242", { d: 12 }, "water");
+    A("Ce I", "Ce3 I2", "2Ce\u2074\u207A+2I\u207B \u2192 2Ce\xB3\u207A+I\u2082", "\u6EB6\u6DB2\u53D8\u68D5\u9EC4", { d: 12 }, "fire");
+    A("MnO4 Fe2 H H", "Mn2 Fe Fe", "MnO\u2084\u207B+5Fe\xB2\u207A+8H\u207A \u2192 Mn\xB2\u207A+5Fe\xB3\u207A+4H\u2082O", "\u7D2B\u7EA2\u8272\u892A\u53BB", { d: 13 }, "water");
+    A("MnO4 I H H", "Mn2 I2", "2MnO\u2084\u207B+10I\u207B+16H\u207A \u2192 2Mn\xB2\u207A+5I\u2082+8H\u2082O", "\u7D2B\u7EA2\u53D8\u68D5\u9EC4", { d: 13 }, "fire");
+    A("MnO4 SO3 H H", "Mn2 SO4", "2MnO\u2084\u207B+5SO\u2083\xB2\u207B+6H\u207A \u2192 2Mn\xB2\u207A+5SO\u2084\xB2\u207B+3H\u2082O", "\u7D2B\u7EA2\u8272\u892A\u53BB", { d: 12 }, "water");
+    A("MnO4 H2O2 H H", "Mn2 ^O\u2082 ^O\u2082", "2MnO\u2084\u207B+5H\u2082O\u2082+6H\u207A \u2192 2Mn\xB2\u207A+5O\u2082\u2191+8H\u2082O", "\u7D2B\u8272\u892A\u53BB\uFF0C\u5927\u91CF\u6C14\u6CE1", { d: 13 }, "bubble");
+    A("MnO4 ^SO\u2082", "Mn2 SO4 SO4 H H", "2MnO\u2084\u207B+5SO\u2082+2H\u2082O \u2192 2Mn\xB2\u207A+5SO\u2084\xB2\u207B+4H\u207A", "SO\u2082 \u4F7F\u9AD8\u9530\u9178\u94BE\u892A\u8272", { d: 12 }, "water");
+    A("MnO4 Mn2", "*MnO\u2082", "2MnO\u2084\u207B+3Mn\xB2\u207A+2H\u2082O \u2192 5MnO\u2082\u2193+4H\u207A", "\u7D2B\u8272\u4E2D\u6790\u51FA\u68D5\u9ED1\u56FA\u4F53", { d: 11 });
+    A("*Au cHNO3 cHCl", "AuCl4 H ^NO", "Au+HNO\u2083+4HCl \u2192 HAuCl\u2084+NO\u2191+2H\u2082O", "\u738B\u6C34\u6EB6\u91D1\uFF1A\u9EC4\u91D1\u4E5F\u625B\u4E0D\u4F4F", { d: 22 }, "boom");
+    A("*Cs", "Csi OH ^H\u2082", "2Cs+2H\u2082O \u2192 2Cs\u207A+2OH\u207B+H\u2082\u2191", "\u94EF\u9047\u6C34\u76F4\u63A5\u7206\u70B8", { d: 14 }, "boom");
+    P("UO2", "OH", "UO\u2082(OH)\u2082", "UO\u2082\xB2\u207A+2OH\u207B \u2192 UO\u2082(OH)\u2082\u2193", "\u9EC4\u8272\u6C89\u6DC0\uFF0C\u8F90\u5C04\u88AB\u5C01\u4F4F", { d: 11 });
+    P("UO2", "PO4", "(UO\u2082)\u2083(PO\u2084)\u2082", "3UO\u2082\xB2\u207A+2PO\u2084\xB3\u207B \u2192 (UO\u2082)\u2083(PO\u2084)\u2082\u2193", "\u9EC4\u7EFF\u8272\u6C89\u6DC0\uFF0C\u8F90\u5C04\u88AB\u5C01\u4F4F", { d: 11 });
+    A("UO2 CO3", "UO2c", "UO\u2082\xB2\u207A+3CO\u2083\xB2\u207B \u2192 [UO\u2082(CO\u2083)\u2083]\u2074\u207B", "\u94C0\u9170\u88AB\u78B3\u9178\u6839\u7EDC\u5408\uFF0C\u4ECD\u5728\u6EB6\u6DB2\u91CC\u653E\u5C04", { s: 6 }, "water");
+    P("Th", "OH", "Th(OH)\u2084", "Th\u2074\u207A+4OH\u207B \u2192 Th(OH)\u2084\u2193", "\u767D\u8272\u6C89\u6DC0\uFF0C\u8F90\u5C04\u88AB\u5C01\u4F4F", { d: 11 });
+    P("Th", "PO4", "Th\u2083(PO\u2084)\u2084", "3Th\u2074\u207A+4PO\u2084\xB3\u207B \u2192 Th\u2083(PO\u2084)\u2084\u2193", "\u767D\u8272\u6C89\u6DC0\uFF0C\u8F90\u5C04\u88AB\u5C01\u4F4F", { d: 11 });
+    P("Ra", "SO4", "RaSO\u2084", "Ra\xB2\u207A+SO\u2084\xB2\u207B \u2192 RaSO\u2084\u2193", "\u6781\u96BE\u6EB6\uFF0C\u5C45\u91CC\u592B\u5987\u63D0\u53D6\u956D\u65F6\u5C31\u5229\u7528\u4E86\u96BE\u6EB6\u7684\u786B\u9178\u76D0", { d: 13 });
+    P("Ra", "CO3", "RaCO\u2083", "Ra\xB2\u207A+CO\u2083\xB2\u207B \u2192 RaCO\u2083\u2193", "\u767D\u8272\u6C89\u6DC0\uFF0C\u8F90\u5C04\u88AB\u5C01\u4F4F", { s: 12 });
+    P("Hg", "OH", "HgO", "Hg\xB2\u207A+2OH\u207B \u2192 HgO\u2193+H\u2082O", "\u9EC4\u8272\u6C89\u6DC0\uFF1AHg(OH)\u2082 \u4E0D\u7A33\u5B9A\uFF0C\u76F4\u63A5\u5206\u89E3", { d: 9, p: 2 });
+    P("Mn2", "CO3", "MnCO\u2083", "Mn\xB2\u207A+CO\u2083\xB2\u207B \u2192 MnCO\u2083\u2193", "\u767D\u8272\u6C89\u6DC0", { s: 8 });
+    A("MnO4 cHCl", "Mn2 ^Cl\u2082", "2MnO\u2084\u207B+10Cl\u207B+16H\u207A \u2192 2Mn\xB2\u207A+5Cl\u2082\u2191+8H\u2082O", "\u9AD8\u9530\u9178\u94BE\u9047\u6D53\u76D0\u9178\u653E\u51FA\u9EC4\u7EFF\u8272\u6BD2\u6C14", { d: 10, p: 3 }, "gas");
+    A("*Fe Ni", "Fe2 *Ni", "Fe+Ni\xB2\u207A \u2192 Fe\xB2\u207A+Ni", "\u94C1\u8868\u9762\u6790\u51FA\u954D", { d: 8 }, "flash");
+    A("*Zn Ni", "Zn *Ni", "Zn+Ni\xB2\u207A \u2192 Zn\xB2\u207A+Ni", "\u950C\u8868\u9762\u6790\u51FA\u954D", { d: 8 }, "flash");
+    A("*Zn Co", "Zn *Co", "Zn+Co\xB2\u207A \u2192 Zn\xB2\u207A+Co", "\u950C\u8868\u9762\u6790\u51FA\u94B4", { d: 8 }, "flash");
+    A("*Fe Hg", "Fe2 *Hg", "Fe+Hg\xB2\u207A \u2192 Fe\xB2\u207A+Hg", "\u6790\u51FA\u6DB2\u6001\u7684\u6C5E", { d: 9, p: 2 }, "flash");
+    A("*Zn Hg", "Zn *Hg", "Zn+Hg\xB2\u207A \u2192 Zn\xB2\u207A+Hg", "\u6790\u51FA\u6DB2\u6001\u7684\u6C5E", { d: 9, p: 2 }, "flash");
+    const mine = RX.splice(m0);
+    mine.forEach((r) => r.heat = r.fx == "boom" ? 1 : 0);
+    RX.unshift(...mine);
+    const D = /* @__PURE__ */ __name((p, back, need, eq, see) => {
+      R("*" + p + " " + Array(need).fill("H").join(" "), "", back, eq, { d: 6 }, "bubble", see);
+      RX.at(-1).heat = 0;
+    }, "D");
+    for (const [p, k, n, eq] of [["Mn(OH)\u2082", "Mn2", 2, "Mn(OH)\u2082+2H\u207A \u2192 Mn\xB2\u207A+2H\u2082O"], ["Co(OH)\u2082", "Co", 2, "Co(OH)\u2082+2H\u207A \u2192 Co\xB2\u207A+2H\u2082O"], ["Ni(OH)\u2082", "Ni", 2, "Ni(OH)\u2082+2H\u207A \u2192 Ni\xB2\u207A+2H\u2082O"], ["HgO", "Hg", 2, "HgO+2H\u207A \u2192 Hg\xB2\u207A+H\u2082O"], ["Ce(OH)\u2084", "Ce", 4, "Ce(OH)\u2084+4H\u207A \u2192 Ce\u2074\u207A+4H\u2082O"]]) D(p, k, n, eq, "\u9178\u6EB6\u89E3\u6C89\u6DC0");
+    D("UO\u2082(OH)\u2082", "UO2", 2, "UO\u2082(OH)\u2082+2H\u207A \u2192 UO\u2082\xB2\u207A+2H\u2082O", "\u6C89\u6DC0\u88AB\u9178\u6EB6\u5F00\uFF0C\u8F90\u5C04\u56DE\u6765\u4E86");
+    D("Th(OH)\u2084", "Th", 4, "Th(OH)\u2084+4H\u207A \u2192 Th\u2074\u207A+4H\u2082O", "\u6C89\u6DC0\u88AB\u9178\u6EB6\u5F00\uFF0C\u8F90\u5C04\u56DE\u6765\u4E86");
+    D("(UO\u2082)\u2083(PO\u2084)\u2082", "UO2 UO2 UO2", 6, "(UO\u2082)\u2083(PO\u2084)\u2082+6H\u207A \u2192 3UO\u2082\xB2\u207A+2H\u2083PO\u2084", "\u6C89\u6DC0\u88AB\u9178\u6EB6\u5F00\uFF0C\u8F90\u5C04\u56DE\u6765\u4E86");
+    D("RaCO\u2083", "Ra ^CO\u2082", 2, "RaCO\u2083+2H\u207A \u2192 Ra\xB2\u207A+CO\u2082\u2191+H\u2082O", "\u6C89\u6DC0\u88AB\u9178\u6EB6\u5F00\uFF0C\u8F90\u5C04\u56DE\u6765\u4E86");
+    D("Li\u2082CO\u2083", "Li Li ^CO\u2082", 2, "Li\u2082CO\u2083+2H\u207A \u2192 2Li\u207A+CO\u2082\u2191+H\u2082O", "\u5192\u51FA\u6C14\u6CE1");
+    D("Li\u2083PO\u2084", "Li Li Li", 3, "Li\u2083PO\u2084+3H\u207A \u2192 3Li\u207A+H\u2083PO\u2084", "\u6C89\u6DC0\u6EB6\u89E3");
+    D("SrCO\u2083", "Sr ^CO\u2082", 2, "SrCO\u2083+2H\u207A \u2192 Sr\xB2\u207A+CO\u2082\u2191+H\u2082O", "\u5192\u51FA\u6C14\u6CE1");
+    D("MnCO\u2083", "Mn2 ^CO\u2082", 2, "MnCO\u2083+2H\u207A \u2192 Mn\xB2\u207A+CO\u2082\u2191+H\u2082O", "\u5192\u51FA\u6C14\u6CE1");
+    D("CoCO\u2083", "Co ^CO\u2082", 2, "CoCO\u2083+2H\u207A \u2192 Co\xB2\u207A+CO\u2082\u2191+H\u2082O", "\u5192\u51FA\u6C14\u6CE1");
+    D("NiCO\u2083", "Ni ^CO\u2082", 2, "NiCO\u2083+2H\u207A \u2192 Ni\xB2\u207A+CO\u2082\u2191+H\u2082O", "\u5192\u51FA\u6C14\u6CE1");
+    D("MnS", "Mn2 ^H\u2082S", 2, "MnS+2H\u207A \u2192 Mn\xB2\u207A+H\u2082S\u2191", "\u81ED\u9E21\u86CB\u6C14\u5473");
+  })();
+  const NEWCARDS = ["Li", "Sr", "Mn2", "Co", "Ni", "Hg", "Ce", "MnO4", "Au", "Cs", "UO2", "Th", "Ra"];
+  POOL.push(...NEWCARDS);
+  RARE.push(...NEWCARDS.filter((k) => k != "Mn2"));
+  Object.assign(C, { CoSCN4: ["[Co(SCN)\u2084]\xB2\u207B", "\u56DB\u786B\u6C30\u5408\u94B4", 220, "\u4EA7\u7269"], CoNH3: ["[Co(NH\u2083)\u2086]\xB2\u207A", "\u516D\u6C28\u5408\u94B4", 40, "\u4EA7\u7269"], NiNH3: ["[Ni(NH\u2083)\u2086]\xB2\u207A", "\u516D\u6C28\u5408\u954D", 240, "\u4EA7\u7269"], HgI4: ["[HgI\u2084]\xB2\u207B", "\u56DB\u7898\u5408\u6C5E", 60, "\u4EA7\u7269"] });
+  Object.assign(RAREPPT, { "Sr\u2083(PO\u2084)\u2082": "#f4f0ec", "SrSO\u2083": "#f4f0f0", "SrSiO\u2083": "#f0ece8", "SrCrO\u2084": "#f0d030", "Mn\u2083(PO\u2084)\u2082": "#f0dcd8", "MnSO\u2083": "#f0e4e0", "MnSiO\u2083": "#e8c8c0", "Co\u2083(PO\u2084)\u2082": "#8c3ca0", "CoSiO\u2083": "#3458c0", "Ni\u2083(PO\u2084)\u2082": "#90d890", "NiSiO\u2083": "#80c8a0", "Hg(SCN)\u2082": "#f8f8f4", "Hg\u2083(PO\u2084)\u2082": "#f4f0e8", "HgCrO\u2084": "#e85818", "Ce(OH)\u2083": "#f2f2ee", "Ce\u2083(PO\u2084)\u2084": "#f0e070", "RaCrO\u2084": "#e8f040" });
+  Object.assign(SALT, { "Li Cl": "LiCl", "Sr Cl": "SrCl\u2082", "Sr NO3": "Sr(NO\u2083)\u2082", "Mn2 SO4": "MnSO\u2084", "Co Cl": "CoCl\u2082", "Ni SO4": "NiSO\u2084", "UO2 NO3": "UO\u2082(NO\u2083)\u2082", "Csi Cl": "CsCl" });
+  (() => {
+    const m0 = RX.length, A = /* @__PURE__ */ __name((n, g, eq, see, e = { d: 9 }, fx = "crystal", c = "", x) => {
+      R(n, c, g, eq, e, fx, see, x);
+      RX.at(-1).heat = fx == "boom" ? 1 : 0;
+    }, "A");
+    const P = /* @__PURE__ */ __name((a, b, p, eq, see, e) => A(a + " " + b, "*" + p, eq, see, e), "P");
+    P("Sr", "PO4", "Sr\u2083(PO\u2084)\u2082", "3Sr\xB2\u207A+2PO\u2084\xB3\u207B \u2192 Sr\u2083(PO\u2084)\u2082\u2193", "\u767D\u8272\u6C89\u6DC0", { s: 9 });
+    P("Sr", "SO3", "SrSO\u2083", "Sr\xB2\u207A+SO\u2083\xB2\u207B \u2192 SrSO\u2083\u2193", "\u767D\u8272\u6C89\u6DC0", { s: 8 });
+    P("Sr", "SiO3", "SrSiO\u2083", "Sr\xB2\u207A+SiO\u2083\xB2\u207B \u2192 SrSiO\u2083\u2193", "\u767D\u8272\u6C89\u6DC0", { s: 8 });
+    P("Sr", "CrO4", "SrCrO\u2084", "Sr\xB2\u207A+CrO\u2084\xB2\u207B \u2192 SrCrO\u2084\u2193", "\u9EC4\u8272\u6C89\u6DC0", { d: 8 });
+    P("Mn2", "PO4", "Mn\u2083(PO\u2084)\u2082", "3Mn\xB2\u207A+2PO\u2084\xB3\u207B \u2192 Mn\u2083(PO\u2084)\u2082\u2193", "\u6D45\u7C89\u8272\u6C89\u6DC0", { d: 8 });
+    P("Mn2", "SO3", "MnSO\u2083", "Mn\xB2\u207A+SO\u2083\xB2\u207B \u2192 MnSO\u2083\u2193", "\u767D\u8272\u6C89\u6DC0", { s: 7 });
+    P("Mn2", "SiO3", "MnSiO\u2083", "Mn\xB2\u207A+SiO\u2083\xB2\u207B \u2192 MnSiO\u2083\u2193", "\u6D45\u7C89\u8272\u80F6\u72B6\u6C89\u6DC0", { s: 8 });
+    P("Co", "PO4", "Co\u2083(PO\u2084)\u2082", "3Co\xB2\u207A+2PO\u2084\xB3\u207B \u2192 Co\u2083(PO\u2084)\u2082\u2193", "\u7D2B\u8272\u6C89\u6DC0", { d: 9 });
+    P("Co", "SiO3", "CoSiO\u2083", "Co\xB2\u207A+SiO\u2083\xB2\u207B \u2192 CoSiO\u2083\u2193", "\u84DD\u7D2B\u8272\u6C89\u6DC0\uFF0C\u6C34\u4E2D\u82B1\u56ED", { d: 8 });
+    P("Ni", "PO4", "Ni\u2083(PO\u2084)\u2082", "3Ni\xB2\u207A+2PO\u2084\xB3\u207B \u2192 Ni\u2083(PO\u2084)\u2082\u2193", "\u7EFF\u8272\u6C89\u6DC0", { d: 9 });
+    P("Ni", "SiO3", "NiSiO\u2083", "Ni\xB2\u207A+SiO\u2083\xB2\u207B \u2192 NiSiO\u2083\u2193", "\u7EFF\u8272\u80F6\u72B6\u6C89\u6DC0\uFF0C\u6C34\u4E2D\u82B1\u56ED", { d: 8 });
+    P("Hg", "PO4", "Hg\u2083(PO\u2084)\u2082", "3Hg\xB2\u207A+2PO\u2084\xB3\u207B \u2192 Hg\u2083(PO\u2084)\u2082\u2193", "\u767D\u8272\u6C89\u6DC0\uFF0C\u6709\u6BD2", { d: 9, p: 2 });
+    P("Hg", "CrO4", "HgCrO\u2084", "Hg\xB2\u207A+CrO\u2084\xB2\u207B \u2192 HgCrO\u2084\u2193", "\u6A59\u7EA2\u8272\u6C89\u6DC0\uFF0C\u6709\u6BD2", { d: 10, p: 2 });
+    P("Ce", "PO4", "Ce\u2083(PO\u2084)\u2084", "3Ce\u2074\u207A+4PO\u2084\xB3\u207B \u2192 Ce\u2083(PO\u2084)\u2084\u2193", "\u9EC4\u8272\u6C89\u6DC0", { d: 10 });
+    P("Ra", "CrO4", "RaCrO\u2084", "Ra\xB2\u207A+CrO\u2084\xB2\u207B \u2192 RaCrO\u2084\u2193", "\u9EC4\u8272\u6C89\u6DC0\uFF0C\u8F90\u5C04\u88AB\u5C01\u4F4F", { d: 11 });
+    A("Ce3 OH", "*Ce(OH)\u2083", "Ce\xB3\u207A+3OH\u207B \u2192 Ce(OH)\u2083\u2193", "\u767D\u8272\u6C89\u6DC0", { s: 8 });
+    A("Hg SCN", "*Hg(SCN)\u2082", "Hg\xB2\u207A+2SCN\u207B \u2192 Hg(SCN)\u2082\u2193", "\u70B9\u71C3\u4F1A\u957F\u51FA\u201C\u6CD5\u8001\u4E4B\u86C7\u201D", { d: 10, p: 2 });
+    A("*Hg(SCN)\u2082", "*HgS *C", "2Hg(SCN)\u2082 \u2014\u0394\u2192 2HgS+C\u2083N\u2084+CS\u2082", "\u6CD5\u8001\u4E4B\u86C7\uFF1A\u7070\u9EC4\u8272\u957F\u6761\u75AF\u72C2\u751F\u957F", { d: 16, p: 3 }, "boom", "IG");
+    P("Mn2", "HCO3", "MnCO\u2083", "Mn\xB2\u207A+2HCO\u2083\u207B \u2192 MnCO\u2083\u2193+CO\u2082\u2191+H\u2082O", "\u6C89\u6DC0\u548C\u6C14\u6CE1", { d: 8 });
+    P("Co", "HCO3", "CoCO\u2083", "Co\xB2\u207A+2HCO\u2083\u207B \u2192 CoCO\u2083\u2193+CO\u2082\u2191+H\u2082O", "\u6C89\u6DC0\u548C\u6C14\u6CE1", { d: 8 });
+    P("Ni", "HCO3", "NiCO\u2083", "Ni\xB2\u207A+2HCO\u2083\u207B \u2192 NiCO\u2083\u2193+CO\u2082\u2191+H\u2082O", "\u6C89\u6DC0\u548C\u6C14\u6CE1", { d: 8 });
+    for (const [k, p, eq, see] of [["Mn2", "Mn(OH)\u2082", "Mn\xB2\u207A+2NH\u2083\xB7H\u2082O \u2192 Mn(OH)\u2082\u2193+2NH\u2084\u207A", "\u767D\u8272\u6C89\u6DC0"], ["Th", "Th(OH)\u2084", "Th\u2074\u207A+4NH\u2083\xB7H\u2082O \u2192 Th(OH)\u2084\u2193+4NH\u2084\u207A", "\u767D\u8272\u6C89\u6DC0\uFF0C\u8F90\u5C04\u88AB\u5C01\u4F4F"], ["UO2", "UO\u2082(OH)\u2082", "UO\u2082\xB2\u207A+2NH\u2083\xB7H\u2082O \u2192 UO\u2082(OH)\u2082\u2193+2NH\u2084\u207A", "\u9EC4\u8272\u6C89\u6DC0\uFF0C\u8F90\u5C04\u88AB\u5C01\u4F4F"], ["Ce", "Ce(OH)\u2084", "Ce\u2074\u207A+4NH\u2083\xB7H\u2082O \u2192 Ce(OH)\u2084\u2193+4NH\u2084\u207A", "\u9EC4\u8272\u6C89\u6DC0"]]) A("NH3w " + k, "*" + p + " NH4", eq, see, { d: 9 });
+    for (const [k, p, cx, eq1, eq2, see1, see2] of [["Co", "Co(OH)\u2082", "CoNH3", "Co\xB2\u207A+2NH\u2083\xB7H\u2082O \u2192 Co(OH)\u2082\u2193+2NH\u2084\u207A", "Co\xB2\u207A+6NH\u2083\xB7H\u2082O \u2192 [Co(NH\u2083)\u2086]\xB2\u207A+6H\u2082O", "\u7C89\u7EA2\u8272\u6C89\u6DC0", "\u8FC7\u91CF\u6C28\u6C34\uFF1A\u6C89\u6DC0\u6EB6\u89E3\u6210\u9EC4\u8910\u8272"], ["Ni", "Ni(OH)\u2082", "NiNH3", "Ni\xB2\u207A+2NH\u2083\xB7H\u2082O \u2192 Ni(OH)\u2082\u2193+2NH\u2084\u207A", "Ni\xB2\u207A+6NH\u2083\xB7H\u2082O \u2192 [Ni(NH\u2083)\u2086]\xB2\u207A+6H\u2082O", "\u7EFF\u8272\u6C89\u6DC0", "\u8FC7\u91CF\u6C28\u6C34\uFF1A\u6C89\u6DC0\u6EB6\u89E3\u6210\u84DD\u7D2B\u8272"]]) {
+      A("NH3w " + k, "*" + p + " NH4", eq1, see1, { d: 8 }, "crystal", "", 0);
+      A("NH3w " + k, cx, eq2, see2, { d: 11 }, "water", "", 1);
+    }
+    A("Co SCN", "CoSCN4", "Co\xB2\u207A+4SCN\u207B \u2192 [Co(SCN)\u2084]\xB2\u207B", "\u6EB6\u6DB2\u53D8\u84DD\uFF1A\u68C0\u9A8C\u94B4\u79BB\u5B50", { d: 9 }, "water");
+    A("Hg I", "HgI4", "Hg\xB2\u207A+4I\u207B \u2192 [HgI\u2084]\xB2\u207B", "I\u207B \u8FC7\u91CF\uFF0C\u6C89\u6DC0\u4E0D\u51FA\u73B0", { s: 10 }, "water", "", 1);
+    A("*HgI\u2082 I", "HgI4", "HgI\u2082+2I\u207B \u2192 [HgI\u2084]\xB2\u207B", "\u6A59\u7EA2\u8272\u6C89\u6DC0\u6EB6\u89E3", { s: 9 }, "water");
+    A("^H\u2082S Hg", "*HgS H H", "Hg\xB2\u207A+H\u2082S \u2192 HgS\u2193+2H\u207A", "\u9ED1\u8272\u6C89\u6DC0", { d: 11, p: 2 });
+    A("Mn2 ClO", "*MnO\u2082 Cl H H", "Mn\xB2\u207A+ClO\u207B+H\u2082O \u2192 MnO\u2082\u2193+Cl\u207B+2H\u207A", "\u68D5\u9ED1\u8272\u6C89\u6DC0", { d: 9 });
+    A("*Mn(OH)\u2082 H2O2", "*MnO\u2082", "Mn(OH)\u2082+H\u2082O\u2082 \u2192 MnO\u2082+2H\u2082O", "\u767D\u8272\u6C89\u6DC0\u53D8\u68D5\u9ED1", { d: 9 });
+    A("Ce SO3", "Ce3 Ce3 SO4 H H", "2Ce\u2074\u207A+SO\u2083\xB2\u207B+H\u2082O \u2192 2Ce\xB3\u207A+SO\u2084\xB2\u207B+2H\u207A", "\u9EC4\u8272\u892A\u53BB", { d: 10 }, "water");
+    A("Ce S", "Ce3 Ce3 *S", "2Ce\u2074\u207A+S\xB2\u207B \u2192 2Ce\xB3\u207A+S\u2193", "\u6DE1\u9EC4\u8272\u6D51\u6D4A", { d: 10 });
+    A("Ce H2O2", "Ce3 Ce3 ^O\u2082 H H", "2Ce\u2074\u207A+H\u2082O\u2082 \u2192 2Ce\xB3\u207A+O\u2082\u2191+2H\u207A", "H\u2082O\u2082 \u8FD9\u6B21\u5F53\u8FD8\u539F\u5242", { d: 11 }, "bubble");
+    A("Ce Br", "Ce3 Ce3 Br2", "2Ce\u2074\u207A+2Br\u207B \u2192 2Ce\xB3\u207A+Br\u2082", "\u6EB6\u6DB2\u53D8\u6A59\u8272", { d: 11 }, "fire");
+    A("Ce ^SO\u2082", "Ce3 Ce3 SO4 H H H H", "2Ce\u2074\u207A+SO\u2082+2H\u2082O \u2192 2Ce\xB3\u207A+SO\u2084\xB2\u207B+4H\u207A", "\u9EC4\u8272\u892A\u53BB", { d: 10 }, "water");
+    A("Ce cHCl", "Ce3 Ce3 ^Cl\u2082", "2Ce\u2074\u207A+2Cl\u207B \u2192 2Ce\xB3\u207A+Cl\u2082\u2191", "\u9EC4\u7EFF\u8272\u6C14\u4F53", { d: 10, p: 2 }, "gas");
+    A("MnO4 S H H", "Mn2 *S", "2MnO\u2084\u207B+5S\xB2\u207B+16H\u207A \u2192 2Mn\xB2\u207A+5S\u2193+8H\u2082O", "\u7D2B\u8272\u892A\u53BB\uFF0C\u51FA\u73B0\u6D51\u6D4A", { d: 13 });
+    A("MnO4 ^H\u2082S H H", "Mn2 *S", "2MnO\u2084\u207B+5H\u2082S+6H\u207A \u2192 2Mn\xB2\u207A+5S\u2193+8H\u2082O", "\u7D2B\u8272\u892A\u53BB\uFF0C\u51FA\u73B0\u6D51\u6D4A", { d: 13 });
+    A("MnO4 Br H H", "Mn2 Br2", "2MnO\u2084\u207B+10Br\u207B+16H\u207A \u2192 2Mn\xB2\u207A+5Br\u2082+8H\u2082O", "\u7D2B\u7EA2\u53D8\u6A59", { d: 13 }, "fire");
+    A("MnO4 HSO3 H H", "Mn2 SO4", "2MnO\u2084\u207B+5HSO\u2083\u207B+H\u207A \u2192 2Mn\xB2\u207A+5SO\u2084\xB2\u207B+3H\u2082O", "\u7D2B\u8272\u892A\u53BB", { d: 12 }, "water");
+    for (const [m, mn] of [["Mg", "Mg"], ["Al", "Al"]]) {
+      const two = m == "Mg";
+      for (const [k, x, nm] of [["Ni", "Ni", "\u954D"], ["Co", "Co", "\u94B4"], ["Hg", "Hg", "\u6C5E"]]) A("*" + m + " " + k, m + " *" + x, two ? `Mg+${C[k][0]} \u2192 Mg\xB2\u207A+${x}` : `2Al+3${C[k][0]} \u2192 2Al\xB3\u207A+3${x}`, "\u6790\u51FA" + nm, { d: 9 }, "flash");
+    }
+    A("*Fe Co", "Fe2 *Co", "Fe+Co\xB2\u207A \u2192 Fe\xB2\u207A+Co", "\u94C1\u8868\u9762\u6790\u51FA\u94B4", { d: 8 }, "flash");
+    A("*Ni H H", "Ni ^H\u2082", "Ni+2H\u207A \u2192 Ni\xB2\u207A+H\u2082\u2191", "\u7F13\u6162\u5192\u6CE1", { d: 6 }, "bubble");
+    A("*Co H H", "Co ^H\u2082", "Co+2H\u207A \u2192 Co\xB2\u207A+H\u2082\u2191", "\u7F13\u6162\u5192\u6CE1", { d: 6 }, "bubble");
+    A("*Zn AuCl4", "Zn *Au", "3Zn+2[AuCl\u2084]\u207B \u2192 3Zn\xB2\u207A+2Au+8Cl\u207B", "\u91D1\u53C8\u88AB\u7F6E\u6362\u51FA\u6765\u4E86", { h: 8, s: 6 }, "flash");
+    A("*Fe AuCl4", "Fe2 *Au", "3Fe+2[AuCl\u2084]\u207B \u2192 3Fe\xB2\u207A+2Au+8Cl\u207B", "\u91D1\u53C8\u88AB\u7F6E\u6362\u51FA\u6765\u4E86", { h: 8, s: 6 }, "flash");
+    A("*Cu AuCl4", "Cu *Au", "3Cu+2[AuCl\u2084]\u207B \u2192 3Cu\xB2\u207A+2Au+8Cl\u207B", "\u91D1\u53C8\u88AB\u7F6E\u6362\u51FA\u6765\u4E86", { h: 8, s: 6 }, "flash");
+    A("*Au ^Cl\u2082", "AuCl4", "2Au+3Cl\u2082+2Cl\u207B \u2192 2[AuCl\u2084]\u207B", "\u52A0\u70ED\u65F6\u6C2F\u6C14\u4E5F\u80FD\u54AC\u52A8\u9EC4\u91D1", { d: 14 }, "fire", "HT");
+    A("*Cs H", "Csi ^H\u2082", "2Cs+2H\u207A \u2192 2Cs\u207A+H\u2082\u2191", "\u94EF\u9047\u9178\u66F4\u731B\u70C8", { d: 16 }, "boom");
+    for (const [k, nm] of [["Ni", "\u954D"], ["Co", "\u94B4"], ["Hg", "\u6C5E"]]) A(k + " Cl", "*" + k + " ^Cl\u2082", `${C[k][0]}+2Cl\u207B \u2014\u26A1\u2192 ${k}+Cl\u2082\u2191`, "\u9634\u6781\u6790\u51FA" + nm + "\uFF0C\u9633\u6781\u5192\u9EC4\u7EFF\u8272\u6C14\u4F53", { d: 9 }, "elec", "EL");
+    const add = RX.splice(m0);
+    RX.unshift(...add);
+    R("MnO4 SO3", "", "*MnO\u2082 SO4 OH", "2MnO\u2084\u207B+3SO\u2083\xB2\u207B+H\u2082O \u2192 2MnO\u2082\u2193+3SO\u2084\xB2\u207B+2OH\u207B", { d: 10 }, "crystal", "\u4E2D\u6027\u6761\u4EF6\u4E0B\u751F\u6210\u68D5\u9ED1\u8272\u6C89\u6DC0");
+    RX.at(-1).heat = 0;
+    const D = /* @__PURE__ */ __name((p, back, need, eq, see = "\u9178\u6EB6\u89E3\u6C89\u6DC0") => {
+      R("*" + p + " " + Array(need).fill("H").join(" "), "", back, eq, { d: 6 }, "bubble", see);
+      RX.at(-1).heat = 0;
+    }, "D");
+    D("Sr\u2083(PO\u2084)\u2082", "Sr Sr Sr", 4, "Sr\u2083(PO\u2084)\u2082+4H\u207A \u2192 3Sr\xB2\u207A+2H\u2082PO\u2084\u207B");
+    D("SrSO\u2083", "Sr ^SO\u2082", 2, "SrSO\u2083+2H\u207A \u2192 Sr\xB2\u207A+SO\u2082\u2191+H\u2082O");
+    D("MnSO\u2083", "Mn2 ^SO\u2082", 2, "MnSO\u2083+2H\u207A \u2192 Mn\xB2\u207A+SO\u2082\u2191+H\u2082O");
+    D("SrSiO\u2083", "Sr *H\u2082SiO\u2083", 2, "SrSiO\u2083+2H\u207A \u2192 Sr\xB2\u207A+H\u2082SiO\u2083\u2193");
+    D("MnSiO\u2083", "Mn2 *H\u2082SiO\u2083", 2, "MnSiO\u2083+2H\u207A \u2192 Mn\xB2\u207A+H\u2082SiO\u2083\u2193");
+    D("CoSiO\u2083", "Co *H\u2082SiO\u2083", 2, "CoSiO\u2083+2H\u207A \u2192 Co\xB2\u207A+H\u2082SiO\u2083\u2193");
+    D("NiSiO\u2083", "Ni *H\u2082SiO\u2083", 2, "NiSiO\u2083+2H\u207A \u2192 Ni\xB2\u207A+H\u2082SiO\u2083\u2193");
+    D("Mn\u2083(PO\u2084)\u2082", "Mn2 Mn2 Mn2", 4, "Mn\u2083(PO\u2084)\u2082+4H\u207A \u2192 3Mn\xB2\u207A+2H\u2082PO\u2084\u207B");
+    D("Co\u2083(PO\u2084)\u2082", "Co Co Co", 4, "Co\u2083(PO\u2084)\u2082+4H\u207A \u2192 3Co\xB2\u207A+2H\u2082PO\u2084\u207B");
+    D("Ni\u2083(PO\u2084)\u2082", "Ni Ni Ni", 4, "Ni\u2083(PO\u2084)\u2082+4H\u207A \u2192 3Ni\xB2\u207A+2H\u2082PO\u2084\u207B");
+    D("Ce(OH)\u2083", "Ce3", 3, "Ce(OH)\u2083+3H\u207A \u2192 Ce\xB3\u207A+3H\u2082O");
+    D("SrCrO\u2084", "Sr Cr2O7", 2, "2SrCrO\u2084+2H\u207A \u2192 2Sr\xB2\u207A+Cr\u2082O\u2087\xB2\u207B+H\u2082O", "\u9EC4\u8272\u6C89\u6DC0\u6EB6\u89E3\u6210\u6A59\u8272");
+    D("RaCrO\u2084", "Ra Cr2O7", 2, "2RaCrO\u2084+2H\u207A \u2192 2Ra\xB2\u207A+Cr\u2082O\u2087\xB2\u207B+H\u2082O", "\u6C89\u6DC0\u88AB\u9178\u6EB6\u5F00\uFF0C\u8F90\u5C04\u56DE\u6765\u4E86");
+  })();
+  Object.assign(C, { RT: ["25\u2103", "\u5BA4\u6E29", 120, "\u6761\u4EF6"], PU: ["P\u2191", "\u52A0\u538B", 5, "\u6761\u4EF6"], PD: ["P\u2193", "\u51CF\u538B", 195, "\u6761\u4EF6"] });
+  CONDS.push("RT", "PU", "PD");
+  const PNAME = { "-1": "\u51CF\u538B", 0: "\u5E38\u538B", 1: "\u52A0\u538B", 2: "\u9AD8\u538B" };
+  (() => {
+    const A = /* @__PURE__ */ __name((n, c, g, eq, see, e, fx = "gas", minT) => {
+      R(n, c, g, eq, e, fx, see);
+      const r = RX.at(-1);
+      r.heat = 0;
+      r.minT = minT;
+    }, "A");
+    A("^N\u2082 ^H\u2082", "PU", "^NH\u2083 ^NH\u2083", "N\u2082+3H\u2082 \u21CC 2NH\u2083", "\u9AD8\u6E29\u3001\u9AD8\u538B\u3001\u50AC\u5316\u5242\uFF1A\u5408\u6210\u6C28", { d: 14 }, "boom", 1);
+    A("^SO\u2082 ^O\u2082", "PU", "^SO\u2083 ^SO\u2083", "2SO\u2082+O\u2082 \u21CC 2SO\u2083", "\u52A0\u70ED\u52A0\u538B\uFF0C\u5E73\u8861\u53F3\u79FB", { d: 11 }, "fire", 1);
+    C.H2CO3 = ["H\u2082CO\u2083", "\u78B3\u9178", 175, "\u4EA7\u7269"];
+    A("^CO\u2082", "PU", "H2CO3", "CO\u2082+H\u2082O \u21CC H\u2082CO\u2083", "\u52A0\u538B\u8BA9\u4E8C\u6C27\u5316\u78B3\u6EB6\u8FDB\u6C34\u91CC\uFF1A\u6C7D\u6C34", { h: 7 }, "bubble");
+    A("^NH\u2083", "PU", "NH3w", "NH\u2083+H\u2082O \u21CC NH\u2083\xB7H\u2082O", "\u52A0\u538B\uFF0C\u6C28\u6C14\u6EB6\u56DE\u6C34\u4E2D", { s: 7 }, "water");
+    A("NH3w", "PD", "^NH\u2083", "NH\u2083\xB7H\u2082O \u21CC NH\u2083+H\u2082O", "\u51CF\u538B\uFF0C\u6C28\u6C14\u8DD1\u51FA\u6765", { p: 4 });
+    A("H2CO3", "PD", "^CO\u2082", "H\u2082CO\u2083 \u21CC CO\u2082+H\u2082O", "\u5F00\u76D6\u7684\u6C7D\u6C34\uFF1A\u6C14\u6CE1\u6D8C\u51FA", { d: 8 }, "bubble");
+    A("^SO\u2083", "PD", "^SO\u2082 ^O\u2082", "2SO\u2083 \u21CC 2SO\u2082+O\u2082", "\u51CF\u538B\uFF0C\u5E73\u8861\u5411\u6C14\u4F53\u53D8\u591A\u7684\u65B9\u5411\u79FB\u52A8", { d: 8 });
+  })();
+  function pressCard(k, f, excess2, steps) {
+    if (k == "RT") {
+      if (f.t) {
+        const cold = f.t < 0;
+        f.t = 0;
+        steps.push({ eq: "T \u2192 25\u2103", e: { s: 6 }, fx: cold ? "water" : "ice", see: cold ? "\u56DE\u6E29\u5230\u5BA4\u6E29" : "\u51B7\u5374\u5230\u5BA4\u6E29" });
+      }
+      react(f, "", excess2, steps);
+      return;
+    }
+    const up = k == "PU", was = f.p || 0;
+    f.p = Math.max(-1, Math.min(2, was + (up ? 1 : -1)));
+    const from = up ? "NO\u2082" : "N\u2082O\u2084", to = up ? "N\u2082O\u2084" : "NO\u2082";
+    if (f.p != was && f.gas.includes(from)) {
+      f.gas = f.gas.map((x) => x == from ? to : x);
+      steps.push(up ? { eq: "2NO\u2082 \u21CC N\u2082O\u2084", e: { s: 8 }, fx: "gas", see: "\u52A0\u538B\u5411\u6C14\u4F53\u53D8\u5C11\u7684\u65B9\u5411\u79FB\u52A8\uFF0C\u989C\u8272\u5148\u6DF1\u540E\u6D45" } : { eq: "N\u2082O\u2084 \u21CC 2NO\u2082", e: { d: 7 }, fx: "gas", see: "\u51CF\u538B\u5411\u6C14\u4F53\u53D8\u591A\u7684\u65B9\u5411\u79FB\u52A8" });
+    }
+    react(f, k, excess2, steps);
+  }
+  __name(pressCard, "pressCard");
+  POOL.push("PU", "PD", "RT");
+  {
+    const t = /* @__PURE__ */ __name((k) => CARD[k] || k, "t"), add = /* @__PURE__ */ __name((n, g, eq, see, fx, c = "") => R(n.split(" ").map(t).join(" "), c, g, eq, { d: 6 }, fx, see), "add");
+    RAREPPT["PbBr\u2082"] = "#f4f2e8";
+    add("Pb Br Br", "*PbBr\u2082", "Pb\xB2\u207A+2Br\u207B \u2192 PbBr\u2082\u2193", "\u767D\u8272\u6C89\u6DC0", "crystal");
+    add("Fe2 Fe2 Br2", "Fe Fe Br Br", "2Fe\xB2\u207A+Br\u2082 \u2192 2Fe\xB3\u207A+2Br\u207B", "\u6A59\u8272\u892A\u53BB\uFF0C\u6EB6\u6DB2\u53D8\u9EC4", "water");
+    add("MnO4 NO2i H", "Mn2 NO3", "2MnO\u2084\u207B+5NO\u2082\u207B+6H\u207A \u2192 2Mn\xB2\u207A+5NO\u2083\u207B+3H\u2082O", "\u7D2B\u8272\u892A\u53BB", "water");
+    add("MnO2 H2O2", "*MnO\u2082 ^O\u2082", "2H\u2082O\u2082 \u2014MnO\u2082\u2192 2H\u2082O+O\u2082\u2191", "\u5267\u70C8\u5192\u6CE1", "bubble");
+    add("Zn OH OH", "ZnO2 ^H\u2082", "Zn+2OH\u207B \u2192 ZnO\u2082\xB2\u207B+H\u2082\u2191", "\u950C\u7C92\u6EB6\u89E3\uFF0C\u5192\u6C14\u6CE1", "bubble");
+  }
+  {
+    const rev = /* @__PURE__ */ __name((n, g, eq, see, fx, c = "") => (R(n.split(" ").map((k) => CARD[k] || k).join(" "), c, g, eq, { d: 6 }, fx, see), RX.at(-1).rv = eq.includes("Cl\u2082") ? "cl" : eq.includes("Ba") ? "ba" : void 0), "rev");
+    rev("^Cl\u2082", "H Cl HClO", "Cl\u2082+H\u2082O \u21CC H\u207A+Cl\u207B+HClO", "\u51B7\u6C34\u91CC\u6C2F\u6C14\u90E8\u5206\u6EB6\u89E3\uFF0C\u9EC4\u7EFF\u8272\u53D8\u6D45", "water", "ICE");
+    rev("H Cl HClO", "^Cl\u2082", "H\u207A+Cl\u207B+HClO \u21CC Cl\u2082\u2191+H\u2082O", "\u9178\u5316\u540E\u5E73\u8861\u5DE6\u79FB\uFF0C\u5192\u51FA\u9EC4\u7EFF\u8272\u6C14\u4F53", "gas");
+    rev("^NH\u2083", "^N\u2082 ^H\u2082", "2NH\u2083 \u21CC N\u2082+3H\u2082", "\u9AD8\u6E29\u4E0B\u6C28\u5206\u89E3", "gas", "HI");
+    rev("^SO\u2083", "^SO\u2082 ^O\u2082", "2SO\u2083 \u21CC 2SO\u2082+O\u2082", "\u9AD8\u6E29\u5411\u5438\u70ED\u65B9\u5411\u79FB\u52A8", "gas", "HI");
+    rev("*BaSO\u2084 CO3 CO3", "*BaCO\u2083 SO4", "BaSO\u2084+CO\u2083\xB2\u207B \u21CC BaCO\u2083+SO\u2084\xB2\u207B", "\u6D53\u78B3\u9178\u6839\u8BA9\u6C89\u6DC0\u8F6C\u5316", "crystal");
+    rev("*BaCO\u2083 SO4", "*BaSO\u2084 CO3", "BaCO\u2083+SO\u2084\xB2\u207B \u21CC BaSO\u2084+CO\u2083\xB2\u207B", "\u8F6C\u5316\u6210\u66F4\u96BE\u6EB6\u7684\u6C89\u6DC0", "crystal");
+    rev("FeSCN OH OH OH", "*Fe(OH)\u2083 SCN SCN SCN", "Fe(SCN)\u2083+3OH\u207B \u21CC Fe(OH)\u2083\u2193+3SCN\u207B", "\u8840\u7EA2\u8272\u892A\u53BB\uFF0C\u51FA\u73B0\u7EA2\u8910\u8272\u6C89\u6DC0", "crystal");
+  }
+  {
+    const k = /* @__PURE__ */ __name((x) => CARD[x] || x, "k"), dis = /* @__PURE__ */ __name((n, g, eq, see) => R(n.split(" ").map(k).join(" "), "", g, eq, { d: 6 }, "water", see), "dis");
+    dis("*AgCl NH3w NH3w", "AgNH3 Cl", "AgCl+2NH\u2083\xB7H\u2082O \u2192 [Ag(NH\u2083)\u2082]\u207A+Cl\u207B+2H\u2082O", "\u767D\u8272\u6C89\u6DC0\u6EB6\u89E3");
+    dis("*Cu(OH)\u2082 NH3w NH3w NH3w NH3w", "CuNH3 OH OH", "Cu(OH)\u2082+4NH\u2083\xB7H\u2082O \u2192 [Cu(NH\u2083)\u2084]\xB2\u207A+2OH\u207B+4H\u2082O", "\u84DD\u8272\u6C89\u6DC0\u6EB6\u89E3\uFF0C\u6EB6\u6DB2\u53D8\u6DF1\u84DD");
+    dis("*Mg(OH)\u2082 NH4 NH4", "Mg NH3w NH3w", "Mg(OH)\u2082+2NH\u2084\u207A \u2192 Mg\xB2\u207A+2NH\u2083\xB7H\u2082O", "\u767D\u8272\u6C89\u6DC0\u6EB6\u89E3");
+    dis("*H\u2082SiO\u2083 OH OH", "SiO3", "H\u2082SiO\u2083+2OH\u207B \u2192 SiO\u2083\xB2\u207B+2H\u2082O", "\u80F6\u72B6\u6C89\u6DC0\u6EB6\u89E3");
+  }
+  const EQS = [
+    { eq: "BaSO\u2084(s) \u21CC Ba\xB2\u207A+SO\u2084\xB2\u207B", has: ["BaSO\u2084"], dh: 1, R: ["Ba", "SO4"] },
+    { eq: "AgCl(s) \u21CC Ag\u207A+Cl\u207B", has: ["AgCl"], dh: 1, R: ["Ag", "Cl"] },
+    { eq: "CaCO\u2083(s) \u21CC Ca\xB2\u207A+CO\u2083\xB2\u207B", has: ["CaCO\u2083"], dh: -1, L: ["H"], R: ["Ca", "CO3"] },
+    { eq: "Mg(OH)\u2082(s) \u21CC Mg\xB2\u207A+2OH\u207B", has: ["Mg(OH)\u2082"], dh: 1, L: ["H", "NH4"], R: ["Mg", "OH"] },
+    { eq: "N\u2082O\u2084 \u21CC 2NO\u2082", has: ["N\u2082O\u2084", "NO\u2082"], dh: 1, dn: 1 },
+    { eq: "N\u2082+3H\u2082 \u21CC 2NH\u2083", has: ["NH\u2083"], dh: -1, dn: -2 },
+    { eq: "2SO\u2082+O\u2082 \u21CC 2SO\u2083", has: ["SO\u2083"], dh: -1, dn: -1 },
+    { eq: "Fe\xB3\u207A+3SCN\u207B \u21CC Fe(SCN)\u2083", has: ["FeSCN"], dh: -1, L: ["Fe", "SCN"] },
+    { eq: "Cu\xB2\u207A+4Cl\u207B \u21CC [CuCl\u2084]\xB2\u207B", has: ["CuCl4"], dh: 1, L: ["Cl", "Cu"] },
+    { eq: "Co\xB2\u207A+4Cl\u207B \u21CC [CoCl\u2084]\xB2\u207B", has: ["CoCl4"], dh: 1, L: ["Cl", "Co"] },
+    { eq: "Cr\u2082O\u2087\xB2\u207B+H\u2082O \u21CC 2CrO\u2084\xB2\u207B+2H\u207A", has: ["Cr2O7", "CrO4"], dh: 1, L: ["OH"], R: ["H"] },
+    { eq: "CO\u2082+H\u2082O \u21CC H\u2082CO\u2083", has: ["H2CO3"], dh: -1, dn: -1 },
+    { eq: "NH\u2083+H\u2082O \u21CC NH\u2083\xB7H\u2082O", has: ["NH3w"], dh: -1, dn: -1 }
+  ];
+  const inBottle = /* @__PURE__ */ __name((k) => flask.ions.includes(k) || flask.gas.includes(k) || flask.ppt.includes(k), "inBottle");
+  const eqNow = /* @__PURE__ */ __name(() => EQS.filter((e) => e.has.some(inBottle)), "eqNow");
+  function eqPos(e) {
+    let p = 50;
+    const why = [];
+    const push = /* @__PURE__ */ __name((d, w2) => {
+      if (d) {
+        p += d;
+        why.push(w2 + (d > 0 ? "\uFF0C\u53F3\u79FB" : "\uFF0C\u5DE6\u79FB"));
+      }
+    }, "push");
+    push(e.dh * 15 * flask.t, flask.t > 0 ? "\u5347\u6E29" : "\u964D\u6E29");
+    push(-(e.dn || 0) * 10 * Math.sign(flask.p || 0), flask.p > 0 ? "\u52A0\u538B" : "\u51CF\u538B");
+    for (const k of e.L || []) if (inBottle(k)) push(15, (SPEC[k] || (C[k] || [k])[0]) + (k == "OH" && (e.R || []).includes("H") ? " \u6D88\u8017 H\u207A" : k == "H" || k == "NH4" ? " \u6D88\u8017\u751F\u6210\u7269" : " \u589E\u591A"));
+    for (const k of e.R || []) if (inBottle(k)) push(-15, (SPEC[k] || (C[k] || [k])[0]) + " \u589E\u591A");
+    return [Math.max(5, Math.min(95, p)), why];
+  }
+  __name(eqPos, "eqPos");
+  function openEq() {
+    const o = document.createElement("div");
+    o.className = "help sheet";
+    o.innerHTML = `<div class="help-in"><h1 class="small">\u5316\u5B66\u5E73\u8861</h1><p>\u53EF\u9006\u53CD\u5E94\u4E0D\u4F1A\u8FDB\u884C\u5230\u5E95\uFF0C\u6B63\u53CD\u5E94\u548C\u9006\u53CD\u5E94\u540C\u65F6\u8FDB\u884C\u3002\u6E29\u5EA6\u3001\u538B\u5F3A\u3001\u6D53\u5EA6\u6539\u53D8\u65F6\uFF0C\u5E73\u8861\u5411\u524A\u5F31\u8FD9\u4E2A\u6539\u53D8\u7684\u65B9\u5411\u79FB\u52A8\u3002</p>${eqNow().map((e) => {
+      const [p, why] = eqPos(e);
+      return `<div class="hs" style="padding:10px 14px"><p class="formula">${e.eq}</p><div class="eqbar"><u style="width:${p}%"></u></div><p>\u504F\u5411\u751F\u6210\u7269\u7EA6 ${p}%\uFF08\u793A\u610F\uFF09<br>${why.join("\uFF1B") || "\u5F53\u524D\u6761\u4EF6\u4E0B\u4FDD\u6301\u5E73\u8861"}</p><p>\u6B63\u5411${e.dh > 0 ? "\u5438\u70ED" : "\u653E\u70ED"}${e.dn ? "\uFF0C\u6C14\u4F53\u5206\u5B50\u6570" + (e.dn > 0 ? "\u589E\u52A0" : "\u51CF\u5C11") : ""}</p></div>`;
+    }).join("")}<button class="btn go big">\u5173\u95ED</button></div>`;
+    o.querySelector("button").onclick = () => o.remove();
+    document.body.append(o);
+  }
+  __name(openEq, "openEq");
+  const FIX = { F: -1, Li: 1, Na: 1, K: 1, Rb: 1, Cs: 1, Mg: 2, Ca: 2, Ba: 2, Sr: 2, Zn: 2, Al: 3, Ag: 1, H: 1, O: -2 };
+  function oxParse(s) {
+    const st = [{}], re = /([A-Z][a-z]?)(\d*)|([(\[])|([)\]])(\d*)/g;
+    let x;
+    while (x = re.exec(s)) {
+      const t = st[st.length - 1];
+      if (x[1]) t[x[1]] = (t[x[1]] || 0) + (+x[2] || 1);
+      else if (x[3]) st.push({});
+      else if (st.length > 1) {
+        const g = st.pop(), u = st[st.length - 1];
+        for (const k in g) u[k] = (u[k] || 0) + g[k] * (+x[5] || 1);
+      }
+    }
+    return st[0];
+  }
+  __name(oxParse, "oxParse");
+  function states(side) {
+    const out = {}, put = /* @__PURE__ */ __name((k, o, n) => {
+      for (let i = 0; i < Math.round(n); i++) (out[k] = out[k] || []).push(o);
+    }, "put");
+    for (let p of side.split(/(?<![⁺⁻])\+|(?<=[⁺⁻])\+/)) {
+      p = p.trim().replace(/[₀-₉]/g, (c) => "\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089".indexOf(c)).replace(/\((浓|稀|c|aq|s)\)|[↑↓]/g, "");
+      let n = +(p.match(/^\d+/) || [1])[0];
+      p = p.replace(/^\d+/, "");
+      let q = 0;
+      const ch = p.match(/([²³⁴]?)([⁺⁻])$/);
+      if (ch) {
+        q = ({ "\xB2": 2, "\xB3": 3, "\u2074": 4 }[ch[1]] || 1) * (ch[2] == "\u207A" ? 1 : -1);
+        p = p.slice(0, -ch[0].length);
+      }
+      const m = {};
+      for (const part of p.split("\xB7")) {
+        const k = +(part.match(/^\d+/) || [1])[0], a = oxParse(part.replace(/^\d+/, ""));
+        for (const e in a) m[e] = (m[e] || 0) + a[e] * k;
+      }
+      const els = Object.keys(m);
+      if (!els.length) continue;
+      if (els.length == 1) {
+        put(els[0], q / m[els[0]], m[els[0]] * n);
+        continue;
+      }
+      const ox = {};
+      for (const e of els) if (e in FIX) ox[e] = FIX[e];
+      if (/^(H2O2|Na2O2|BaO2)$/.test(p)) ox.O = -1;
+      if (m.O) {
+        if (/SO4/.test(p)) ox.S = 6;
+        else if (/SO3/.test(p)) ox.S = 4;
+        if (/NO3/.test(p)) ox.N = 5;
+        if (/CO3/.test(p)) ox.C = 4;
+        if (/PO4/.test(p)) ox.P = 5;
+      } else for (const e of ["Cl", "Br", "I", "S"]) if (m[e]) ox[e] = e == "S" ? -2 : -1;
+      if (/NH4/.test(p)) ox.N = -3;
+      const rest = els.filter((e) => !(e in ox));
+      if (rest.length == 1) ox[rest[0]] = (q - els.reduce((t, e) => t + (e in ox ? ox[e] * m[e] : 0), 0)) / m[rest[0]];
+      for (const e of els) if (e in ox) put(e, ox[e], m[e] * n);
+    }
+    return out;
+  }
+  __name(states, "states");
+  function electrons(eq) {
+    const [l, r] = (eq || "").split("\u2014")[0].split(/→|⇌/);
+    if (!r) return 0;
+    const a = states(l), b = states(r);
+    let t = 0;
+    for (const k in a) {
+      if (!b[k]) continue;
+      const x = [...a[k]], y = [];
+      for (const v of b[k]) {
+        const i = x.indexOf(v);
+        if (i < 0) y.push(v);
+        else x.splice(i, 1);
+      }
+      x.sort((i, j) => i - j);
+      y.sort((i, j) => i - j);
+      x.forEach((v, i) => {
+        if (y[i] > v) t += y[i] - v;
+      });
+    }
+    return Math.round(t);
+  }
+  __name(electrons, "electrons");
+  function fixed(st) {
+    const e = { ...st.e }, eq = (st.eq || "").split("\u2014")[0], z = electrons(st.eq), out = eq.split(/→|⇌/)[1] || "";
+    const [bn, b] = st.fx == "boom" || st.fx == "thermite" ? ["\u7206\u70B8", 8] : st.fx == "fire" ? ["\u71C3\u70E7", 8] : z ? ["\u6C27\u5316\u8FD8\u539F(\u7535\u5B50" + z + ")", 4 + Math.min(6, z)] : ["\u975E\u6C27\u5316\u8FD8\u539F", 4];
+    const [pn, p] = out.includes("\u2191") ? ["\u6C14\u4F53", 1.3] : out.includes("\u2193") ? ["\u6C89\u6DC0", 1.2] : /△|Δ|蒸/.test(st.eq + (st.see || "")) ? ["\u84B8\u53D1\u53D7\u70ED", 1.1] : ["\u65E0", 1];
+    const [yn, y] = /(Li|Na|K(?!r)|Rb|Cs)(?![a-z])/.test(eq) ? ["\u78B1\u91D1\u5C5E", 1.15] : /(Ra|Th|Po|U)(?![a-z])/.test(eq) ? ["\u653E\u5C04\u6027", 1.5] : /(Pb|Hg|Ag|Ba|Cu)/.test(eq) ? ["\u91CD\u91D1\u5C5E", 1.2] : ["\u666E\u901A", 1];
+    const v = Math.min(14, Math.round(b * p * y));
+    for (const k of ["d", "s", "h"]) if (e[k]) e[k] = v;
+    Object.defineProperty(e, "how", { value: e.d || e.s || e.h ? `${bn}${b} \xD7 ${pn}${p} \xD7 ${yn}${y} = ${v}` : "" });
+    return e;
+  }
+  __name(fixed, "fixed");
+  const RULES = [
+    { n: "\u9178\u96FE", d: "\u6BCF\u56DE\u5408\u5F00\u59CB\uFF0C\u74F6\u91CC\u6EF4\u5165\u4E00\u4E2A H\u207A" },
+    { n: "\u51DD\u56FA", d: "\u6C89\u6DC0\u4E0D\u4F1A\u6D88\u5931\uFF1A\u9178\u6EB6\u3001\u8FC7\u6EE4\u90FD\u65E0\u6548\u3002\u751F\u6210\u6C89\u6DC0\u7684\u4E00\u65B9\u83B7\u5F97 4 \u62A4\u76FE" },
+    { n: "\u5BC6\u95ED", d: "\u6C14\u4F53\u4E0D\u4F1A\u9038\u51FA\uFF0C\u74F6\u5B50\u66F4\u5BB9\u6613\u70B8" },
+    { n: "\u78B1\u96FE", d: "\u6BCF\u56DE\u5408\u5F00\u59CB\uFF0C\u74F6\u91CC\u6EF4\u5165\u4E00\u4E2A OH\u207B" },
+    { n: "\u7194\u7089", d: "\u74F6\u5B50\u59CB\u7EC8\u6E29\u70ED\u4EE5\u4E0A\uFF0C\u6C14\u4F53\u53CD\u5E94\u4F24\u5BB3 +3" },
+    { n: "\u8FF7\u96FE", d: "\u6BCF 3 \u56DE\u5408\uFF0C\u74F6\u91CC\u4E00\u79CD\u79BB\u5B50\u53D8\u6210\u672A\u77E5\u7269\uFF0C\u770B\u73B0\u8C61\u731C" }
+  ];
+  const BOOM = 12;
+  let rule = 0, risk = 0, fogK = null, LOCK = false;
+  const ruleIs = /* @__PURE__ */ __name((n) => RULES[rule].n == n, "ruleIs");
+  const isPpt = /* @__PURE__ */ __name((p) => !/^(Au|Cs|Hg|Co|Ni|Na|Mg|Al|Fe|Cu|Zn|Ag|Pb|C|Si|S|钝化.*|[A-Z][a-z]?[₂₃]?O[₂₃₄]?)$/.test(p), "isPpt");
+  const riskGain = /* @__PURE__ */ __name((f, steps) => Math.round((8 * f.gas.length + (gear.cool ? 0 : 10 * Math.max(0, f.t - (ruleIs("\u7194\u7089") ? 1 : 0))) + 10 * Math.max(0, f.p || 0) + 5 * steps.length) * gear.k * 0.75) || -8, "riskGain");
+  const riskAfter = /* @__PURE__ */ __name((f, steps) => Math.max(0, Math.min(100, risk + riskGain(f, steps))), "riskAfter");
+  const holdHeat = /* @__PURE__ */ __name(() => {
+    if (ruleIs("\u7194\u7089") && flask.t < 1) flask.t = 1;
+  }, "holdHeat");
+  function arenaStart() {
+    rule = cfg.mode == "story" ? cfg.i : Math.random() * RULES.length | 0;
+    risk = 0;
+    fogK = null;
+    LOCK = ruleIs("\u51DD\u56FA");
+  }
+  __name(arenaStart, "arenaStart");
+  function arenaRound() {
+    if (ruleIs("\u9178\u96FE") || ruleIs("\u78B1\u96FE")) {
+      const k = ruleIs("\u9178\u96FE") ? "H" : "OH";
+      if (flask.ions.filter((x) => x == k).length < 3) {
+        const o = resolve(k, flask);
+        flask = clone(o);
+        holdHeat();
+        record("\u573A\u5730", RULES[rule].n + "\uFF1A\u6EF4\u5165 " + C[k][0], o.steps.map((s) => ({ eq: s.eq, see: s.see, eff: "" })), "");
+        $("msg").textContent = RULES[rule].n + "\uFF1A\u6EF4\u5165 " + C[k][0];
+      }
+    }
+    if (ruleIs("\u8FF7\u96FE") && round % 3 == 1) {
+      const hide = ["H", "OH", "Cl", "SO4", "CO3", "Ba", "Ag", "Cu", "Ca", "NH4", "I", "SCN"];
+      let c = hide.filter((k) => flask.ions.includes(k));
+      if (!c.length) {
+        c = hide.filter((k) => !resolve(k, flask).steps.length);
+        if (c.length) {
+          const k = c[Math.random() * c.length | 0];
+          flask.ions.push(k);
+          c = [k];
+        }
+      }
+      fogK = c[Math.random() * c.length | 0] || null;
+      if (fogK) $("msg").textContent = "\u8FF7\u96FE\uFF1A\u74F6\u91CC\u6709\u4E00\u79CD\u4E1C\u897F\u770B\u4E0D\u6E05\u4E86";
+    }
+    showFlask();
+  }
+  __name(arenaRound, "arenaRound");
+  let calm = 0;
+  async function addRisk(w2, el, steps) {
+    risk = Math.max(0, riskAfter(flask, steps) - calm);
+    calm = 0;
+    showFlask();
+    if (risk < 100) return;
+    const who = w2 == me ? "\u4F60" : cfg.name;
+    await wait(500);
+    if (S) S.shatter();
+    sfx("boom");
+    risk = 0;
+    fogK = null;
+    flask = empty();
+    holdHeat();
+    gasMark = [];
+    banner("\u70B8\u74F6\uFF01", who + " \u53D7\u5230 " + BOOM + " \u70B9\u4F24\u5BB3\uFF0C\u74F6\u5B50\u6E05\u7A7A", "#ff7a40", 2e3);
+    sfx("boom");
+    burst("boom", ...pot3(), 1.6);
+    flash("boom");
+    if (S) S.fx("boom");
+    document.body.classList.remove("shake");
+    document.body.offsetWidth;
+    document.body.classList.add("shake");
+    hurt(w2, el, BOOM);
+    record(who, "\u70B8\u74F6", [], "\u4E0D\u7A33\u5B9A\u5EA6\u6EE1\u4E86\uFF0C\u53D7\u5230 " + BOOM + " \u70B9\u4F24\u5BB3");
+    showFlask();
+    render();
+    await wait(1500);
+    const rest = GEARS.filter((g) => g !== gear);
+    setGear(rest[Math.random() * rest.length | 0]);
+    showFlask();
+    await wait(800);
+  }
+  __name(addRisk, "addRisk");
+  const GEARS = [
+    { n: "\u9525\u5F62\u74F6", t: "\u6807\u51C6\u4EEA\u5668\uFF0C\u6CA1\u6709\u4EFB\u4F55\u52A0\u6210\u6216\u60E9\u7F5A", k: 1, p: [[0, -1.62], [1.48, -1.62], [1.62, -1.42], [0.48, 0.65], [0.48, 1.45], [0.64, 1.56]] },
+    { n: "\u70E7\u676F", t: "\u655E\u53E3\uFF1A\u4E0D\u7A33\u5B9A\u5EA6\u6DA8\u5F97\u6162\u4E09\u6210\uFF1B\u6BCF\u56DE\u5408\u7ED3\u675F\u65F6\u6C14\u4F53\u5168\u90E8\u8DD1\u6389\uFF08\u201C\u5BC6\u95ED\u201D\u573A\u5730\u9664\u5916\uFF09", k: 0.7, open: 1, p: [[0, -1.62], [1.3, -1.62], [1.38, -1.5], [1.38, 0.95], [1.52, 1.08]] },
+    { n: "\u8BD5\u7BA1", t: "\u7EC6\u957F\uFF1A\u6BCF\u4E2A\u4F24\u5BB3\u53CD\u5E94 +3\uFF1B\u4E0D\u7A33\u5B9A\u5EA6\u6DA8\u5F97\u5FEB\u56DB\u6210\uFF0C\u66F4\u5BB9\u6613\u70B8", k: 1.4, d: /* @__PURE__ */ __name(() => 3, "d"), p: [[0, -1.62], [0.38, -1.55], [0.62, -1.34], [0.68, -1.05], [0.68, 1.45], [0.8, 1.56]] },
+    { n: "\u5706\u5E95\u70E7\u74F6", t: "\u74F6\u6E29\u9AD8\u4E8E\u5BA4\u6E29\u65F6\uFF0C\u6BCF\u4E2A\u4F24\u5BB3\u53CD\u5E94 +4", k: 1, d: /* @__PURE__ */ __name((f) => f.t > 0 ? 4 : 0, "d"), p: [[0, -1.62], [0.6, -1.55], [1.1, -1.3], [1.38, -0.75], [1.3, -0.2], [0.9, 0.25], [0.4, 0.55], [0.4, 1.45], [0.56, 1.56]] },
+    { n: "\u5769\u57DA", t: "\u8010\u9AD8\u6E29\uFF1A\u74F6\u6E29\u518D\u9AD8\u4E5F\u4E0D\u4F1A\u589E\u52A0\u4E0D\u7A33\u5B9A\u5EA6", k: 1, cool: 1, clay: 1, p: [[0, -1.62], [0.82, -1.62], [0.96, -1.46], [1.5, -0.05], [1.66, 0.06]] },
+    { n: "\u7535\u89E3\u69FD", t: "\u77F3\u58A8\u7535\u6781\u63A5\u7535\u6E90\uFF1A\u53EF\u4EE5\u4E3B\u52A8\u201C\u901A\u7535\u201D\u7535\u89E3\u74F6\u5185\u6EB6\u6DB2\uFF08\u6BCF\u56DE\u5408\u4E00\u6B21\uFF0C\u8017 1 \u884C\u52A8\uFF09", k: 1, rig: "el", act: ["EL", "\u26A1 \u901A\u7535"], p: [[0, -1.62], [1.2, -1.62], [1.28, -1.5], [1.28, 0.45], [1.36, 0.55]] },
+    { n: "\u76D0\u6865\u539F\u7535\u6C60", t: "\u4E24\u4E2A\u534A\u7535\u6C60\u7528\u76D0\u6865\u8FDE\u901A\uFF1A\u6709\u91D1\u5C5E\u53C2\u4E0E\u7684\u53CD\u5E94\u4F24\u5BB3 +5\uFF0C\u4E0D\u7A33\u5B9A\u5EA6\u6DA8\u5F97\u6162\u4E24\u6210", k: 0.8, rig: "salt", d: /* @__PURE__ */ __name((f, st) => /(^|\+)\d*(Zn|Fe|Cu|Al|Mg)(\+|→)/.test(st.eq) ? 5 : 0, "d"), p: [[0, -1.62], [0.95, -1.62], [1.02, -1.52], [1.02, 0.3], [1.1, 0.4]] },
+    { n: "\u84B8\u998F\u88C5\u7F6E", t: "\u5E26\u51B7\u51DD\u7BA1\u548C\u63A5\u6536\u74F6\uFF1A\u53EF\u4EE5\u4E3B\u52A8\u201C\u84B8\u998F\u201D\uFF0C\u84B8\u51FA\u6EB6\u5242\u3001\u6790\u51FA\u6676\u4F53\uFF08\u6BCF\u56DE\u5408\u4E00\u6B21\uFF0C\u8017 1 \u884C\u52A8\uFF09", k: 1, rig: "still", act: ["EV", "\u2668 \u84B8\u998F"], p: [[0, -1.62], [0.6, -1.55], [1.1, -1.3], [1.38, -0.75], [1.3, -0.2], [0.9, 0.25], [0.4, 0.55], [0.4, 1.45], [0.56, 1.56]] }
+  ];
+  async function gearAct() {
+    if (busy || marks || !acts || !me.act || !gear.act) return;
+    busy = true;
+    me.act = 0;
+    excess = false;
+    sel = [];
+    await play(me, [card(gear.act[0])]);
+    if (over()) return;
+    busy = false;
+    showFlask();
+    render();
+    if (!acts) foeTurn();
+  }
+  __name(gearAct, "gearAct");
+  const WHY = ["\u684C\u5B50\u5E95\u4E0B\u4F38\u51FA\u4E00\u53EA\u624B\uFF0C\u628A\u4EEA\u5668\u8C03\u4E86\u5305", "\u70DB\u706B\u6643\u4E86\u4E00\u4E0B\uFF0C\u4EEA\u5668\u5C31\u4E0D\u662F\u539F\u6765\u90A3\u4E2A\u4E86", "\u515C\u5E3D\u4EBA\u6253\u4E86\u4E2A\u54CD\u6307", "\u5899\u4E0A\u7684\u773C\u775B\u7728\u4E86\u4E00\u4E0B", "\u6807\u672C\u7F50\u91CC\u4F20\u6765\u5495\u565C\u4E00\u58F0\uFF0C\u4F60\u7684\u4EEA\u5668\u53D8\u4E86\u6837", "\u4F60\u53D1\u8A93\u521A\u624D\u6CA1\u78B0\u8FC7\u5B83", "\u4E00\u53EA\u4E0D\u5B58\u5728\u7684\u732B\u628A\u5B83\u63A8\u4E0B\u4E86\u684C\uFF0C\u53C8\u8D54\u4E86\u4E00\u4E2A", "\u5B9E\u9A8C\u8BB0\u5F55\u4E0A\u7684\u5B57\u8FF9\u81EA\u5DF1\u6539\u4E86"];
+  let gear = GEARS[0], gearMoved = false;
+  function setGear(g) {
+    gear = g;
+    if (S) S.gear(g);
+  }
+  __name(setGear, "setGear");
+  function gearStart() {
+    gearMoved = false;
+    me.gear = me.act = 1;
+    setGear(GEARS[cfg.mode == "story" ? [0, 1, 4, 3, 6, 5, 7, 2][cfg.i % 8] : Math.random() * GEARS.length | 0]);
+  }
+  __name(gearStart, "gearStart");
+  function gearRound() {
+    me.gear = me.act = 1;
+    if (cfg.mode == "story" || gearMoved || round < 4 || Math.random() > 0.1) return;
+    gearMoved = true;
+    const rest = GEARS.filter((g) => g !== gear);
+    setGear(rest[Math.random() * rest.length | 0]);
+    const why = WHY[Math.random() * WHY.length | 0];
+    sfx("flash");
+    flash("flash");
+    banner("\u6362\u6210\u4E86" + gear.n, why + "<br>" + gear.t, "#c9a0ff", 2800);
+    $("msg").textContent = why + "\uFF1A" + gear.n;
+    record("\u795E\u79D8\u4E8B\u4EF6", "\u4EEA\u5668\u6362\u6210" + gear.n, [], why);
+    showFlask();
+  }
+  __name(gearRound, "gearRound");
+  function gearMenu() {
+    if (busy) return;
+    if (cfg.mode == "story") {
+      $("msg").textContent = "\u672C\u7AE0\u56FA\u5B9A\u4F7F\u7528" + gear.n + "\uFF1A" + gear.t;
+      return;
+    }
+    sfx("pick");
+    const o = document.createElement("div");
+    o.className = "ov home";
+    o.style.cssText = "display:flex;z-index:30";
+    o.innerHTML = `<div class="home-box" style="max-height:92vh;overflow:auto"><h1 class="small">\u6362\u4EEA\u5668</h1><p class="sub">\u74F6\u91CC\u7684\u4E1C\u897F\u548C\u4E0D\u7A33\u5B9A\u5EA6\u4F1A\u4E00\u8D77\u642C\u8FC7\u53BB \xB7 \u6BCF\u56DE\u5408\u4E00\u6B21</p>${GEARS.map((g, i) => `<button class="btn big" data-i="${i}" ${g === gear || !me.gear ? "disabled" : ""}>${g.n}${g === gear ? "\uFF08\u4F7F\u7528\u4E2D\uFF09" : ""}<small style="display:block;font-size:12px;opacity:.75;white-space:normal">${g.t}</small></button>`).join("")}<button class="btn go big" data-i="x">\u8FD4\u56DE</button></div>`;
+    o.onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      o.remove();
+      if (b.dataset.i == "x") return;
+      me.gear = 0;
+      setGear(GEARS[+b.dataset.i]);
+      sfx("water");
+      record("\u4F60", "\u6362\u7528" + gear.n, [], gear.t);
+      showFlask();
+      render();
+      $("msg").textContent = "\u6362\u6210\u4E86" + gear.n + "\uFF1A" + gear.t;
+    };
+    document.body.append(o);
+  }
+  __name(gearMenu, "gearMenu");
+  const QUESTS = [
+    ["\u5236\u51FA\u7EA2\u8910\u8272\u6C89\u6DC0", (s) => s.eq.includes("Fe(OH)\u2083")],
+    ["\u5236\u51FA\u84DD\u8272\u6C89\u6DC0", (s) => s.eq.includes("Cu(OH)\u2082\u2193")],
+    ["\u5236\u51FA\u4E00\u79CD\u767D\u8272\u6C89\u6DC0", (s) => /(BaSO₄|CaCO₃|AgCl|BaCO₃|Mg\(OH\)₂|Al\(OH\)₃)↓/.test(s.eq)],
+    ["\u5236\u51FA\u9EC4\u8272\u6C89\u6DC0", (s) => /(AgI|AgBr|PbI₂|Ag₃PO₄)↓/.test(s.eq)],
+    ["\u653E\u51FA\u4E00\u79CD\u6C14\u4F53", (s) => s.eq.includes("\u2191")],
+    ["\u5B8C\u6210\u4E00\u6B21\u6C27\u5316\u8FD8\u539F", (s) => electrons(s.eq) > 0],
+    ["\u8F6C\u79FB 4 \u4E2A\u4EE5\u4E0A\u7535\u5B50", (s) => electrons(s.eq) >= 4]
+  ];
+  const QBONUS = 12, TOXIC = /Cl₂|SO₂|NO₂|H₂S|NH₃|CO(?!₂)/;
+  const CLUE = { Cu: "\u84DD\u8272\u6EB6\u6DB2", Fe: "\u68D5\u9EC4\u8272\u6EB6\u6DB2", Fe2: "\u6D45\u7EFF\u8272\u6EB6\u6DB2", K: "\u9694\u84DD\u8272\u94B4\u73BB\u7483\u770B\uFF0C\u7130\u8272\u5448\u7D2B\u8272", Ba: "\u7130\u8272\u9EC4\u7EFF\u8272", Ca: "\u7130\u8272\u7816\u7EA2\u8272", Li: "\u7130\u8272\u7D2B\u7EA2\u8272", Sr: "\u7130\u8272\u6D0B\u7EA2\u8272", MnO4: "\u7D2B\u7EA2\u8272\u6EB6\u6DB2", Cr2O7: "\u6A59\u8272\u6EB6\u6DB2", CrO4: "\u9EC4\u8272\u6EB6\u6DB2", Br2: "\u6DF1\u7EA2\u68D5\u8272\u6DB2\u4F53\uFF0C\u6613\u6325\u53D1", Cl2g: "\u9EC4\u7EFF\u8272\u6C14\u4F53\uFF0C\u523A\u6FC0\u6027\u6C14\u5473", NH3g: "\u4F7F\u6E7F\u6DA6\u7684\u7EA2\u8272\u77F3\u854A\u8BD5\u7EB8\u53D8\u84DD", NO2g: "\u7EA2\u68D5\u8272\u6C14\u4F53", SO2g: "\u80FD\u4F7F\u54C1\u7EA2\u6EB6\u6DB2\u892A\u8272\u7684\u6C14\u4F53", Cum: "\u7D2B\u7EA2\u8272\u56FA\u4F53", CuO: "\u9ED1\u8272\u56FA\u4F53", Fe2O3: "\u7EA2\u68D5\u8272\u56FA\u4F53", Na2O2: "\u6DE1\u9EC4\u8272\u56FA\u4F53\uFF0C\u9047\u6C34\u5192\u6C14\u6CE1", Ag: "\u9047\u76D0\u9178\u751F\u6210\u4E0D\u6EB6\u4E8E\u785D\u9178\u7684\u767D\u8272\u6C89\u6DC0", CO3: "\u52A0\u9178\u653E\u51FA\u4F7F\u77F3\u7070\u6C34\u53D8\u6D51\u6D4A\u7684\u6C14\u4F53", I: "\u6EF4\u52A0\u6C2F\u6C34\u540E\u80FD\u4F7F\u6DC0\u7C89\u53D8\u84DD", Cl: "\u52A0\u785D\u9178\u94F6\u5F97\u767D\u8272\u6C89\u6DC0\uFF0C\u4E0D\u6EB6\u4E8E\u7A00\u785D\u9178", SO4: "\u52A0\u76D0\u9178\u65E0\u73B0\u8C61\uFF0C\u518D\u52A0\u6C2F\u5316\u94A1\u6709\u767D\u8272\u6C89\u6DC0" };
+  let quest = null;
+  const newQuest = /* @__PURE__ */ __name(() => {
+    const r = QUESTS.filter((q) => q !== quest);
+    quest = r[Math.random() * r.length | 0];
+  }, "newQuest");
+  function questCheck(w2, steps) {
+    if (!steps.some(quest[1])) return;
+    const o = w2 == me ? foe : me, done = quest[0];
+    newQuest();
+    hurt(o, w2 == me ? "foe" : "me", QBONUS);
+    record(w2 == me ? "\u4F60" : cfg.name, "\u5B8C\u6210\u5B9E\u9A8C\u4EFB\u52A1", [], done + "\uFF0C\u989D\u5916\u4F24\u5BB3 " + QBONUS);
+    setTimeout(() => banner("\u4EFB\u52A1\u5B8C\u6210\uFF01", done + "<br>\u989D\u5916\u4F24\u5BB3 " + QBONUS, "#8ff5a0", 1800), 900);
+  }
+  __name(questCheck, "questCheck");
+  function mystery() {
+    if (me.hand.some((c) => c.mys) || Math.random() > 0.35) return;
+    const list = me.hand.filter((c) => CLUE[c.k]);
+    if (list.length) list[Math.random() * list.length | 0].mys = 1;
+  }
+  __name(mystery, "mystery");
+  function maskCards() {
+    for (const c of me.hand) {
+      const el = document.querySelector(`[data-id="${c.id}"]`);
+      if (!el) continue;
+      let m = el.querySelector(".mask");
+      if (!c.mys) {
+        if (m) m.remove();
+        continue;
+      }
+      if (!m) {
+        m = document.createElement("span");
+        m.className = "mask";
+        m.innerHTML = `<b>\uFF1F</b><small>${CLUE[c.k]}</small>`;
+        el.append(m);
+      }
+    }
+    if (sel.some((c) => c.mys)) {
+      $("pot").textContent = "\u672A\u77E5\u8BD5\u5242";
+      $("msg").textContent = "\u672A\u77E5\u8BD5\u5242\uFF1A" + sel.filter((c) => c.mys).map((c) => CLUE[c.k]).join("\uFF1B");
+    }
+  }
+  __name(maskCards, "maskCards");
+  const toxics = /* @__PURE__ */ __name(() => flask.gas.filter((g) => TOXIC.test(g)), "toxics");
+  function fume(w2) {
+    const t = toxics();
+    if (!t.length) return;
+    hurt(w2, w2 == me ? "me" : "foe", 3 * t.length);
+    record(w2 == me ? "\u4F60" : cfg.name, "\u5438\u5165\u5C3E\u6C14", [], t.join("\u3001") + "\uFF0C\u53D7\u5230 " + 3 * t.length + " \u70B9\u4F24\u5BB3");
+  }
+  __name(fume, "fume");
+  function absorb() {
+    if (busy || !acts || !toxics().length) return;
+    acts--;
+    const t = toxics();
+    flask.gas = flask.gas.filter((g) => !TOXIC.test(g));
+    gasMark = gasMark.filter((g) => !TOXIC.test(g));
+    sfx("water");
+    record("\u4F60", "\u5C3E\u6C14\u5438\u6536", [], "\u5438\u6536\u4E86 " + t.join("\u3001"));
+    showFlask();
+    render();
+    $("msg").textContent = "\u5C3E\u6C14\u5DF2\u5438\u6536";
+    if (!acts) foeTurn();
+  }
+  __name(absorb, "absorb");
+  async function revealMys(cards, froms) {
+    const ghosts = await Promise.all(cards.map(async (c, i) => {
+      if (!c.mys) return null;
+      const el = document.querySelector(`#hand [data-id="${c.id}"]`);
+      if (!el) return null;
+      const r = el.getBoundingClientRect(), cx = r.x + r.width / 2, cy = r.y + r.height / 2, w0 = el.offsetWidth, big = Math.min(1.6 * w0, 130), tx = Math.max(big / 2 + 8, Math.min(innerWidth - big / 2 - 8, cx)), ty = cy - big * 0.95;
+      const g = document.createElement("div");
+      g.className = "reveal-card flipcard";
+      g.style.setProperty("--h", C[c.k][2]);
+      g.innerHTML = `<div class="rc-face"><b>${C[c.k][0]}</b><span class="art"><span class="mol">${atoms(c.k).map((a) => `<i style="--a:${AC[a]}"></i>`).join("") || `<em>${C[c.k][0]}</em>`}</span></span><small>${C[c.k][1]}</small><span class="rc-kind">${C[c.k][3]}</span></div>
+ <div class="reveal-cover"><span class="rc-q">?</span><small>${CLUE[c.k] || ""}</small></div>`;
+      document.body.append(g);
+      el.style.visibility = "hidden";
+      const at = /* @__PURE__ */ __name((x, y, w2, ry = 0) => `translate(${x - 69}px,${y - 98}px) perspective(700px) scale(${w2 / 138}) rotateY(${ry}deg)`, "at");
+      const go = /* @__PURE__ */ __name((a, b, ms, ease = "ease-out") => g.animate([{ transform: a }, { transform: b }], { duration: ms, easing: ease, fill: "forwards" }).finished, "go");
+      await go(at(cx, cy, w0), at(tx, ty, big), 240);
+      await go(at(tx, ty, big), at(tx, ty, big, 90), 170, "ease-in");
+      g.querySelector(".reveal-cover").remove();
+      sfx("crystal");
+      await go(at(tx, ty, big, -90), at(tx, ty, big), 220);
+      burst("crystal", tx, ty, 0.4);
+      await wait(650);
+      froms[i] = [tx, ty];
+      return g;
+    }));
+    return ghosts;
+  }
+  __name(revealMys, "revealMys");
+  function throwGhost(g) {
+    sfx("throw");
+    const from = getComputedStyle(g).transform, m = new DOMMatrix(from), r = g.getBoundingClientRect(), [px, py] = pot3(), dx = px - (r.x + r.width / 2), dy = py - (r.y + r.height / 2), k = [], N = 24, s0 = r.width / 138;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, e = t * t * (3 - 2 * t), lift = -Math.sin(Math.PI * t) * 90, s = s0 * (1 - 0.82 * e);
+      k.push({ transform: `translate(${m.e + dx * e}px,${m.f + dy * e + lift}px) scale(${s}) rotate(${e * 300}deg)`, opacity: t > 0.86 ? (1 - t) / 0.14 : 1, offset: t });
+    }
+    return g.animate(k, { duration: 620, fill: "forwards" }).finished.then(() => {
+      burst("crystal", px, py, 0.5);
+      g.remove();
+    });
+  }
+  __name(throwGhost, "throwGhost");
+  const ALL_EXTRA = "Fem Cum Alm Mgm Cm Sm H2g O2g Cl2g SO2g NH3g N2g CuO Fe2O3 Al2O3 SiO2 Na2O2 H2O2 NH3w dHNO3 cHNO3 cH2SO4 Cr2O7 Br HT HT IG IG HI CAT LT EL EL ICE cHCl cHCl MnO2 MnO2 cHNO3 dHNO3 cH2SO4 Na Fem Fem Cm Cm Alm Mgm Zn O2g H2g HT ICE".split(" ");
+  const POOLS = { all: /* @__PURE__ */ __name(() => [...POOL, ...POOL, ...ALL_EXTRA], "all"), basic: /* @__PURE__ */ __name(() => [...POOL], "basic") };
+  const COND = ["\u6761\u4EF6", "\u64CD\u4F5C"];
+  const rnd = /* @__PURE__ */ __name((a) => a[Math.random() * a.length | 0], "rnd");
+  const bottle = /* @__PURE__ */ __name((f) => [f.ions.length && "\u6EB6\u6DB2 " + f.ions.map((k) => k == fogK ? "\uFF1F\uFF1F" : SPEC[k] || C[k][0]).join(" "), f.ppt.length && "\u56FA\u4F53 " + f.ppt.join(" "), f.gas.length && "\u6C14\u4F53 " + f.gas.join(" ")].filter(Boolean).join("\uFF1B") || "\u6E05\u6C34", "bottle");
+  function createGame(o) {
+    let G, ev = [], uid = 0;
+    const P = /* @__PURE__ */ __name(() => G.p, "P");
+    const card2 = /* @__PURE__ */ __name((k) => ({ k, id: ++uid }), "card");
+    const draw = /* @__PURE__ */ __name((w2, n) => {
+      while (n-- > 0 && w2.hand.length < 7) w2.hand.push(card2(rnd(G.pool)));
+    }, "draw");
+    const load = /* @__PURE__ */ __name(() => {
+      flask = G.flask;
+      risk = G.risk;
+      rule = G.rule;
+      fogK = G.fogK;
+      LOCK = ruleIs("\u51DD\u56FA");
+      gear = GEARS[G.gear];
+      quest = QUESTS[G.quest];
+      calm = 0;
+    }, "load");
+    const save = /* @__PURE__ */ __name(() => {
+      G.flask = flask;
+      G.risk = risk;
+      G.fogK = fogK;
+      G.gear = GEARS.indexOf(gear);
+      G.quest = QUESTS.indexOf(quest);
+    }, "save");
+    const pub = /* @__PURE__ */ __name((w2) => ({ hp: w2.hp, max: w2.max, s: w2.s, b: w2.b, p: w2.p, r: w2.r, chain: w2.chain, swap: w2.swap, dump: w2.dump, drop: w2.drop, gear: w2.gear, act: w2.act, endCD: w2.endCD, n: w2.hand.length }), "pub");
+    const snap = /* @__PURE__ */ __name(() => {
+      save();
+      ev.push(JSON.parse(JSON.stringify({ k: "snap", flask, risk, rule: G.rule, gear: G.gear, quest: G.quest, fogK, round: G.round, turn: G.turn, acts: G.acts, p: P().map((w2) => ({ ...pub(w2), hand: w2.hand })) })));
+    }, "snap");
+    const E2 = /* @__PURE__ */ __name((k, d) => ev.push({ k, ...d }), "E");
+    const wait2 = /* @__PURE__ */ __name((ms) => E2("wait", { ms }), "wait");
+    const msg = /* @__PURE__ */ __name((seat, text2, mineText) => E2("msg", { seat, text: text2, mineText }), "msg");
+    const record2 = /* @__PURE__ */ __name((seat, act, steps, note) => {
+      const entry = { turn: G.round, seat, act, steps, note, hp: P().map((w2) => Math.max(0, w2.hp)), bottle: bottle(flask) };
+      G.log.push(entry);
+      E2("log", { entry });
+    }, "record");
+    const float = /* @__PURE__ */ __name((seat, text2, color) => E2("float", { seat, text: text2, color }), "float");
+    const dead = /* @__PURE__ */ __name(() => P().some((w2) => w2.hp <= 0), "dead");
+    function finish(winner, reason) {
+      if (G.over) return;
+      G.over = { winner, reason };
+      snap();
+      E2("over", { winner, reason, stats: P().map((w2) => ({ dmg: w2.dmg, heal: w2.heal, shield: w2.shield, rx: w2.rx, plays: w2.plays, hit: w2.hit, maxChain: w2.maxChain, bestDmg: w2.bestDmg, bestEq: w2.bestEq, hp: Math.max(0, w2.hp) })) });
+    }
+    __name(finish, "finish");
+    function check() {
+      if (G.over) return true;
+      const [a, b] = P();
+      if (a.hp > 0 && b.hp > 0) return false;
+      finish(a.hp <= 0 && b.hp <= 0 ? 1 - G.turn : a.hp <= 0 ? 1 : 0, "ko");
+      return true;
+    }
+    __name(check, "check");
+    function hurt2(seat, n) {
+      const w2 = P()[seat], block = Math.min(w2.s, n);
+      w2.s -= block;
+      w2.hp -= n - block;
+      E2("hurt", { seat, block, n });
+    }
+    __name(hurt2, "hurt");
+    function useful(w2, c) {
+      const a = resolve(c.k, flask);
+      return a.steps.length || w2.hand.some((d) => d !== c && resolve(d.k, a).steps.length);
+    }
+    __name(useful, "useful");
+    function mercy(w2) {
+      if (!w2.hand.length || w2.hand.some((c) => useful(w2, c))) return;
+      const i = Math.random() * w2.hand.length | 0;
+      for (let n = 0; n < 80; n++) {
+        w2.hand[i] = card2(rnd(G.pool));
+        if (useful(w2, w2.hand[i])) return;
+      }
+    }
+    __name(mercy, "mercy");
+    function vent() {
+      if (ruleIs("\u5BC6\u95ED")) return;
+      const out = [];
+      for (const x of gear.open ? [...flask.gas] : G.gasMark) {
+        const i = flask.gas.indexOf(x);
+        if (i >= 0) {
+          flask.gas.splice(i, 1);
+          out.push(x);
+        }
+      }
+      G.gasMark = [...flask.gas];
+      if (out.length) {
+        record2(null, out.join("\u3001") + " \u9038\u51FA\u74F6\u53E3", [], "\u6C14\u4F53\u4FDD\u7559\u4E24\u56DE\u5408\u540E\u9038\u51FA");
+        msg(null, out.join("\u3001") + " \u9038\u51FA\u74F6\u53E3");
+      }
+    }
+    __name(vent, "vent");
+    function addRisk2(seat, steps) {
+      risk = Math.max(0, riskAfter(flask, steps) - calm);
+      calm = 0;
+      snap();
+      if (risk < 100) return;
+      wait2(500);
+      risk = 0;
+      fogK = null;
+      flask = empty();
+      holdHeat();
+      G.gasMark = [];
+      E2("shatter", { seat, dmg: BOOM });
+      hurt2(seat, BOOM);
+      record2(seat, "\u70B8\u74F6", [], "\u4E0D\u7A33\u5B9A\u5EA6\u6EE1\u4E86\uFF0C\u53D7\u5230 " + BOOM + " \u70B9\u4F24\u5BB3");
+      snap();
+      wait2(1500);
+      const rest = GEARS.filter((g) => g !== gear);
+      gear = rnd(rest);
+      snap();
+      wait2(800);
+    }
+    __name(addRisk2, "addRisk");
+    function questCheck2(seat, steps) {
+      if (!steps.some(quest[1])) return;
+      const done = quest[0];
+      quest = rnd(QUESTS.filter((q) => q !== quest));
+      hurt2(1 - seat, QBONUS);
+      record2(seat, "\u5B8C\u6210\u5B9E\u9A8C\u4EFB\u52A1", [], done + "\uFF0C\u989D\u5916\u4F24\u5BB3 " + QBONUS);
+      E2("banner", { seat: null, title: "\u4EFB\u52A1\u5B8C\u6210\uFF01", sub: done + "<br>\u989D\u5916\u4F24\u5BB3 " + QBONUS, color: "#8ff5a0", ms: 1800 });
+      wait2(900);
+    }
+    __name(questCheck2, "questCheck");
+    function play2(seat, cards, ex) {
+      const w2 = P()[seat], o2 = P()[1 - seat];
+      const names = cards.map((c) => C[c.k][0]).join(" + "), syn = cards.length > 1 ? synthOf(cards.map((c) => c.k)) : null;
+      E2("fly", { seat, cards: cards.map((c) => ({ k: c.k, id: c.id, mys: c.mys || 0 })) });
+      w2.hand = w2.hand.filter((x) => !cards.includes(x));
+      calm = cards.reduce((t, c) => t + ({ ICE: 25, FL: 15 }[c.k] || 0), 0);
+      G.acts -= cards.length > 1 || ex ? 2 : 1;
+      snap();
+      if (syn) {
+        w2.plays++;
+        w2.hand.push(card2(syn));
+        E2("synth", { seat, text: names + " \u2192 " + C[syn][0], got: C[syn][0] });
+        record2(seat, "\u5408\u6210 " + names + " \u2192 " + C[syn][0], [], "\u5408\u6210\u724C\u56DE\u5230\u624B\u724C");
+        snap();
+        wait2(700);
+        addRisk2(seat, []);
+        return;
+      }
+      let out;
+      if (cards.length > 1) {
+        let f = empty(), steps = [];
+        for (const c of cards) {
+          f = resolve(c.k, f);
+          steps.push(...f.steps);
+        }
+        float(null, "\u9884\u53CD\u5E94\uFF01", "#ffd36a");
+        let cur = clone(flask);
+        cur.ppt.push(...f.ppt);
+        cur.gas.push(...f.gas);
+        for (const ion of f.ions) {
+          cur = resolve(ion, cur);
+          steps.push(...cur.steps);
+        }
+        out = { ...cur, steps };
+      } else out = resolve(cards[0].k, flask, ex);
+      if (ph(flask)[2] != 7 && Math.abs(ph(out)[2] - 7) < 0.1 && out.steps.some((s) => s.eq.startsWith("H\u207A+OH\u207B"))) out.steps.push({ eq: "pH = 7", e: { d: 6 }, fx: "flash", see: "\u6307\u793A\u5242\u6070\u597D\u53D8\u8272" });
+      const before = flask;
+      E2("thrown", { seat, keys: cards.map((c) => c.k) });
+      const act = (ex ? "\u8FC7\u91CF\u6295\u5165 " : "\u6295\u5165 ") + names, done = [];
+      w2.plays++;
+      if (out.steps.length) w2.hit++;
+      const solids = before.ppt.length;
+      flask = clone(out);
+      holdHeat();
+      if (radiation(flask) > radiation(before)) {
+        msg(null, "\u653E\u5C04\u6027\u79BB\u5B50\u8FDB\u74F6\uFF1A\u6BCF\u56DE\u5408\u5F00\u59CB\u6263\u8840\uFF0C\u6C89\u6DC0\u4E0B\u6765\u624D\u80FD\u5C01\u4F4F");
+        E2("banner", { seat: null, title: "\u2622 \u653E\u5C04\u6027", sub: "\u7559\u5728\u6EB6\u6DB2\u91CC\u4F1A\u6301\u7EED\u4F24\u4EBA\uFF0C\u6C89\u6DC0\u53EF\u5C01\u4F4F", color: "#b8ff30", ms: 1500 });
+        wait2(900);
+      }
+      if (ruleIs("\u51DD\u56FA") && flask.ppt.length > solids) {
+        w2.s += 4;
+        w2.shield += 4;
+        float(seat, "\u51DD\u56FA\u62A4\u76FE +4", "#b9d8ff");
+      }
+      if (!out.steps.length) {
+        snap();
+        const cond = C[cards[0].k][3] == "\u6761\u4EF6";
+        msg(seat, names + (cond ? " \u6CA1\u6709\u80FD\u5F15\u53D1\u7684\u53CD\u5E94" : " \u7559\u5728\u74F6\u4E2D"));
+        wait2(600);
+      }
+      let n = 0;
+      for (const st of out.steps) {
+        const up = Math.min(99 - risk, Math.round(5 * gear.k * 0.75));
+        if (up > 0) {
+          risk += up;
+          calm += up;
+          snap();
+          float(null, "\u4E0D\u7A33\u5B9A +" + up, "#ffb060");
+        }
+        w2.rx++;
+        w2.maxChain = Math.max(w2.maxChain, w2.chain + 1);
+        const m = [1, 1.5, 2][Math.min(w2.chain, 2)], rate = flask.t >= 2 ? 1.25 : 1, e = fixed(st), type = st.fx;
+        w2.chain++;
+        if (e.d && !st.filter) e.d = Math.round(e.d * m * rate);
+        if (e.d && ruleIs("\u7194\u7089") && (type == "gas" || st.eq.includes("\u2191"))) e.d += 3;
+        if (e.d && gear.d) e.d += gear.d(flask, st);
+        if (n++ || m > 1) {
+          float(null, m > 1 ? "\u8FDE\u9501 \xD7" + m : "\u8FDE\u9501\u53CD\u5E94\uFF01", "#ffd36a");
+          wait2(500);
+        }
+        const eff = text(e);
+        E2("react", { seat, eq: st.eq, see: st.see || "", eff, how: e.how || "", fx: type, col: st.col, evap: st.evap ? 1 : 0, d: e.d || 0 });
+        wait2(450);
+        if (e.d) {
+          w2.dmg += e.d;
+          if (e.d > w2.bestDmg) {
+            w2.bestDmg = e.d;
+            w2.bestEq = st.eq;
+          }
+          hurt2(1 - seat, e.d);
+          E2("hit", { seat: 1 - seat });
+        }
+        if (e.s) {
+          w2.s += e.s;
+          w2.shield += e.s;
+          E2("sfx", { n: "shield" });
+          float(seat, "\u62A4\u76FE +" + e.s, "#b9d8ff");
+        }
+        if (e.h) {
+          E2("sfx", { n: "heal" });
+          const got = Math.min(w2.max - w2.hp, e.h), over2 = e.h - got;
+          w2.hp += got;
+          w2.heal += got;
+          if (got) float(seat, "+" + got, "#8ff5a8");
+          if (over2 >= 2) {
+            w2.s += Math.floor(over2 / 2);
+            wait2(250);
+            float(seat, "\u6EA2\u51FA\u8F6C\u62A4\u76FE +" + Math.floor(over2 / 2), "#b9d8ff");
+          }
+        }
+        if (e.r) {
+          w2.r = Math.min(3, w2.r + e.r);
+          float(seat, "\u6301\u7EED\u56DE\u590D", "#8ff5a8");
+        }
+        if (e.b) o2.b += e.b;
+        if (e.p) o2.p += e.p;
+        if (e.q && o2.hand.length) {
+          o2.hand.splice(Math.random() * o2.hand.length | 0, 1);
+          float(1 - seat, "\u624B\u724C \u22121", "#ddffff");
+        }
+        done.push({ eq: st.eq, see: st.see, eff });
+        snap();
+        if (dead()) break;
+        wait2(2900);
+      }
+      record2(seat, act, done, done.length ? "" : C[cards[0].k][3] == "\u6761\u4EF6" ? "\u74F6\u4E2D\u6CA1\u6709\u6EE1\u8DB3\u8BE5\u6761\u4EF6\u7684\u53CD\u5E94\u7269" : "\u74F6\u4E2D\u6682\u65F6\u6CA1\u6709\u80FD\u548C\u5B83\u53CD\u5E94\u7684\u7269\u8D28");
+      questCheck2(seat, out.steps);
+      if (!dead()) addRisk2(seat, out.steps);
+      snap();
+      wait2(300);
+    }
+    __name(play2, "play");
+    function status(seat) {
+      const w2 = P()[seat], evs = [];
+      if (w2.r && w2.hp > 0) {
+        const got = Math.min(w2.max - w2.hp, 4);
+        w2.hp += got;
+        w2.heal += got;
+        w2.r--;
+        if (got) {
+          float(seat, "\u56DE\u590D +" + got, "#8ff5a8");
+          evs.push("\u6301\u7EED\u56DE\u590D +" + got);
+        }
+      }
+      if (w2.b) {
+        w2.hp -= w2.b;
+        float(seat, "\u707C\u70E7 \u2212" + w2.b, "#ffb347");
+        evs.push("\u707C\u70E7 \u2212" + w2.b);
+        w2.b--;
+      }
+      const rad = radiation(flask);
+      if (rad) {
+        w2.hp -= rad;
+        float(seat, "\u8F90\u5C04 \u2212" + rad, "#b8ff30");
+        evs.push("\u8F90\u5C04 \u2212" + rad);
+      }
+      if (w2.p) {
+        w2.hp -= w2.p;
+        float(seat, "\u4E2D\u6BD2 \u2212" + w2.p, "#b7e34b");
+        evs.push("\u4E2D\u6BD2 \u2212" + w2.p);
+        w2.p--;
+      }
+      if (evs.length) {
+        record2(seat, "\u56DE\u5408\u7ED3\u7B97", [], evs.join("\uFF0C"));
+        snap();
+      }
+    }
+    __name(status, "status");
+    function fume2(seat) {
+      const t = toxics();
+      if (!t.length) return;
+      hurt2(seat, 3 * t.length);
+      record2(seat, "\u5438\u5165\u5C3E\u6C14", [], t.join("\u3001") + "\uFF0C\u53D7\u5230 " + 3 * t.length + " \u70B9\u4F24\u5BB3");
+      snap();
+    }
+    __name(fume2, "fume");
+    function arenaRoundS() {
+      if (ruleIs("\u9178\u96FE") || ruleIs("\u78B1\u96FE")) {
+        const k = ruleIs("\u9178\u96FE") ? "H" : "OH";
+        if (flask.ions.filter((x) => x == k).length < 3) {
+          const r = resolve(k, flask);
+          flask = clone(r);
+          holdHeat();
+          record2(null, "\u573A\u5730 " + RULES[rule].n + "\uFF1A\u6EF4\u5165 " + C[k][0], r.steps.map((s) => ({ eq: s.eq, see: s.see, eff: "" })), "");
+          msg(null, RULES[rule].n + "\uFF1A\u6EF4\u5165 " + C[k][0]);
+        }
+      }
+      if (ruleIs("\u8FF7\u96FE") && G.round % 3 == 1) {
+        const hide = ["H", "OH", "Cl", "SO4", "CO3", "Ba", "Ag", "Cu", "Ca", "NH4", "I", "SCN"];
+        let c = hide.filter((k) => flask.ions.includes(k));
+        if (!c.length) {
+          c = hide.filter((k) => !resolve(k, flask).steps.length);
+          if (c.length) {
+            const k = rnd(c);
+            flask.ions.push(k);
+            c = [k];
+          }
+        }
+        fogK = rnd(c) || null;
+        if (fogK) msg(null, "\u8FF7\u96FE\uFF1A\u74F6\u91CC\u6709\u4E00\u79CD\u4E1C\u897F\u770B\u4E0D\u6E05\u4E86");
+      }
+    }
+    __name(arenaRoundS, "arenaRoundS");
+    function newRound() {
+      G.round++;
+      vent();
+      if (flask.p) flask.p -= Math.sign(flask.p);
+      if (flask.t) {
+        const steps = [];
+        flask.t -= Math.sign(flask.t);
+        shift(flask, steps);
+        if (steps.length) {
+          record2(null, "\u6E29\u5EA6\u56DE\u843D", steps.map((s) => ({ eq: s.eq, see: s.see, eff: "" })), "");
+          E2("banner", { seat: null, title: steps[0].eq, sub: steps[0].see, color: "#f4ead6", ms: 1700 });
+        }
+      }
+      holdHeat();
+      arenaRoundS();
+      if (!G.gearMoved && G.round >= 4 && Math.random() < 0.1) {
+        G.gearMoved = true;
+        gear = rnd(GEARS.filter((g) => g !== gear));
+        const why = rnd(WHY);
+        E2("banner", { seat: null, title: "\u6362\u6210\u4E86" + gear.n, sub: why + "<br>" + gear.t, color: "#c9a0ff", ms: 2800 });
+        msg(null, why + "\uFF1A" + gear.n);
+        record2(null, "\u795E\u79D8\u4E8B\u4EF6\uFF1A\u4EEA\u5668\u6362\u6210" + gear.n, [], why);
+        E2("sfx", { n: "flash" });
+        wait2(1200);
+      }
+    }
+    __name(newRound, "newRound");
+    function startTurn(seat, acts2) {
+      const w2 = P()[seat];
+      G.turn = seat;
+      G.acts = acts2;
+      G.turns++;
+      E2("turn", { seat, acts: acts2 });
+      w2.s = 0;
+      fill(w2);
+      mercy(w2);
+      status(seat);
+      if (check()) return;
+      fill(w2);
+      w2.swap = 1;
+      w2.drop = 1;
+      w2.gear = 1;
+      w2.act = 1;
+      w2.chain = 0;
+      if (w2.endCD > 0) w2.endCD--;
+      if (!w2.hand.some((c) => c.mys) && Math.random() <= 0.35) {
+        const list = w2.hand.filter((c) => CLUE[c.k]);
+        if (list.length) rnd(list).mys = 1;
+      }
+      snap();
+    }
+    __name(startTurn, "startTurn");
+    const fill = /* @__PURE__ */ __name((w2) => draw(w2, 7 - w2.hand.length), "fill");
+    function endTurn() {
+      const seat = G.turn;
+      fume2(seat);
+      if (check()) return;
+      const next = 1 - seat;
+      if (next == G.first) {
+        newRound();
+        if (check()) return;
+      }
+      startTurn(next, 2);
+    }
+    __name(endTurn, "endTurn");
+    const afterAct = /* @__PURE__ */ __name(() => {
+      if (check()) return;
+      if (G.acts <= 0) endTurn();
+    }, "afterAct");
+    const ACT = {
+      play(w2, seat, m) {
+        const ids = m.ids;
+        if (!Array.isArray(ids) || ids.length < 1 || ids.length > 3 || new Set(ids).size != ids.length) return;
+        const cards = ids.map((id) => w2.hand.find((c) => c.id === id));
+        if (cards.some((c) => !c)) return;
+        const ex = !!m.ex && cards.length == 1;
+        if (G.acts < (cards.length > 1 || ex ? 2 : 1)) return;
+        if (cards.length > 1 && cards.some((c) => !["\u9633", "\u9634"].includes(C[c.k][3])) || ex && COND.includes(C[cards[0].k][3])) return;
+        play2(seat, cards, ex);
+        afterAct();
+        return 1;
+      },
+      drop(w2, seat, m) {
+        const i = flask.ions.indexOf(m.key);
+        if (!w2.drop || i < 0 || G.acts < 1) return;
+        const k = flask.ions[i];
+        flask.ions.splice(i, 1);
+        w2.drop = 0;
+        E2("sfx", { n: "water" });
+        record2(seat, "\u7528\u6EF4\u7BA1\u5438\u8D70 " + (SPEC[k] || C[k][0]), [], "");
+        snap();
+        return 1;
+      },
+      swap(w2, seat, m) {
+        if (!w2.swap || !Array.isArray(m.ids)) return;
+        const out = w2.hand.filter((c) => m.ids.includes(c.id));
+        if (!out.length) return;
+        w2.hand = w2.hand.filter((c) => !out.includes(c));
+        draw(w2, out.length);
+        mercy(w2);
+        w2.swap = 0;
+        record2(seat, "\u6362\u724C " + out.length + " \u5F20", [], "");
+        msg(seat, "\u6362\u4E86 " + out.length + " \u5F20\u724C");
+        snap();
+        return 1;
+      },
+      dump(w2, seat) {
+        if (!w2.dump || !(flask.ions.length + flask.ppt.length + flask.gas.length)) return;
+        w2.dump = 0;
+        const d = bottle(flask);
+        flask = empty();
+        holdHeat();
+        risk = 0;
+        fogK = null;
+        G.gasMark = [];
+        E2("sfx", { n: "water" });
+        record2(seat, "\u5012\u7A7A\u70E7\u74F6", [], "\u5012\u6389\uFF1A" + d);
+        msg(seat, "\u70E7\u74F6\u5012\u7A7A\u4E86");
+        snap();
+        return 1;
+      },
+      end(w2, seat) {
+        if (w2.endCD > 0) return;
+        w2.endCD = 3;
+        record2(seat, "\u63D0\u524D\u7ED3\u675F\u56DE\u5408", [], "\u7ED3\u675F\u56DE\u5408\u8FDB\u5165 3 \u56DE\u5408\u51B7\u5374");
+        endTurn();
+        return 1;
+      },
+      gear(w2, seat, m) {
+        const g = GEARS[m.i];
+        if (!w2.gear || !g || g === gear) return;
+        w2.gear = 0;
+        gear = g;
+        E2("sfx", { n: "water" });
+        record2(seat, "\u6362\u7528" + g.n, [], g.t);
+        msg(seat, "\u6362\u6210\u4E86" + g.n + "\uFF1A" + g.t);
+        snap();
+        return 1;
+      },
+      gearAct(w2, seat) {
+        if (!G.acts || !w2.act || !gear.act) return;
+        w2.act = 0;
+        const c = card2(gear.act[0]);
+        w2.hand.push(c);
+        play2(seat, [c], false);
+        afterAct();
+        return 1;
+      },
+      absorb(w2, seat) {
+        const t = toxics();
+        if (!G.acts || !t.length) return;
+        G.acts--;
+        flask.gas = flask.gas.filter((x) => !TOXIC.test(x));
+        G.gasMark = G.gasMark.filter((x) => !TOXIC.test(x));
+        E2("sfx", { n: "water" });
+        record2(seat, "\u5C3E\u6C14\u5438\u6536", [], "\u5438\u6536\u4E86 " + t.join("\u3001"));
+        msg(seat, "\u5C3E\u6C14\u5DF2\u5438\u6536");
+        snap();
+        afterAct();
+        return 1;
+      }
+    };
+    const flush = /* @__PURE__ */ __name(() => {
+      save();
+      const out = ev;
+      ev = [];
+      return out;
+    }, "flush");
+    return {
+      start() {
+        const first = Math.random() * 2 | 0;
+        G = {
+          pool: (POOLS[o.deck] || POOLS.all)(),
+          flask: empty(),
+          risk: 0,
+          rule: o.rule >= 0 && o.rule < RULES.length ? o.rule : Math.random() * RULES.length | 0,
+          fogK: null,
+          gear: o.gear >= 0 && o.gear < GEARS.length ? o.gear : Math.random() * GEARS.length | 0,
+          quest: Math.random() * QUESTS.length | 0,
+          gearMoved: false,
+          gasMark: [],
+          round: 1,
+          turn: first,
+          first,
+          turns: 0,
+          acts: 0,
+          log: [],
+          over: null,
+          p: [0, 1].map(() => ({ hp: o.hp, max: o.hp, s: 0, b: 0, p: 0, r: 0, chain: 0, swap: 1, dump: 1, drop: 1, gear: 1, act: 1, endCD: 0, hand: [], rx: 0, dmg: 0, heal: 0, shield: 0, plays: 0, hit: 0, maxChain: 0, bestDmg: 0, bestEq: "" }))
+        };
+        load();
+        holdHeat();
+        P().forEach((w2) => {
+          fill(w2);
+          mercy(w2);
+        });
+        record2(null, "\u573A\u5730 " + RULES[rule].n, [], RULES[rule].d);
+        E2("start", { first });
+        snap();
+        msg(null, "\u573A\u5730\xB7" + RULES[rule].n + "\uFF1A" + RULES[rule].d + " \u672C\u5C40\u4EEA\u5668\xB7" + gear.n);
+        E2("banner", { seat: null, title: "\u5BF9\u5C40\u5F00\u59CB", sub: "\u573A\u5730\xB7" + RULES[rule].n, color: "#ff8a6a", ms: 2e3 });
+        wait2(1600);
+        arenaRoundS();
+        startTurn(first, 1);
+        return flush();
+      },
+      act(seat, m) {
+        if (!G || G.over || G.turn !== seat || !Object.prototype.hasOwnProperty.call(ACT, m.a)) return null;
+        load();
+        const ok = ACT[m.a](P()[seat], seat, m);
+        const out = flush();
+        return ok ? out : null;
+      },
+      timeout() {
+        if (!G || G.over) return null;
+        load();
+        record2(G.turn, "\u8D85\u65F6", [], "\u56DE\u5408\u65F6\u95F4\u5230\uFF0C\u81EA\u52A8\u7ED3\u675F");
+        endTurn();
+        return flush();
+      },
+      forfeit(seat, reason) {
+        if (!G || G.over) return null;
+        load();
+        finish(1 - seat, reason);
+        return flush();
+      },
+      get over() {
+        return G && G.over;
+      },
+      get turn() {
+        return G.turn;
+      },
+      get turns() {
+        return G.turns;
+      },
+      get log() {
+        return G.log;
+      },
+      // 断线重连用：当前完整状态
+      resume() {
+        load();
+        snap();
+        return flush();
+      },
+      // Durable Object 持久化：导出/恢复整局状态
+      serialize() {
+        save();
+        return JSON.parse(JSON.stringify({ G, uid }));
+      },
+      loadState(s) {
+        G = s.G;
+        uid = s.uid;
+        ev = [];
+        load();
+      }
+    };
+  }
+  __name(createGame, "createGame");
+  return {
+    createGame: /* @__PURE__ */ __name((opts) => createGame(opts), "createGame"),
+    restore: /* @__PURE__ */ __name((state) => {
+      const g = createGame({ hp: 60, rule: 0, gear: 0, deck: "all" });
+      g.loadState(state);
+      return g;
+    }, "restore"),
+    info: { rules: RULES.map((r) => r.n), gears: GEARS.map((g) => g.n) }
+  };
+}
+__name(createEngine, "createEngine");
+
+// src/ranks.js
+var RANKS = [
+  { n: "\u5B66\u5F92", pts: 0, skin: "\u5B88\u76D0\u4EBA", c: "#c8bfae" },
+  { n: "\u52A9\u624B", pts: 100, skin: "\u9508\u7532\u536B\u58EB", c: "#d89060" },
+  { n: "\u7814\u7A76\u5458", pts: 250, skin: "\u761F\u75AB\u70BC\u91D1\u5E08", c: "#8fd880" },
+  { n: "\u70BC\u91D1\u5E08", pts: 450, skin: "\u94DD\u9762\u796D\u53F8", c: "#9fd0f0" },
+  { n: "\u5927\u5E08", pts: 700, skin: "\u53CC\u9762\u6C99\u6F0F", c: "#c9a0ff" },
+  { n: "\u5B97\u5E08", pts: 1e3, skin: "\u5E7D\u7130\u4E4B\u4E3B", c: "#ffd36a" },
+  { n: "\u964D\u4E34\u8005", pts: 1500, skin: "\u964D\u4E34\u8005", c: "#7dffc8" }
+];
+var rankOf = /* @__PURE__ */ __name((p) => RANKS.reduce((r, x, i) => p >= x.pts ? i : r, 0), "rankOf");
+
+// src/worker.js
+var engine = createEngine();
+var PBKDF2_ITER = 6e3;
+var hex = /* @__PURE__ */ __name((buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join(""), "hex");
+var unhex = /* @__PURE__ */ __name((s) => new Uint8Array(s.match(/../g).map((x) => parseInt(x, 16))), "unhex");
+async function sha(s) {
+  return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
+}
+__name(sha, "sha");
+async function pbkdf2(pw, saltHex, iter) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+  return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: unhex(saltHex), iterations: iter }, key, 256));
+}
+__name(pbkdf2, "pbkdf2");
+var randHex = /* @__PURE__ */ __name((n) => hex(crypto.getRandomValues(new Uint8Array(n))), "randHex");
+var keyOf = /* @__PURE__ */ __name((n) => n.normalize("NFKC").toLowerCase(), "keyOf");
+var cleanName = /* @__PURE__ */ __name((n) => {
+  if (typeof n != "string") return null;
+  n = n.normalize("NFKC").trim();
+  return /^[\p{L}\p{N}_]{2,12}$/u.test(n) ? n : null;
+}, "cleanName");
+var profile = /* @__PURE__ */ __name((u) => ({ name: u.name, pts: u.pts, best: u.best, skin: u.skin, wins: u.wins, losses: u.losses }), "profile");
+var badge = /* @__PURE__ */ __name((u) => ({ name: u.name, pts: u.pts, rank: rankOf(u.pts), skin: u.skin }), "badge");
+var GameServer = class {
+  static {
+    __name(this, "GameServer");
+  }
+  constructor(ctx, env) {
+    this.ctx = ctx;
+    this.env = env;
+    this.sql = ctx.storage.sql;
+    this.GRACE = +env.GRACE_MS || 6e4;
+    this.users = /* @__PURE__ */ new Map();
+    this.rooms = /* @__PURE__ */ new Map();
+    this.hits = /* @__PURE__ */ new Map();
+    this.pairWins = /* @__PURE__ */ new Map();
+    this.missed = /* @__PURE__ */ new Set();
+    ctx.blockConcurrencyWhile(async () => {
+      this.sql.exec(`CREATE TABLE IF NOT EXISTS users (key TEXT PRIMARY KEY, data TEXT);
+        CREATE TABLE IF NOT EXISTS rooms (no TEXT PRIMARY KEY, data TEXT);
+        CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)`);
+      for (const row of this.sql.exec("SELECT key, data FROM users")) this.users.set(row.key, JSON.parse(row.data));
+      for (const row of this.sql.exec("SELECT no, data FROM rooms")) {
+        const r = JSON.parse(row.data);
+        r.requests = new Set(r.requests || []);
+        r.game = r.gameState ? engine.restore(r.gameState) : null;
+        this.rooms.set(r.no, r);
+      }
+      const kv = {};
+      for (const row of this.sql.exec("SELECT k, v FROM kv")) kv[row.k] = JSON.parse(row.v);
+      this.pairWins = new Map(Object.entries(kv.pairWins || {}));
+      this.missed = new Set(kv.missed || []);
+      await this.seed();
+      await this.scheduleAlarm();
+    });
+  }
+  // 预置满段位种子账号 a/a、b/b（绕过注册校验直接落库，密码正常哈希）
+  async seed() {
+    const top = RANKS[RANKS.length - 1];
+    for (const name of ["a", "b"]) {
+      if (this.users.has(name)) continue;
+      const salt = randHex(16);
+      const u = {
+        name,
+        salt,
+        hash: await pbkdf2(name, salt, PBKDF2_ITER),
+        iter: PBKDF2_ITER,
+        pts: top.pts,
+        best: top.pts,
+        skin: RANKS.length - 1,
+        wins: 100,
+        losses: 0,
+        tokens: [],
+        created: Date.now(),
+        seed: true
+      };
+      this.users.set(name, u);
+      this.saveUser(name);
+    }
+  }
+  // ---- 持久化 ----
+  saveUser(key) {
+    this.sql.exec(
+      "INSERT INTO users (key, data) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET data = excluded.data",
+      key,
+      JSON.stringify(this.users.get(key))
+    );
+  }
+  saveRoom(r) {
+    if (r.game) r.gameState = r.game.serialize();
+    const { game, requests, ...rest } = r;
+    this.sql.exec(
+      "INSERT INTO rooms (no, data) VALUES (?, ?) ON CONFLICT(no) DO UPDATE SET data = excluded.data",
+      r.no,
+      JSON.stringify({ ...rest, requests: [...requests] })
+    );
+  }
+  deleteRoom(no) {
+    this.sql.exec("DELETE FROM rooms WHERE no = ?", no);
+  }
+  saveKv() {
+    const put = /* @__PURE__ */ __name((k, v) => this.sql.exec("INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", k, JSON.stringify(v)), "put");
+    put("pairWins", Object.fromEntries(this.pairWins));
+    put("missed", [...this.missed]);
+  }
+  // ---- Alarm：回合超时 + 掉线判负 ----
+  async scheduleAlarm() {
+    let next = Infinity;
+    const now = Date.now();
+    for (const r of this.rooms.values()) {
+      if (r.game && r.deadline) next = Math.min(next, r.deadline);
+      for (const t of Object.values(r.grace || {})) next = Math.min(next, t);
+    }
+    if (next === Infinity) await this.ctx.storage.deleteAlarm();
+    else await this.ctx.storage.setAlarm(Math.max(next, now + 100));
+  }
+  async alarm() {
+    const now = Date.now();
+    for (const r of [...this.rooms.values()]) {
+      for (const [key, t] of Object.entries(r.grace || {})) {
+        if (t <= now && !this.onlineWs(key)) {
+          delete r.grace[key];
+          if (r.game) {
+            this.missed.add(key);
+            this.saveKv();
+          }
+          this.leaveRoom(key, "disconnect");
+        }
+      }
+      if (this.rooms.has(r.no) && r.game && r.deadline && r.deadline <= now) this.gameOut(r, r.game.timeout());
+    }
+    await this.scheduleAlarm();
+  }
+  // ---- 连接 ----
+  onlineWs(key) {
+    for (const ws of this.ctx.getWebSockets()) {
+      const a = ws.deserializeAttachment();
+      if (a && a.key === key) return ws;
+    }
+    return null;
+  }
+  send(ws, o) {
+    try {
+      if (ws) ws.send(JSON.stringify(o));
+    } catch (e) {
+    }
+  }
+  sendKey(key, o) {
+    this.send(this.onlineWs(key), o);
+  }
+  info(ws, text) {
+    this.send(ws, { t: "info", text });
+  }
+  err(ws, text) {
+    this.send(ws, { t: "err", text });
+  }
+  roomOf(key) {
+    return [...this.rooms.values()].find((r) => r.players.includes(key));
+  }
+  limited(key, max, ms) {
+    const now = Date.now(), a = (this.hits.get(key) || []).filter((t) => now - t < ms);
+    if (a.length >= max) {
+      this.hits.set(key, a);
+      return true;
+    }
+    a.push(now);
+    this.hits.set(key, a);
+    return false;
+  }
+  async fetch(request) {
+    if (request.headers.get("Upgrade") !== "websocket") return new Response("expected websocket", { status: 426 });
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({
+      key: null,
+      lobby: false,
+      busy: false,
+      n: 0,
+      win: Date.now(),
+      ip: request.headers.get("CF-Connecting-IP") || "local"
+    });
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  async webSocketMessage(ws, raw) {
+    const c = ws.deserializeAttachment() || { key: null, lobby: false, ip: "local", n: 0, win: Date.now() };
+    try {
+      if (typeof raw !== "string" || raw.length > 4096) return ws.close();
+      const now = Date.now();
+      if (now - c.win > 5e3) {
+        c.n = 0;
+        c.win = now;
+      }
+      if (++c.n > 60) return ws.close();
+      const m = JSON.parse(raw);
+      if (!m || typeof m.t != "string") return;
+      if (m.t == "ping") {
+        ws.serializeAttachment(c);
+        return this.send(ws, { t: "pong" });
+      }
+      if (Object.hasOwn(PUBLIC, m.t)) {
+        if (c.key || c.busy) return;
+        c.busy = true;
+        ws.serializeAttachment(c);
+        try {
+          await PUBLIC[m.t](this, ws, c, m);
+        } finally {
+          c.busy = false;
+          ws.serializeAttachment(c);
+        }
+        return;
+      }
+      ws.serializeAttachment(c);
+      if (!c.key) return this.send(ws, { t: "relogin" });
+      if (Object.hasOwn(HANDLERS, m.t)) HANDLERS[m.t](this, ws, c, m, this.users.get(c.key));
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  async webSocketClose(ws) {
+    const c = ws.deserializeAttachment();
+    const key = c && c.key;
+    if (!key) return;
+    const cur = this.onlineWs(key);
+    if (cur && cur !== ws) return;
+    const r = this.roomOf(key);
+    if (!r) return;
+    r.grace = r.grace || {};
+    r.grace[key] = Date.now() + (r.game ? this.GRACE : Math.min(this.GRACE, 2e4));
+    this.saveRoom(r);
+    this.roomChanged(r);
+    await this.scheduleAlarm();
+  }
+  webSocketError() {
+  }
+  // ---- 大厅/房间 ----
+  roomView(r) {
+    const o = r.opts;
+    return {
+      no: r.no,
+      name: o.name,
+      public: o.public,
+      ranked: o.ranked,
+      approve: o.approve,
+      hp: o.hp,
+      rule: o.rule,
+      gear: o.gear,
+      deck: o.deck,
+      limit: o.limit,
+      playing: !!r.game,
+      ready: r.ready,
+      host: this.users.get(r.players[0])?.name,
+      players: r.players.map((k) => ({ ...badge(this.users.get(k)), on: !!this.onlineWs(k) }))
+    };
+  }
+  lobbyList() {
+    return [...this.rooms.values()].filter((r) => r.opts.public).map((r) => this.roomView(r)).sort((a, b) => a.playing - b.playing || a.players.length - b.players.length).slice(0, 100);
+  }
+  lobbyChanged() {
+    const msg = { t: "lobby", rooms: this.lobbyList() };
+    for (const ws of this.ctx.getWebSockets()) {
+      const a = ws.deserializeAttachment();
+      if (a && a.lobby) this.send(ws, msg);
+    }
+  }
+  roomChanged(r) {
+    const v = this.roomView(r);
+    for (const k of r.players) this.sendKey(k, { t: "room", room: v });
+    this.lobbyChanged();
+  }
+  parseOpts(o, u) {
+    o = o && typeof o == "object" ? o : {};
+    const name = (typeof o.name == "string" ? o.name.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e]/g, "").trim() : "").slice(0, 16) || u.name + " \u7684\u623F\u95F4";
+    const ranked = !!o.ranked, pick = /* @__PURE__ */ __name((v, list, d) => list.includes(v) ? v : d, "pick"), idx = /* @__PURE__ */ __name((v, n) => Number.isInteger(v) && v >= 0 && v < n ? v : -1, "idx");
+    let limit = pick(o.limit, [0, 60, 90], 90);
+    if (ranked && !limit) limit = 90;
+    return {
+      name,
+      public: o.public !== false,
+      ranked,
+      approve: !!o.approve,
+      limit,
+      hp: ranked ? 60 : pick(o.hp, [40, 60, 90], 60),
+      rule: ranked ? -1 : idx(o.rule, engine.info.rules.length),
+      gear: ranked ? -1 : idx(o.gear, engine.info.gears.length),
+      deck: ranked ? "all" : pick(o.deck, ["all", "basic"], "all")
+    };
+  }
+  newNo() {
+    let n;
+    do
+      n = String(1e5 + crypto.getRandomValues(new Uint32Array(1))[0] % 9e5);
+    while (this.rooms.has(n));
+    return n;
+  }
+  joinRoom(r, key) {
+    r.players.push(key);
+    r.ready = false;
+    r.requests.delete(key);
+    const ws = this.onlineWs(key);
+    if (ws) {
+      const a = ws.deserializeAttachment();
+      a.lobby = false;
+      ws.serializeAttachment(a);
+    }
+    this.saveRoom(r);
+    this.roomChanged(r);
+  }
+  canJoin(ws, c, r) {
+    if (!r) return this.info(ws, "\u623F\u95F4\u4E0D\u5B58\u5728\u6216\u5DF2\u89E3\u6563"), false;
+    if (this.roomOf(c.key)) return this.info(ws, "\u4F60\u5DF2\u7ECF\u5728\u4E00\u4E2A\u623F\u95F4\u91CC\u4E86"), false;
+    if (r.players.length >= 2) return this.info(ws, "\u623F\u95F4\u5DF2\u6EE1"), false;
+    return true;
+  }
+  leaveRoom(key, reason = "leave") {
+    const r = this.roomOf(key);
+    if (!r) return;
+    if (r.game) this.gameOut(r, r.game.forfeit(r.seats.indexOf(key), reason));
+    r.players = r.players.filter((k) => k !== key);
+    r.ready = false;
+    if (r.grace) delete r.grace[key];
+    this.sendKey(key, { t: "room", room: null });
+    if (!r.players.length) {
+      this.rooms.delete(r.no);
+      this.deleteRoom(r.no);
+      this.lobbyChanged();
+    } else {
+      this.saveRoom(r);
+      this.roomChanged(r);
+    }
+    this.scheduleAlarm();
+  }
+  request(ws, c, r) {
+    if (!this.canJoin(ws, c, r)) return;
+    if (this.limited("req:" + c.key, 6, 3e4)) return this.info(ws, "\u8BF7\u6C42\u592A\u9891\u7E41\uFF0C\u7A0D\u7B49\u4E00\u4E0B");
+    const host = this.onlineWs(r.players[0]);
+    if (!host) return this.info(ws, "\u623F\u4E3B\u6682\u65F6\u79BB\u7EBF");
+    r.requests.add(c.key);
+    this.saveRoom(r);
+    this.send(host, { t: "req", from: badge(this.users.get(c.key)), no: r.no });
+    this.info(ws, "\u5DF2\u5411\u623F\u95F4\u201C" + r.opts.name + "\u201D\u53D1\u9001\u8BF7\u6C42\uFF0C\u7B49\u5BF9\u65B9\u540C\u610F");
+  }
+  // ---- 对战 ----
+  startGame(r) {
+    const o = r.opts;
+    r.game = engine.createGame({ hp: o.hp, rule: o.rule, gear: o.gear, deck: o.deck });
+    r.seats = [...r.players];
+    r.turns = -1;
+    r.deadline = 0;
+    const ev = r.game.start();
+    this.gameOut(r, ev);
+    this.roomChanged(r);
+  }
+  personal(ev, seat) {
+    return ev.map((e) => e.k == "snap" ? { ...e, p: e.p.map((w, i) => i == seat ? w : { ...w, hand: null }) } : e);
+  }
+  gameMsg(r, seat, ev, extra) {
+    return {
+      t: "game",
+      you: seat,
+      no: r.no,
+      players: r.seats.map((k) => badge(this.users.get(k))),
+      ranked: r.opts.ranked,
+      left: r.deadline ? Math.max(0, r.deadline - Date.now()) : 0,
+      ev: this.personal(ev, seat),
+      ...extra
+    };
+  }
+  gameOut(r, ev) {
+    if (!ev || !r.game) return;
+    const g = r.game;
+    const anim = ev.reduce((t, e) => t + (e.k == "wait" ? e.ms : e.k == "fly" ? 1200 : 0), 0) * 1.3;
+    if (!g.over) {
+      if (r.opts.limit) {
+        if (g.turns !== r.turns) r.deadline = Date.now() + anim + r.opts.limit * 1e3;
+        else r.deadline += anim;
+      } else r.deadline = 0;
+      r.turns = g.turns;
+    }
+    r.seats.forEach((k, s) => {
+      if (r.players.includes(k)) this.sendKey(k, this.gameMsg(r, s, ev));
+    });
+    if (g.over) this.settle(r);
+    else this.saveRoom(r);
+    this.scheduleAlarm();
+  }
+  settle(r) {
+    const g = r.game, { winner, reason } = g.over;
+    const keys = [r.seats[winner], r.seats[1 - winner]], [w, l] = keys.map((k) => this.users.get(k));
+    let gain = 0, loss = 0, note = "";
+    if (r.opts.ranked) {
+      const pair = keys[0] + ">" + keys[1] + ":" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), n = this.pairWins.get(pair) || 0;
+      const quick = reason != "ko" && g.turns < 4;
+      if (n >= 5) note = "\u4ECA\u5929\u5BF9\u540C\u4E00\u4E2A\u4EBA\u5DF2\u8D62 5 \u6B21\uFF0C\u672C\u5C40\u4E0D\u8BA1\u5206";
+      else {
+        loss = Math.min(l.pts, 18);
+        gain = quick ? 0 : 25 + Math.min(15, Math.max(0, Math.floor((l.pts - w.pts) / 20)));
+        this.pairWins.set(pair, n + 1);
+        this.saveKv();
+        if (quick) note = "\u5BF9\u5C40\u592A\u77ED\u5C31\u7ED3\u675F\uFF0C\u80DC\u65B9\u4E0D\u52A0\u5206";
+      }
+    } else note = "\u4F11\u95F2\u623F\uFF0C\u4E0D\u8BA1\u6BB5\u4F4D\u5206";
+    const results = [[w, gain, true], [l, -loss, false]].map(([u, d, win]) => {
+      const before = rankOf(u.best);
+      u.pts = Math.max(0, u.pts + d);
+      u.best = Math.max(u.best, u.pts);
+      win ? u.wins++ : u.losses++;
+      const after = rankOf(u.best);
+      return { win, delta: d, unlocked: after > before ? RANKS.slice(before + 1, after + 1).map((x) => x.skin) : [], profile: profile(u) };
+    });
+    keys.forEach((k) => this.saveUser(k));
+    keys.forEach((k, i) => {
+      if (r.players.includes(k)) this.sendKey(k, { t: "result", ...results[i], reason, note, ranked: r.opts.ranked });
+    });
+    r.game = null;
+    r.gameState = null;
+    r.ready = false;
+    r.deadline = 0;
+    this.saveRoom(r);
+    for (const k of [...r.players]) if (!this.onlineWs(k)) this.leaveRoom(k);
+    if (this.rooms.has(r.no)) this.roomChanged(r);
+  }
+  // ---- 认证 ----
+  async authed(ws, c, u, key, token) {
+    const old = this.onlineWs(key);
+    if (old && old !== ws) {
+      this.send(old, { t: "kicked" });
+      const a = old.deserializeAttachment();
+      a.key = null;
+      old.serializeAttachment(a);
+      try {
+        old.close();
+      } catch (e) {
+      }
+    }
+    c.key = key;
+    ws.serializeAttachment(c);
+    this.send(ws, { t: "auth", user: profile(u), token });
+    if (this.missed.delete(key)) {
+      this.saveKv();
+      this.info(ws, "\u4E0A\u4E00\u5C40\u56E0\u6389\u7EBF\u8D85\u65F6\u5224\u8D1F");
+    }
+    const r = this.roomOf(key);
+    if (r) {
+      if (r.grace) delete r.grace[key];
+      this.saveRoom(r);
+      this.roomChanged(r);
+      this.scheduleAlarm();
+      if (r.game) {
+        const s = r.seats.indexOf(key), log = r.game.log, ev = r.game.resume();
+        this.send(ws, this.gameMsg(r, s, ev, { resume: true, log }));
+      }
+    }
+  }
+  async issue(u, key) {
+    const token = randHex(24);
+    u.tokens = [...(u.tokens || []).slice(-4), await sha(token)];
+    this.saveUser(key);
+    return token;
+  }
+};
+var PUBLIC = {
+  async token(srv, ws, c, m) {
+    const key = typeof m.name == "string" ? keyOf(m.name) : "", u = srv.users.get(key);
+    if (u && typeof m.token == "string" && u.tokens.includes(await sha(m.token))) return srv.authed(ws, c, u, key, m.token);
+    srv.send(ws, { t: "relogin" });
+  },
+  async check(srv, ws, c, m) {
+    const name = cleanName(m.name);
+    if (!name) return srv.err(ws, "\u540D\u5B57\u8981 2\u201312 \u4E2A\u5B57\uFF0C\u53EA\u80FD\u7528\u6C49\u5B57\u3001\u5047\u540D\u3001\u5B57\u6BCD\u3001\u6570\u5B57\u6216\u4E0B\u5212\u7EBF");
+    if (srv.limited("check:" + c.ip, 40, 6e4)) return srv.err(ws, "\u64CD\u4F5C\u592A\u9891\u7E41\uFF0C\u7A0D\u7B49\u4E00\u4E0B");
+    const u = srv.users.get(keyOf(name));
+    srv.send(ws, { t: "name", name: u ? u.name : name, exists: !!u });
+  },
+  async register(srv, ws, c, m) {
+    const name = cleanName(m.name), pw = m.password;
+    if (!name) return srv.err(ws, "\u540D\u5B57\u4E0D\u5408\u683C");
+    if (typeof pw != "string" || pw.length < 6 || pw.length > 64) return srv.err(ws, "\u5BC6\u7801\u8981 6\u201364 \u4F4D");
+    if (srv.limited("reg:" + c.ip, 20, 36e5)) return srv.err(ws, "\u8FD9\u4E2A\u7F51\u7EDC\u6CE8\u518C\u5F97\u592A\u591A\u4E86\uFF0C\u8FC7\u4E00\u4F1A\u518D\u8BD5");
+    const key = keyOf(name), salt = randHex(16), hash = await pbkdf2(pw, salt, PBKDF2_ITER);
+    if (srv.users.has(key)) return srv.err(ws, "\u8FD9\u4E2A\u540D\u5B57\u521A\u88AB\u522B\u4EBA\u7528\u4E86\uFF0C\u6362\u4E00\u4E2A");
+    const u = { name, salt, hash, iter: PBKDF2_ITER, pts: 0, best: 0, skin: 0, wins: 0, losses: 0, tokens: [], created: Date.now() };
+    srv.users.set(key, u);
+    srv.saveUser(key);
+    await srv.authed(ws, c, u, key, await srv.issue(u, key));
+  },
+  async login(srv, ws, c, m) {
+    const key = typeof m.name == "string" ? keyOf(m.name) : "", u = srv.users.get(key), pw = m.password;
+    if (!u || typeof pw != "string" || pw.length > 64) return srv.err(ws, "\u540D\u5B57\u6216\u5BC6\u7801\u4E0D\u5BF9");
+    const k = "login:" + c.ip + ":" + key;
+    if (srv.limited(k, 6, 3e5)) return srv.err(ws, "\u5BC6\u7801\u8BD5\u9519\u592A\u591A\u6B21\uFF0C5 \u5206\u949F\u540E\u518D\u8BD5");
+    const h = await pbkdf2(pw, u.salt, u.iter || PBKDF2_ITER);
+    if (h !== u.hash) return srv.err(ws, "\u5BC6\u7801\u4E0D\u5BF9");
+    srv.hits.delete(k);
+    await srv.authed(ws, c, u, key, await srv.issue(u, key));
+  }
+};
+var HANDLERS = {
+  async logout(srv, ws, c, m, u) {
+    const th = await sha(String(m.token));
+    u.tokens = u.tokens.filter((t) => t !== th);
+    srv.saveUser(c.key);
+    srv.leaveRoom(c.key);
+    c.key = null;
+    ws.serializeAttachment(c);
+    srv.send(ws, { t: "relogin" });
+  },
+  skin(srv, ws, c, m, u) {
+    if (!Number.isInteger(m.i) || m.i < 0 || m.i > rankOf(u.best)) return srv.info(ws, "\u8FD9\u4E2A\u76AE\u80A4\u8FD8\u6CA1\u89E3\u9501");
+    u.skin = m.i;
+    srv.saveUser(c.key);
+    srv.send(ws, { t: "me", user: profile(u) });
+    const r = srv.roomOf(c.key);
+    if (r) srv.roomChanged(r);
+  },
+  lobby(srv, ws, c, m) {
+    c.lobby = !!m.on;
+    ws.serializeAttachment(c);
+    if (c.lobby) srv.send(ws, { t: "lobby", rooms: srv.lobbyList() });
+  },
+  create(srv, ws, c, m, u) {
+    if (srv.roomOf(c.key)) return srv.info(ws, "\u4F60\u5DF2\u7ECF\u5728\u4E00\u4E2A\u623F\u95F4\u91CC\u4E86");
+    if (srv.rooms.size >= 500) return srv.info(ws, "\u623F\u95F4\u592A\u591A\u4E86\uFF0C\u7A0D\u540E\u518D\u8BD5");
+    const r = { no: srv.newNo(), opts: srv.parseOpts(m.opts, u), players: [], requests: /* @__PURE__ */ new Set(), ready: false, game: null, gameState: null, grace: {}, seats: [], turns: -1, deadline: 0 };
+    srv.rooms.set(r.no, r);
+    srv.joinRoom(r, c.key);
+  },
+  join(srv, ws, c, m) {
+    if (srv.limited("join:" + c.key, 20, 6e4)) return srv.info(ws, "\u64CD\u4F5C\u592A\u9891\u7E41");
+    const r = srv.rooms.get(String(m.no));
+    if (!r) return srv.info(ws, "\u6CA1\u6709\u8FD9\u4E2A\u623F\u95F4\u53F7");
+    if (r.opts.approve) return srv.request(ws, c, r);
+    if (srv.canJoin(ws, c, r)) srv.joinRoom(r, c.key);
+  },
+  request(srv, ws, c, m) {
+    srv.request(ws, c, srv.rooms.get(String(m.no)));
+  },
+  reply(srv, ws, c, m) {
+    const r = srv.roomOf(c.key);
+    if (!r || r.players[0] !== c.key || typeof m.name != "string") return;
+    const k = keyOf(m.name);
+    if (!r.requests.delete(k)) return;
+    srv.saveRoom(r);
+    const other = srv.onlineWs(k);
+    if (!other) return srv.info(ws, "\u5BF9\u65B9\u5DF2\u7ECF\u79BB\u7EBF");
+    if (!m.ok) return srv.info(other, "\u623F\u4E3B\u6CA1\u6709\u540C\u610F\u4F60\u7684\u8BF7\u6C42");
+    if (srv.roomOf(k)) return srv.info(ws, "\u5BF9\u65B9\u5DF2\u7ECF\u8FDB\u4E86\u522B\u7684\u623F\u95F4");
+    if (r.players.length >= 2) return srv.info(ws, "\u623F\u95F4\u5DF2\u6EE1");
+    srv.joinRoom(r, k);
+  },
+  ready(srv, ws, c, m) {
+    const r = srv.roomOf(c.key);
+    if (!r || r.game || r.players[1] !== c.key) return;
+    r.ready = !!m.on;
+    srv.saveRoom(r);
+    srv.roomChanged(r);
+  },
+  start(srv, ws, c) {
+    const r = srv.roomOf(c.key);
+    if (!r || r.game || r.players[0] !== c.key) return;
+    if (r.players.length < 2 || !r.ready) return srv.info(ws, "\u7B49\u5BF9\u624B\u8FDB\u623F\u5E76\u51C6\u5907\u597D");
+    if (!r.players.every((k) => srv.onlineWs(k))) return srv.info(ws, "\u5BF9\u624B\u6389\u7EBF\u4E86");
+    srv.startGame(r);
+  },
+  kick(srv, ws, c) {
+    const r = srv.roomOf(c.key);
+    if (!r || r.game || r.players[0] !== c.key || !r.players[1]) return;
+    const k = r.players[1];
+    srv.leaveRoom(k);
+    const o = srv.onlineWs(k);
+    if (o) srv.info(o, "\u4F60\u88AB\u623F\u4E3B\u8BF7\u51FA\u4E86\u623F\u95F4");
+  },
+  leave(srv, ws, c) {
+    srv.leaveRoom(c.key);
+  },
+  act(srv, ws, c, m) {
+    const r = srv.roomOf(c.key);
+    if (!r || !r.game) return srv.send(ws, { t: "nope" });
+    const ev = r.game.act(r.seats.indexOf(c.key), m);
+    if (ev) srv.gameOut(r, ev);
+    else srv.send(ws, { t: "nope" });
+  },
+  surrender(srv, ws, c) {
+    const r = srv.roomOf(c.key);
+    if (r && r.game) srv.gameOut(r, r.game.forfeit(r.seats.indexOf(c.key), "surrender"));
+  }
+};
+var worker_default = {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/health") return new Response("ok");
+    if (url.pathname === "/ws") {
+      const stub = env.GAME.get(env.GAME.idFromName("main"));
+      return stub.fetch(request);
+    }
+    return env.ASSETS.fetch(request);
+  }
+};
+export {
+  GameServer,
+  worker_default as default
+};
+//# sourceMappingURL=worker.js.map
