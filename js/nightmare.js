@@ -169,6 +169,7 @@ if(taps>=2)d.remove();else d.querySelector('.skip').textContent='再点一下跳
 let denied=0;
 document.addEventListener('click',e=>{if(!e.target.closest('#set-home')||!cfg||!cfg.nm||me.hp<=0||foe.hp<=0)return;
 e.stopImmediatePropagation();e.preventDefault();$('settings').style.display='none';
+if(denied>0&&Math.random()<.2){denied=0;try{localStorage.removeItem(NM_KEY)}catch(err){}cfg.nm=false;if(typeof setBossMusic=='function')setBossMusic(false);if(S)S.deity(false);busy=true;$('home').style.display='flex';banner('逃出来了','门开了一条缝','#7dffc8',2200);render();return}
 const L=[['你要去哪里？','门不存在。只有胜负能放你走。'],['坐下。','实验还没有结束。'],['祂一直看着你','转过身，也还是这张桌子。']][denied++%3];
 sfx('boom');if(navigator.vibrate)navigator.vibrate([60,40,120]);apo('deny',L,3200);
 document.body.classList.remove('shake');document.body.offsetWidth;document.body.classList.add('shake')},true);
