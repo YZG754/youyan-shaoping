@@ -5,7 +5,7 @@
 //   按真实游戏数值评分：伤害、治疗、护盾、灼烧中毒、任务奖励、斩杀线、
 //   炸瓶风险（不稳定度满 100 炸瓶，双方受伤），并推演你下一回合最狠的回应，
 //   宁可不出手也不把自己炸了，也不给你留一瓶能反杀的料。
-function startNightmare(){begin({mode:'free',pool:POOL,hp:90,level:2,type:0,nm:true,name:'降临者'})}
+function startNightmare(){begin({mode:'free',pool:POOL,hp:300,level:2,type:0,nm:true,name:'降临者'})}
 const relief=k=>({ICE:25,FL:15}[k]||0);
 // 模拟一手牌打进瓶子 f 的完整结果（与 play() 同规则：预反应先互相反应再投入）
 function sim(cards,ex,f0){
