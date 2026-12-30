@@ -1950,18 +1950,19 @@ var GameServer = class {
       await this.scheduleAlarm();
     });
   }
-  // 预置满段位种子账号 a/a、b/b、yzj754/yzj754（绕过注册校验直接落库，密码正常哈希）
-  // 已存在的种子账号每次启动都顶回满段位全皮肤（yzj754 另有客户端「自动」优待）
+  // 预置满段位种子账号 a/a、b/b、YZG754/YZG754（绕过注册校验直接落库，密码正常哈希）
+  // 已存在的种子账号每次启动都顶回满段位全皮肤（YZG754 另有客户端「自动」优待）
   async seed() {
     const top = RANKS[RANKS.length - 1];
-    for (const name of ["a", "b", "yzj754"]) {
-      const old = this.users.get(name);
+    for (const name of ["a", "b", "YZG754"]) {
+      const key = keyOf(name), old = this.users.get(key);
       if (old) {
-        if (old.pts < top.pts || old.best < top.pts || old.skin !== RANKS.length - 1) {
+        if (old.name !== name || old.pts < top.pts || old.best < top.pts || old.skin !== RANKS.length - 1) {
+          old.name = name;
           old.pts = Math.max(old.pts, top.pts);
           old.best = Math.max(old.best, top.pts);
           old.skin = RANKS.length - 1;
-          this.saveUser(name);
+          this.saveUser(key);
         }
         continue;
       }
@@ -1980,8 +1981,8 @@ var GameServer = class {
         created: Date.now(),
         seed: true
       };
-      this.users.set(name, u);
-      this.saveUser(name);
+      this.users.set(key, u);
+      this.saveUser(key);
     }
   }
   // ---- 持久化 ----
