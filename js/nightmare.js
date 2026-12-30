@@ -107,7 +107,7 @@ addEventListener('load',()=>{let s=null;try{s=JSON.parse(localStorage.getItem(NM
   startNightmare();
   Object.assign(me,s.me);Object.assign(foe,s.foe);flask=s.flask;risk=s.risk;round=s.round;
   endCD=s.endCD;acts=s.acts;rule=s.rule;LOCK=ruleIs('凝固');gear=GEARS[s.gear]||gear;
-  quest=QUESTS[s.quest]||quest;log=s.log||[];busy=false;sel=[];marks=null;
+  quest=QUESTS[s.quest]||quest;log=s.log||[];busy=false;sel=[];marks=null;if(acts<=0){acts=2;me.swap=1;me.drop=1;fill(me)}
   if(S)S.deity(true);showFlask();render();
   const lines=[
     ['Ph’nglui mglw’nafh Cthulhu R’lyeh wgah’nagl fhtagn','在拉莱耶的宅邸中，沉睡的克苏鲁候汝入梦'],
