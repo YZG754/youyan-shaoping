@@ -3,7 +3,7 @@ const QUESTS=[
 ['制出红褐色沉淀',s=>s.eq.includes('Fe(OH)₃')],['制出蓝色沉淀',s=>s.eq.includes('Cu(OH)₂↓')],['制出一种白色沉淀',s=>/(BaSO₄|CaCO₃|AgCl|BaCO₃|Mg\(OH\)₂|Al\(OH\)₃)↓/.test(s.eq)],
 ['制出黄色沉淀',s=>/(AgI|AgBr|PbI₂|Ag₃PO₄)↓/.test(s.eq)],['放出一种气体',s=>s.eq.includes('↑')],['完成一次氧化还原',s=>electrons(s.eq)>0],['转移 4 个以上电子',s=>electrons(s.eq)>=4]];
 const QBONUS=12,TOXIC=/Cl₂|SO₂|NO₂|H₂S|NH₃|CO(?!₂)/;
-const CLUE={Cu:'蓝色溶液',Fe:'棕黄色溶液',Fe2:'浅绿色溶液',K:'隔蓝色钴玻璃看，焰色呈紫色',Ba:'焰色黄绿色',Ca:'焰色砖红色',Li:'焰色紫红色',Sr:'焰色洋红色',MnO4:'紫红色溶液',Cr2O7:'橙色溶液',CrO4:'黄色溶液',Br2:'深红棕色液体，易挥发',Cl2g:'黄绿色气体，刺激性气味',NH3g:'使湿润的红色石蕊试纸变蓝',NO2g:'红棕色气体',SO2g:'能使品红溶液褪色的气体',Cum:'紫红色固体',CuO:'黑色固体',Fe2O3:'红棕色固体',Na2O2:'淡黄色固体，遇水冒气泡',Ag:'遇盐酸生成不溶于硝酸的白色沉淀',CO3:'加酸放出使石灰水变浑浊的气体',I:'滴加氯水后能使淀粉变蓝',Cl:'加硝酸银得白色沉淀，不溶于稀硝酸',SO4:'加盐酸无现象，再加氯化钡有白色沉淀'};
+const CLUE={Cu:'蓝色溶液',Fe:'棕黄色溶液',Fe2:'浅绿色溶液',K:'隔蓝色钴玻璃看，焰色呈紫色',Ba:'焰色黄绿色',Ca:'焰色砖红色',Li:'焰色紫红色',Sr:'焰色洋红色',MnO4:'紫红色溶液',Cr2O7:'橙色溶液',CrO4:'黄色溶液',Br2:'深红棕色液体，易挥发',Cl2g:'黄绿色气体，刺激性气味',NH3g:'使湿润的红色石蕊试纸变蓝',NO2g:'红棕色气体',SO2g:'能使品红溶液褪色的气体',Cum:'紫红色固体',CuO:'黑色固体',Fe2O3:'红棕色固体',Na2O2:'淡黄色固体，遇水冒气泡',Ag:'遇盐酸生白沉，不溶于硝酸',CO3:'加酸放出使石灰水变浑浊的气体',I:'滴加氯水后能使淀粉变蓝',Cl:'遇银盐生白沉，不溶于硝酸',SO4:'先加盐酸无现象，再加钡盐变白'};
 let quest=null;
 const newQuest=()=>{const r=QUESTS.filter(q=>q!==quest);quest=r[Math.random()*r.length|0]};
 function questCheck(w,steps){if(!steps.some(quest[1]))return;const o=w==me?foe:me,done=quest[0];newQuest();
@@ -45,3 +45,10 @@ dx=px-(r.x+r.width/2),dy=py-(r.y+r.height/2),k=[],N=24,s0=r.width/138;
 for(let i=0;i<=N;i++){const t=i/N,e=t*t*(3-2*t),lift=-Math.sin(Math.PI*t)*90,s=s0*(1-.82*e);
 k.push({transform:`translate(${m.e+dx*e}px,${m.f+dy*e+lift}px) scale(${s}) rotate(${e*300}deg)`,opacity:t>.86?(1-t)/.14:1,offset:t})}
 return g.animate(k,{duration:620,fill:'forwards'}).finished.then(()=>{burst('crystal',px,py,.5);g.remove()})}
+// 未知牌：现象全文写在牌面露出来的那一截里，字号缩到放得下为止
+function fitMasks(){const cards=[...document.querySelectorAll('#hand .card')];cards.forEach((el,i)=>{const m=el.querySelector('.mask');if(!m)return;
+const hid=i<cards.length-1?Math.max(0,el.offsetWidth-(+el.dataset.gap||el.offsetWidth)):0;m.style.setProperty('--hid',hid+'px');
+const c=me.hand.find(c=>c.id==el.dataset.id),s=m.querySelector('small'),e=m.querySelector('em');if(e)e.style.display='none';if(!c||!s)return;s.textContent=CLUE[c.k];
+let f=Math.min(11,el.offsetWidth*.15);do{s.style.setProperty('font-size',f+'px','important');f-=.25}while(f>=6&&(m.scrollHeight>m.clientHeight+1||s.scrollWidth>s.clientWidth+1))})}
+{const mc=maskCards;maskCards=function(){mc();fitMasks()}}
+addEventListener('resize',()=>setTimeout(fitMasks,200));

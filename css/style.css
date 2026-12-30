@@ -448,3 +448,38 @@ animation:endIn .6s cubic-bezier(.22,1,.36,1)}
 @keyframes rise{from{opacity:0;margin-top:30px}}@keyframes glyph{from{opacity:0;transform:translateY(7px);filter:blur(4px)}}@keyframes sway{from{transform:rotate(-2.5deg)}to{transform:rotate(3deg)}}@keyframes flick{to{transform:scale(.85,1.15) rotate(3deg)}}
 .apo .flesh{fill:#110b09;stroke:var(--ink);stroke-width:.45;stroke-linejoin:round}.apo .suck{stroke-width:.3;animation:show .4s forwards}
 .apo .grow{transform-box:view-box;animation:grow 1.5s cubic-bezier(.2,.8,.2,1) backwards}@keyframes grow{from{transform:scale(0);opacity:0}}
+
+/* ===== 固定布局：按钮大小不随文字变化，文字不出格 ===== */
+#ctl .btn{box-sizing:border-box;min-width:0;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal!important;overflow:hidden;line-height:1.18;letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+#foe .row,#me .row{display:flex;gap:6px;white-space:nowrap}#foe .row b,#me .row b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#foe .st,#me .st{display:flex;flex-wrap:wrap;align-content:flex-start;column-gap:6px;row-gap:0;height:2.8em;line-height:1.4;overflow:hidden;white-space:normal;margin-bottom:0}
+#foe .st span,#me .st span{white-space:nowrap;margin:0}
+@media (orientation:portrait){
+ #ctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:38px;gap:4px;width:100%;flex:none}
+ #ctl .btn{width:100%;height:38px;padding:1px 4px!important;font-size:clamp(11px,3.4vw,14px)!important}
+ #ctl .go{grid-column:span 2}
+}
+@media (orientation:landscape){
+ #ctl{width:108px!important;gap:4px}
+ #ctl .btn{flex:none!important;width:100%!important;height:min(36px,calc((100vh - 130px)/7));padding:0 3px!important;font-size:clamp(10.5px,3vh,12.5px)!important}
+ #hand{width:calc(100% - 124px)!important;margin-left:0!important}
+}
+/* 未知试剂：问号在上、现象在下，只排在露出来的那一截里 */
+#hand .card .mask{box-sizing:border-box;justify-content:flex-start!important;align-items:center;gap:4px!important;padding:6px 3px 4px!important;padding-right:calc(3px + var(--hid,0px))!important;overflow:hidden}
+#hand .card .mask b{flex:none;box-sizing:border-box;width:calc(var(--cw)*.34)!important;height:calc(var(--cw)*.34)!important;line-height:calc(var(--cw)*.32)!important;font-size:calc(var(--cw)*.24)!important;padding:0;margin:0!important;text-align:center}
+#hand .card .mask small{flex:0 1 auto;margin:auto 0!important;width:100%;text-align:center;line-height:1.32!important;letter-spacing:0;word-break:break-all;white-space:normal!important}
+#hand .card .mask em{flex:none}
+
+/* ===== 中文断行：短标签只在标点和空格处换行，不让单个字掉下去 ===== */
+.frow i,#banner b,#banner span,#banner small,#msg,#pot,#ctl .btn,.btn,.apo .words p,.help th,.who .st span{word-break:keep-all;overflow-wrap:break-word;line-break:strict;text-wrap:balance}
+.help p,.help td,.help li,.ov p,.home-box p,.hs p{text-wrap:pretty;line-break:strict}
+.frow i{white-space:nowrap}
+.frow i.quest{display:inline-flex!important;flex-direction:column;align-items:center;max-width:none!important;width:max-content;line-height:1.35}
+.frow i.quest span{white-space:nowrap}
+#hand .card .mask{justify-content:center!important;gap:8px!important}
+#hand .card .mask small{margin:0!important;font-size:min(10px,calc(var(--cw)*.14))!important;word-break:keep-all}
+#hand .card .mask b{width:calc(var(--cw)*.4)!important;height:calc(var(--cw)*.4)!important;line-height:calc(var(--cw)*.38)!important;font-size:calc(var(--cw)*.28)!important}
+
+#hand .card .mask{justify-content:flex-start!important;gap:3px!important;padding-top:5px!important}
+#hand .card .mask b{width:calc(var(--cw)*.3)!important;height:calc(var(--cw)*.3)!important;line-height:calc(var(--cw)*.28)!important;font-size:calc(var(--cw)*.2)!important}
+#hand .card .mask small{display:block!important;flex:0 0 auto;margin:auto 0!important;overflow:visible;line-height:1.25!important;word-break:break-all!important;text-wrap:wrap!important}
