@@ -2477,7 +2477,7 @@ var GameServer = class {
     for (const k of [...r.players]) if (!this.onlineWs(k)) this.leaveRoom(k);
     if (this.rooms.has(r.no)) this.roomChanged(r);
   }
-  // ---- 对局记录：每人保留最近 30 局，过程详情存 matches 表，两边都不要了才删 ----
+  // ---- 对局记录：永久保留，不设上限，过程详情存 matches 表 ----
   record(r, keys, results, reason) {
     const g = r.game, seats = r.seats;
     const id = Date.now().toString(36) + randHex(4);
@@ -2506,9 +2506,6 @@ var GameServer = class {
         },
         ...u.history || []
       ];
-      for (const old of u.history.splice(30))
-        if (![...this.users.values()].some((x) => x.history?.some((h) => h.id === old.id)))
-          this.sql.exec("DELETE FROM matches WHERE id = ?", old.id);
     });
   }
   // ---- 认证 ----
