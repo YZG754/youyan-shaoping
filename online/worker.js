@@ -3367,6 +3367,7 @@ if(tok)load();
 var worker_default = {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (request.method === "GET" && (url.protocol === "http:" || url.hostname === "hx2.slpd.club")) { url.protocol = "https:"; url.hostname = "hx.slpd.club"; return Response.redirect(url.toString(), 302); }
     if (url.pathname === "/health") return new Response("ok");
     if (url.pathname === "/admin") return new Response(ADMIN_PAGE, {
       headers: {
