@@ -719,3 +719,9 @@ body.low #dark{background:radial-gradient(ellipse 108% 102% at 50% 50%,transpare
 #ctl .btn{flex:1 1 0!important;width:auto!important;height:46px!important;font-size:15px!important;padding:0 6px!important}
 #ctl .go{flex:1.6 1 0!important}
 }
+/* 电脑版：自己左边、敌人右边 */
+@media(orientation:landscape) and (min-width:900px){
+#me{position:absolute;top:8px;left:8px;right:auto;bottom:auto;width:27%;max-width:340px;z-index:5}
+#foe{position:absolute;top:8px;right:8px;left:auto;transform:none;width:27%;max-width:340px;z-index:5}
+#mid{top:150px}
+}

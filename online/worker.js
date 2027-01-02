@@ -3368,6 +3368,7 @@ var worker_default = {
       const res = await env.ASSETS.fetch(request);
       if (!res.ok) return res;
       let text = await res.text();
+      text += "@media(orientation:landscape) and (min-width:900px){#me{position:absolute;top:8px;left:8px;right:auto;bottom:auto;width:27%;max-width:340px;z-index:5}#foe{position:absolute;top:8px;right:8px;left:auto;transform:none;width:27%;max-width:340px;z-index:5}#mid{top:150px}}";
       text = text.replace("#hand .card.sel{transform:rotate(var(--a)) translateY(-14px) scale(1.06)}", "#hand .card.sel{transform:rotate(var(--a)) translateY(-14px)}").replace("#hand .card.sel:active{transform:rotate(var(--a)) translateY(-11px) scale(1.035)}", "#hand .card.sel:active{transform:rotate(var(--a)) translateY(-11px)}");
       return new Response(text, { headers: { "Content-Type": "text/css; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
     }
