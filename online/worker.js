@@ -3399,6 +3399,7 @@ var worker_default = {
 <button class="btn big" id="back">\u8FD4\u56DE</button>`) + "\ndocument.addEventListener('click',e=>{if(e.target&&e.target.id=='admin-btn')window.open('/admin','_blank')});\n";
       }
       text = text.replace("show('end',`<h1>${win?'\u80DC\u5229':'\u843D\u8D25'}</h1>", "show('end',`<h1>${win?'\u80DC\u5229':'\u843D\u8D25'}</h1><p class=\"sub\">${esc(user.name)} vs ${esc(G.players[1-G.seat].name)} \u00B7 UID ${G.players[1-G.seat].uid}</p>");
+      text = text.replace("ws.onopen=()=>{if(sess)", "ws.onopen=()=>{const watchRoom=new URLSearchParams(location.search).get('watch');if(watchRoom){user={name:'watch',uid:0,pts:0,skin:0,best:0};document.getElementById('ctl').style.display='none';send({t:'watch',no:watchRoom,token:sessionStorage.getItem('hxadmin')||prompt('admin token')||''})}else if(sess)");
       return new Response(text, { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
     }
     if (url.pathname === "/js/auto.js" || url.pathname === "/js/online/auto.js") {
