@@ -2786,9 +2786,9 @@ var GameServer = class {
         const st = r.game.serialize();
         const G = st.G || {};
         game = {
-          turn: G.turn, turns: G.turns, acts: G.acts, over: G.over || null,
+          turn: G.turn, turns: G.round, acts: G.acts, over: G.over || null,
           flask: G.flask || null,
-          players: (G.W || []).map((w, i) => ({ name: names[i] || ("P" + i), hp: w.hp, max: w.max, shield: w.sh || 0, hand: (w.hand || []).map((c) => c.k), status: { burn: w.b || 0, poison: w.p || 0, regen: w.r || 0 } })),
+          players: (G.p || []).map((w, i) => ({ name: names[i] || ("P" + i), hp: w.hp, max: w.max, shield: w.s || 0, hand: (w.hand || []).map((c) => c.k), status: { burn: w.b || 0, poison: w.p || 0, regen: w.r || 0 } })),
           log: (G.log || []).slice(-30)
         };
       }
@@ -3336,7 +3336,7 @@ function renderWatch(j){var el=document.getElementById('watch');if(!j||!j.ok){el
  else{var g=j.game;h+='<p>\u7B2C '+g.turns+' \u8F6E \u00B7 \u5F53\u524D\u884C\u52A8: '+esc(g.players[g.turn]?g.players[g.turn].name:g.turn)+' \u00B7 \u5269\u4F59\u884C\u52A8 '+g.acts+'</p>';
   h+='<table><tr><th>\u73A9\u5BB6</th><th>\u884C\u52A8</th><th>\u624B\u724C</th></tr>'+g.players.map(function(pl){return '<tr><td>'+esc(pl.name)+'</td><td>'+pl.hp+'/'+pl.max+(pl.shield?' \u62A4\u76FE'+pl.shield:'')+'</td><td>'+esc(pl.hand.join(' '))+'</td></tr>'}).join('')+'</table>';
   h+='<p class="muted">\u70E7\u74F6: '+esc(JSON.stringify(g.flask))+'</p>';
-  h+='<p class="muted">\u6700\u8FD1\u8BB0\u5F55: '+esc(g.log.map(function(e){return e.t}).join(' \u2192 '))+'</p>'}
+  h+='<p class="muted">\u6700\u8FD1\u8BB0\u5F55: '+esc(g.log.map(function(e){return e.act||e.t||''}).join(' \u2192 '))+'</p>'}
  el.innerHTML=h;var st=document.getElementById('watch-stop');if(st)st.onclick=stopWatch}
 function pollWatch(){if(!watchNo)return;api('/api/admin/room?no='+encodeURIComponent(watchNo)).then(renderWatch).catch(function(e){renderWatch(null)})}
 function stopWatch(){watchNo=null;if(watchTimer)clearInterval(watchTimer);watchTimer=null;document.getElementById('watch').innerHTML=''}
