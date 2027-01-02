@@ -1,6 +1,3 @@
-var __defProp = Object.defineProperty;
-var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
-
 // src/engine-bundle.js
 function createEngine() {
   let flask;
@@ -49,10 +46,10 @@ function createEngine() {
   const RARE = ["Na", "EV", "FL", "Ag", "AgNO3", "H2SO4"];
   const COMP = { NaCl: ["Na", "Cl"], NaOH: ["Na", "OH"], HCl: ["H", "Cl"], H2SO4: ["H", "SO4"], Na2CO3: ["Na", "CO3"], BaCl2: ["Ba", "Cl"], AgNO3: ["Ag", "NO3"], CuSO4: ["Cu", "SO4"], CaCl2: ["Ca", "Cl"], FeCl3: ["Fe", "Cl"], KI: ["K", "I"], NH4Cl: ["NH4", "Cl"] };
   const SYNTH = { H2SO4: ["H", "H", "SO4"], HCl: ["H", "Cl"], NaOH: ["Na", "OH"], NaCl: ["Na", "Cl"], Na2CO3: ["Na", "Na", "CO3"], BaCl2: ["Ba", "Cl", "Cl"], AgNO3: ["Ag", "NO3"], CuSO4: ["Cu", "SO4"], CaCl2: ["Ca", "Cl", "Cl"], KI: ["K", "I"], NH4Cl: ["NH4", "Cl"] };
-  const synthOf = /* @__PURE__ */ __name((keys) => Object.keys(SYNTH).find((k) => SYNTH[k].length == keys.length && [...SYNTH[k]].sort().join() == [...keys].sort().join()), "synthOf");
+  const synthOf = (keys) => Object.keys(SYNTH).find((k) => SYNTH[k].length == keys.length && [...SYNTH[k]].sort().join() == [...keys].sort().join());
   const SPEC = { Na: "Na\u207A", Zn: "Zn\xB2\u207A" };
   const POOL = "H H H OH OH OH Ag Ag Ba Ba Ca Ca Cu Cu Fe NH4 Cl Cl Cl SO4 SO4 CO3 CO3 CO3 I Na Zn EV EV FL FL NaCl NaCl NaCl NaOH NaOH HCl HCl H2SO4 Na2CO3 Na2CO3 BaCl2 AgNO3 CuSO4 CaCl2 FeCl3 KI NH4Cl CO2 CO2 K NO3 NO3 Mg Mg Al Al Pb Pb S S SO3 SO3 HCO3 HCO3 SCN SCN PO4 PO4".split(" ");
-  const atoms = /* @__PURE__ */ __name((k) => /^(EV|FL|HT|IG|HI|CAT|LT|EL|ICE|RT|PU|PD)$/.test(k) ? [] : [...k.matchAll(/([A-Z][a-z]?)(\d?)/g)].flatMap((m) => Array(+m[2] || 1).fill(m[1])), "atoms");
+  const atoms = (k) => /^(EV|FL|HT|IG|HI|CAT|LT|EL|ICE|RT|PU|PD)$/.test(k) ? [] : [...k.matchAll(/([A-Z][a-z]?)(\d?)/g)].flatMap((m) => Array(+m[2] || 1).fill(m[1]));
   const IR = [
     ["H", "OH", "H\u207A+OH\u207B \u2192 H\u2082O", { h: 10 }, "", "", "water"],
     ["H", "CO3", "2H\u207A+CO\u2083\xB2\u207B \u2192 H\u2082O+CO\u2082\u2191", { d: 9 }, "", "", "bubble"],
@@ -175,8 +172,8 @@ function createEngine() {
   });
   Object.assign(DIS, { "Ag\u2082CO\u2083": ["Ag", "Ag\u2082CO\u2083+2H\u207A \u2192 2Ag\u207A+H\u2082O+CO\u2082\u2191"], "CaSO\u2083": ["Ca", "CaSO\u2083+2H\u207A \u2192 Ca\xB2\u207A+H\u2082O+SO\u2082\u2191"], "BaSO\u2083": ["Ba", "BaSO\u2083+2H\u207A \u2192 Ba\xB2\u207A+H\u2082O+SO\u2082\u2191"], "Ca(OH)\u2082": ["Ca", "Ca(OH)\u2082+2H\u207A \u2192 Ca\xB2\u207A+2H\u2082O"], "Ca\u2083(PO\u2084)\u2082": ["Ca", "Ca\u2083(PO\u2084)\u2082+4H\u207A \u2192 3Ca\xB2\u207A+2H\u2082PO\u2084\u207B"], "Cu\u2082(OH)\u2082CO\u2083": ["Cu", "Cu\u2082(OH)\u2082CO\u2083+4H\u207A \u2192 2Cu\xB2\u207A+CO\u2082\u2191+3H\u2082O"], "FeS": ["Fe2", "FeS+2H\u207A \u2192 Fe\xB2\u207A+H\u2082S\u2191"], "FeCO\u2083": ["Fe2", "FeCO\u2083+2H\u207A \u2192 Fe\xB2\u207A+H\u2082O+CO\u2082\u2191"] });
   Object.assign(SALT, { "Na AlO2": "NaAlO\u2082", "K AlO2": "KAlO\u2082", "Na ZnO2": "Na\u2082ZnO\u2082", "K ZnO2": "K\u2082ZnO\u2082", "Na HPO4": "Na\u2082HPO\u2084", "K HPO4": "K\u2082HPO\u2084", "Fe2 SO4": "FeSO\u2084" });
-  const isAnion = /* @__PURE__ */ __name((k) => ["AlO2", "ZnO2", "HPO4", "SiO3", "Br", "CrO4", "Cr2O7", "HSO3", "ClO", "NO2i", "OH", "Cl", "SO4", "CO3", "I", "NO3", "S", "SO3", "HCO3", "SCN", "PO4"].includes(k), "isAnion");
-  const text = /* @__PURE__ */ __name((e) => [e.d && `\u4F24\u5BB3 ${e.d}`, e.s && `\u62A4\u76FE ${e.s}`, e.h && `\u6CBB\u7597 ${e.h}`, e.b && `\u707C\u70E7 ${e.b}`, e.p && `\u4E2D\u6BD2 ${e.p}`, e.r && `\u6301\u7EED\u56DE\u590D ${e.r} \u56DE\u5408`, e.q && "\u593A\u724C 1"].filter(Boolean).join("\uFF0C"), "text");
+  const isAnion = (k) => ["AlO2", "ZnO2", "HPO4", "SiO3", "Br", "CrO4", "Cr2O7", "HSO3", "ClO", "NO2i", "OH", "Cl", "SO4", "CO3", "I", "NO3", "S", "SO3", "HCO3", "SCN", "PO4"].includes(k);
+  const text = (e) => [e.d && `\u4F24\u5BB3 ${e.d}`, e.s && `\u62A4\u76FE ${e.s}`, e.h && `\u6CBB\u7597 ${e.h}`, e.b && `\u707C\u70E7 ${e.b}`, e.p && `\u4E2D\u6BD2 ${e.p}`, e.r && `\u6301\u7EED\u56DE\u590D ${e.r} \u56DE\u5408`, e.q && "\u593A\u724C 1"].filter(Boolean).join("\uFF0C");
   Object.assign(C, {
     Br: ["Br\u207B", "\u6EB4\u79BB\u5B50", 15, "\u9634"],
     Cr2O7: ["Cr\u2082O\u2087\xB2\u207B", "\u91CD\u94EC\u9178\u6839", 25, "\u9634"],
@@ -250,7 +247,7 @@ function createEngine() {
   Object.entries(COMP).forEach(([k, v]) => CARD[k] = v.join(" "));
   const CONDS = ["HT", "IG", "HI", "CAT", "LT", "EL", "ICE"];
   const RX = [];
-  const R = /* @__PURE__ */ __name((n, c, g, eq, e, fx, see, x) => RX.push({ n: n.split(" ").filter(Boolean), c, g: g.split(" ").filter(Boolean), eq, e, fx, see, x }), "R");
+  const R = (n, c, g, eq, e, fx, see, x) => RX.push({ n: n.split(" ").filter(Boolean), c, g: g.split(" ").filter(Boolean), eq, e, fx, see, x });
   R("*Na", "", "Na OH ^H\u2082", "2Na+2H\u2082O \u2192 2Na\u207A+2OH\u207B+H\u2082\u2191", { d: 6 }, "boom", "\u94A0\u6D6E\u5728\u6C34\u9762\u7194\u6210\u5C0F\u7403\uFF0C\u5636\u5636\u6E38\u52A8");
   R("*Na\u2082O\u2082 ^CO\u2082", "", "Na CO3 ^O\u2082", "2Na\u2082O\u2082+2CO\u2082 \u2192 4Na\u207A+2CO\u2083\xB2\u207B+O\u2082", { d: 6, h: 6 }, "flash", "\u6DE1\u9EC4\u8272\u56FA\u4F53\u53D8\u767D\uFF0C\u653E\u51FA\u6C27\u6C14");
   R("*Na\u2082O\u2082", "", "Na OH ^O\u2082", "2Na\u2082O\u2082+2H\u2082O \u2192 4Na\u207A+4OH\u207B+O\u2082\u2191", { d: 5, h: 5 }, "bubble", "\u5267\u70C8\u653E\u70ED\uFF0C\u6C14\u6CE1\u6D8C\u51FA");
@@ -377,7 +374,7 @@ function createEngine() {
     R(a + " " + b, "", g.join(" "), eq, e, fx, ppt ? "\u751F\u6210" + ppt + "\u6C89\u6DC0" : SEE[fx] || "");
   });
   Object.entries(DIS).forEach(([p, [back, eq]]) => R("*" + p + " H H", "", back + (eq.includes("CO\u2082") ? " ^CO\u2082" : eq.includes("SO\u2082") ? " ^SO\u2082" : eq.includes("H\u2082S") ? " ^H\u2082S" : ""), eq, { d: 6 }, "bubble", "\u9178\u6EB6\u89E3\u6C89\u6DC0"));
-  const n0 = RX.length, w = "#eef2f0", T = /* @__PURE__ */ __name((n, g, eq, see, fx = "crystal", c = "", d = 8) => R(n, c, g, eq, { d }, fx, see), "T");
+  const n0 = RX.length, w = "#eef2f0", T = (n, g, eq, see, fx = "crystal", c = "", d = 8) => R(n, c, g, eq, { d }, fx, see);
   C.HClO = ["HClO", "\u6B21\u6C2F\u9178", 100, "\u4EA7\u7269"];
   T("Ag Br", "*AgBr", "Ag\u207A+Br\u207B \u2192 AgBr\u2193", "\u6DE1\u9EC4\u8272\u6C89\u6DC0");
   T("Al AlO2 AlO2 AlO2", "*Al(OH)\u2083 *Al(OH)\u2083", "Al\xB3\u207A+3AlO\u2082\u207B+6H\u2082O \u2192 4Al(OH)\u2083\u2193", "\u53CC\u6C34\u89E3\uFF0C\u5927\u91CF\u767D\u8272\u7D6E\u72B6\u7269");
@@ -416,7 +413,7 @@ function createEngine() {
   T("*FeS H H", "Fe2 ^H\u2082S", "FeS+2H\u207A \u2192 Fe\xB2\u207A+H\u2082S\u2191", "\u81ED\u9E21\u86CB\u6C14\u5473", "bubble");
   RX.unshift(...RX.splice(n0));
   for (const k of ["Br", "ClO", "AlO2", "SiO3"]) if (!POOL.includes(k)) POOL.push(k, k);
-  const n1 = RX.length, E = /* @__PURE__ */ __name((n, g, eq, see, e = { d: 11 }, fx = "elec", c = "") => R(n, c, g, eq, e, fx, see), "E");
+  const n1 = RX.length, E = (n, g, eq, see, e = { d: 11 }, fx = "elec", c = "") => R(n, c, g, eq, e, fx, see);
   C.CuCl4 = ["[CuCl\u2084]\xB2\u207B", "\u56DB\u6C2F\u5408\u94DC", 130, "\u4EA7\u7269"];
   E("*Zn *Fe H H", "Zn *Fe ^H\u2082", "Zn+2H\u207A \u2192 Zn\xB2\u207A+H\u2082\u2191", "\u539F\u7535\u6C60\uFF1A\u950C\u4F5C\u8D1F\u6781\u6EB6\u89E3\uFF0C\u94C1\u88AB\u4FDD\u62A4");
   E("*Fe *Cu H H", "Fe2 *Cu ^H\u2082", "Fe+2H\u207A \u2192 Fe\xB2\u207A+H\u2082\u2191", "\u539F\u7535\u6C60\uFF1A\u94C1\u4F5C\u8D1F\u6781\uFF0C\u94DC\u6781\u5192\u6C14\u6CE1");
@@ -433,7 +430,7 @@ function createEngine() {
   E("FeSCN OH OH OH", "*Fe(OH)\u2083 SCN SCN SCN", "Fe(SCN)\u2083+3OH\u207B \u2192 Fe(OH)\u2083\u2193+3SCN\u207B", "Fe\xB3\u207A \u6D53\u5EA6\u4E0B\u964D\uFF0C\u5E73\u8861\u5DE6\u79FB\uFF0C\u8840\u7EA2\u8272\u892A\u53BB", { d: 9 }, "crystal");
   E("FeSCN *Fe", "Fe2 Fe2 Fe2 SCN SCN SCN", "2Fe(SCN)\u2083+Fe \u2192 3Fe\xB2\u207A+6SCN\u207B", "\u94C1\u7C89\u6D88\u8017 Fe\xB3\u207A\uFF0C\u8840\u7EA2\u8272\u892A\u53BB", { s: 9 }, "water");
   RX.unshift(...RX.splice(n1));
-  const n2 = RX.length, Q = /* @__PURE__ */ __name((n, g, eq, see, x, c = "", fx = "water", e = { d: 9 }) => R(n, c, g, eq, e, fx, see, x), "Q");
+  const n2 = RX.length, Q = (n, g, eq, see, x, c = "", fx = "water", e = { d: 9 }) => R(n, c, g, eq, e, fx, see, x);
   Object.assign(C, { cHCl: ["\u6D53HCl", "\u6D53\u76D0\u9178", 95, "\u5316\u5408\u7269"], MnO2: ["MnO\u2082", "\u4E8C\u6C27\u5316\u9530", 285, "\u5316\u5408\u7269"], Mn2: ["Mn\xB2\u207A", "\u9530\u79BB\u5B50", 330, "\u9633"] });
   Object.assign(CARD, { cHCl: "cHCl", MnO2: "*MnO\u2082" });
   Q("NH4 HCO3 OH", "NH4 CO3", "HCO\u2083\u207B+OH\u207B \u2192 CO\u2083\xB2\u207B+H\u2082O", "\u5C11\u91CF\u78B1\u5148\u548C HCO\u2083\u207B \u53CD\u5E94", 0);
@@ -455,19 +452,19 @@ function createEngine() {
   for (const k of ["cHCl", "MnO2"]) POOL.push(k);
   RX.forEach((r) => r.eq = r.eq.replace(/（.*?）/g, "").replace(/，遇O₂变红褐Fe\(OH\)₃/, "").replace(/(→)Fe/, " $1 Fe"));
   RX.forEach((r) => r.heat = r.c == "ICE" ? 0 : ["boom", "thermite", "fire"].includes(r.fx) ? 1 : /吸热/.test(r.see) ? -1 : 0);
-  const where = /* @__PURE__ */ __name((f, t) => t[0] == "*" ? [f.ppt, t.slice(1)] : t[0] == "^" ? [f.gas, t.slice(1)] : [f.ions, t], "where");
-  const has = /* @__PURE__ */ __name((f, need) => {
+  const where = (f, t) => t[0] == "*" ? [f.ppt, t.slice(1)] : t[0] == "^" ? [f.gas, t.slice(1)] : [f.ions, t];
+  const has = (f, need) => {
     const used = /* @__PURE__ */ new Map();
     return need.every((t) => {
       const [a, k] = where(f, t), n = (used.get(t) || 0) + 1;
       used.set(t, n);
       return a.filter((x) => x == k).length >= n;
     });
-  }, "has");
-  const empty = /* @__PURE__ */ __name(() => ({ ions: [], ppt: [], gas: [], t: 0, p: 0 }), "empty");
-  const clone = /* @__PURE__ */ __name((f) => ({ ions: [...f.ions], ppt: [...f.ppt], gas: [...f.gas || []], t: f.t || 0, p: f.p || 0 }), "clone");
-  const STRICT = /* @__PURE__ */ __name((r) => r.x !== void 0 || /CuCl₄|\*C \*C/.test(r.eq + r.n.join(" ")) || /AlO₂⁻\+4H|4OH⁻ → AlO|CO₃²⁻\+H₂O$|SO₃²⁻\+H₂O$/.test(r.eq), "STRICT");
-  const loose = /* @__PURE__ */ __name((r) => STRICT(r) ? r.n : [...new Set(r.n)], "loose");
+  };
+  const empty = () => ({ ions: [], ppt: [], gas: [], t: 0, p: 0 });
+  const clone = (f) => ({ ions: [...f.ions], ppt: [...f.ppt], gas: [...f.gas || []], t: f.t || 0, p: f.p || 0 });
+  const STRICT = (r) => r.x !== void 0 || /CuCl₄|\*C \*C/.test(r.eq + r.n.join(" ")) || /AlO₂⁻\+4H|4OH⁻ → AlO|CO₃²⁻\+H₂O$|SO₃²⁻\+H₂O$/.test(r.eq);
+  const loose = (r) => STRICT(r) ? r.n : [...new Set(r.n)];
   function react(f, cond, excess2, steps) {
     for (let i = 0; i < 8; i++) {
       const r = RX.find((r2) => !(r2.rv && steps.some((s) => s.rv == r2.rv)) && (!r2.c || r2.c == cond) && (r2.minT === void 0 || f.t >= r2.minT) && (r2.x === void 0 || r2.x == (excess2 ? 1 : 0)) && !(LOCK && r2.n.some((t) => t[0] == "*" && isPpt(t.slice(1)))) && has(f, loose(r2)));
@@ -486,12 +483,11 @@ function createEngine() {
     }
     return steps;
   }
-  __name(react, "react");
   function shift(f, steps) {
-    const a = f.gas, swap = /* @__PURE__ */ __name((x, y) => {
+    const a = f.gas, swap = (x, y) => {
       let i;
       while ((i = a.indexOf(x)) >= 0) a[i] = y;
-    }, "swap");
+    };
     if (f.t >= 1 && a.includes("N\u2082O\u2084")) {
       swap("N\u2082O\u2084", "NO\u2082");
       steps.push({ eq: "N\u2082O\u2084 \u21CC 2NO\u2082", e: { d: 5 }, fx: "gas", see: "\u5347\u6E29\u5411\u5438\u70ED\u65B9\u5411\u79FB\u52A8\uFF0C\u7EA2\u68D5\u8272\u52A0\u6DF1", col: "#a04018" });
@@ -500,7 +496,6 @@ function createEngine() {
       steps.push({ eq: "2NO\u2082 \u21CC N\u2082O\u2084", e: { s: 8 }, fx: "ice", see: "\u964D\u6E29\u5411\u653E\u70ED\u65B9\u5411\u79FB\u52A8\uFF0C\u989C\u8272\u53D8\u6D45" });
     }
   }
-  __name(shift, "shift");
   function resolve(k, f0, excess2) {
     const f = clone(f0), steps = [], kind = C[k][3];
     if (k == "RT" || k == "PU" || k == "PD") pressCard(k, f, excess2, steps);
@@ -546,9 +541,8 @@ function createEngine() {
     while (f.gas.length > 5) f.gas.shift();
     return { ...f, steps };
   }
-  __name(resolve, "resolve");
   function evaporate(f, steps) {
-    const out = [], take = /* @__PURE__ */ __name((x) => f.ions.splice(f.ions.indexOf(x), 1), "take"), hot = /* @__PURE__ */ __name((eq, see) => steps.push({ eq, e: { s: 4 }, fx: "gas", see }), "hot");
+    const out = [], take = (x) => f.ions.splice(f.ions.indexOf(x), 1), hot = (eq, see) => steps.push({ eq, e: { s: 4 }, fx: "gas", see });
     while (f.ions.includes("H") && f.ions.includes("Cl")) {
       take("H");
       take("Cl");
@@ -575,10 +569,9 @@ function createEngine() {
     }
     if (out.length) steps.push({ eq: "\u2668 \u2192 " + out.join(" "), e: { s: 6 * out.length, d: 2 * out.length, h: out.includes("NaCl") ? 5 : 0 }, fx: "crystal", see: "\u6790\u51FA\u6676\u4F53", col: "#cfe8ff", evap: 1 });
   }
-  __name(evaporate, "evaporate");
   function ph(f) {
-    const n = /* @__PURE__ */ __name((k) => f.ions.filter((x) => x == k).length, "n"), h = n("H") + 2 * n("cH2SO4") + n("cHNO3") + n("cHCl"), o = n("OH");
-    const any = /* @__PURE__ */ __name((a) => a.some((k) => f.ions.includes(k)), "any");
+    const n = (k) => f.ions.filter((x) => x == k).length, h = n("H") + 2 * n("cH2SO4") + n("cHNO3") + n("cHCl"), o = n("OH");
+    const any = (a) => a.some((k) => f.ions.includes(k));
     let v = 7;
     if (h > o) v = -Math.log10(Math.min(1, 0.1 * (h - o)));
     else if (o > h) v = 14 + Math.log10(Math.min(1, 0.1 * (o - h)));
@@ -586,7 +579,6 @@ function createEngine() {
     else if (any(["Fe", "Al", "NH4", "Cu", "Zn", "HSO3", "Fe2"])) v = 4.5;
     return [`pH ${v.toFixed(1)}`, v < 6.5 ? 0 : v > 7.5 ? 290 : 120, v];
   }
-  __name(ph, "ph");
   Object.assign(C, {
     Li: ["Li\u207A", "\u9502\u79BB\u5B50", 350, "\u9633"],
     Sr: ["Sr\xB2\u207A", "\u9536\u79BB\u5B50", 5, "\u9633"],
@@ -609,7 +601,7 @@ function createEngine() {
   Object.assign(CARD, { Au: "*Au", Cs: "*Cs" });
   Object.assign(AC, { Li: "#e06090", Sr: "#ff6a5a", Co: "#e870a0", Ni: "#50d080", Hg: "#c0c8d8", Ce: "#e8c060", Au: "#ffcc33", Cs: "#e8d890", U: "#b8ff30", Th: "#80ffb0", Ra: "#50ffd0" });
   const RADIO = ["UO2", "UO2c", "Th", "Ra"];
-  const radiation = /* @__PURE__ */ __name((f) => 3 * new Set(f.ions.filter((k) => RADIO.includes(k)).map((k) => k == "UO2c" ? "UO2" : k)).size, "radiation");
+  const radiation = (f) => 3 * new Set(f.ions.filter((k) => RADIO.includes(k)).map((k) => k == "UO2c" ? "UO2" : k)).size;
   const RAREPPT = {
     "Li\u2082CO\u2083": "#f4f4f4",
     "Li\u2083PO\u2084": "#f0f0ec",
@@ -642,8 +634,8 @@ function createEngine() {
     "RaCO\u2083": "#d0ffe8"
   };
   (() => {
-    const m0 = RX.length, A = /* @__PURE__ */ __name((n, g, eq, see, e = { d: 9 }, fx = "crystal", c = "") => R(n, c, g, eq, e, fx, see), "A");
-    const P = /* @__PURE__ */ __name((a, b, p, eq, see, e) => A(a + " " + b, "*" + p, eq, see, e), "P");
+    const m0 = RX.length, A = (n, g, eq, see, e = { d: 9 }, fx = "crystal", c = "") => R(n, c, g, eq, e, fx, see);
+    const P = (a, b, p, eq, see, e) => A(a + " " + b, "*" + p, eq, see, e);
     P("Li", "CO3", "Li\u2082CO\u2083", "2Li\u207A+CO\u2083\xB2\u207B \u2192 Li\u2082CO\u2083\u2193", "\u5FAE\u6EB6\u7684\u767D\u8272\u6C89\u6DC0", { s: 9 });
     P("Li", "PO4", "Li\u2083PO\u2084", "3Li\u207A+PO\u2084\xB3\u207B \u2192 Li\u2083PO\u2084\u2193", "\u767D\u8272\u6C89\u6DC0", { s: 9 });
     P("Sr", "SO4", "SrSO\u2084", "Sr\xB2\u207A+SO\u2084\xB2\u207B \u2192 SrSO\u2084\u2193", "\u767D\u8272\u6C89\u6DC0", { d: 9 });
@@ -691,10 +683,10 @@ function createEngine() {
     const mine = RX.splice(m0);
     mine.forEach((r) => r.heat = r.fx == "boom" ? 1 : 0);
     RX.unshift(...mine);
-    const D = /* @__PURE__ */ __name((p, back, need, eq, see) => {
+    const D = (p, back, need, eq, see) => {
       R("*" + p + " " + Array(need).fill("H").join(" "), "", back, eq, { d: 6 }, "bubble", see);
       RX.at(-1).heat = 0;
-    }, "D");
+    };
     for (const [p, k, n, eq] of [["Mn(OH)\u2082", "Mn2", 2, "Mn(OH)\u2082+2H\u207A \u2192 Mn\xB2\u207A+2H\u2082O"], ["Co(OH)\u2082", "Co", 2, "Co(OH)\u2082+2H\u207A \u2192 Co\xB2\u207A+2H\u2082O"], ["Ni(OH)\u2082", "Ni", 2, "Ni(OH)\u2082+2H\u207A \u2192 Ni\xB2\u207A+2H\u2082O"], ["HgO", "Hg", 2, "HgO+2H\u207A \u2192 Hg\xB2\u207A+H\u2082O"], ["Ce(OH)\u2084", "Ce", 4, "Ce(OH)\u2084+4H\u207A \u2192 Ce\u2074\u207A+4H\u2082O"]]) D(p, k, n, eq, "\u9178\u6EB6\u89E3\u6C89\u6DC0");
     D("UO\u2082(OH)\u2082", "UO2", 2, "UO\u2082(OH)\u2082+2H\u207A \u2192 UO\u2082\xB2\u207A+2H\u2082O", "\u6C89\u6DC0\u88AB\u9178\u6EB6\u5F00\uFF0C\u8F90\u5C04\u56DE\u6765\u4E86");
     D("Th(OH)\u2084", "Th", 4, "Th(OH)\u2084+4H\u207A \u2192 Th\u2074\u207A+4H\u2082O", "\u6C89\u6DC0\u88AB\u9178\u6EB6\u5F00\uFF0C\u8F90\u5C04\u56DE\u6765\u4E86");
@@ -715,11 +707,11 @@ function createEngine() {
   Object.assign(RAREPPT, { "Sr\u2083(PO\u2084)\u2082": "#f4f0ec", "SrSO\u2083": "#f4f0f0", "SrSiO\u2083": "#f0ece8", "SrCrO\u2084": "#f0d030", "Mn\u2083(PO\u2084)\u2082": "#f0dcd8", "MnSO\u2083": "#f0e4e0", "MnSiO\u2083": "#e8c8c0", "Co\u2083(PO\u2084)\u2082": "#8c3ca0", "CoSiO\u2083": "#3458c0", "Ni\u2083(PO\u2084)\u2082": "#90d890", "NiSiO\u2083": "#80c8a0", "Hg(SCN)\u2082": "#f8f8f4", "Hg\u2083(PO\u2084)\u2082": "#f4f0e8", "HgCrO\u2084": "#e85818", "Ce(OH)\u2083": "#f2f2ee", "Ce\u2083(PO\u2084)\u2084": "#f0e070", "RaCrO\u2084": "#e8f040" });
   Object.assign(SALT, { "Li Cl": "LiCl", "Sr Cl": "SrCl\u2082", "Sr NO3": "Sr(NO\u2083)\u2082", "Mn2 SO4": "MnSO\u2084", "Co Cl": "CoCl\u2082", "Ni SO4": "NiSO\u2084", "UO2 NO3": "UO\u2082(NO\u2083)\u2082", "Csi Cl": "CsCl" });
   (() => {
-    const m0 = RX.length, A = /* @__PURE__ */ __name((n, g, eq, see, e = { d: 9 }, fx = "crystal", c = "", x) => {
+    const m0 = RX.length, A = (n, g, eq, see, e = { d: 9 }, fx = "crystal", c = "", x) => {
       R(n, c, g, eq, e, fx, see, x);
       RX.at(-1).heat = fx == "boom" ? 1 : 0;
-    }, "A");
-    const P = /* @__PURE__ */ __name((a, b, p, eq, see, e) => A(a + " " + b, "*" + p, eq, see, e), "P");
+    };
+    const P = (a, b, p, eq, see, e) => A(a + " " + b, "*" + p, eq, see, e);
     P("Sr", "PO4", "Sr\u2083(PO\u2084)\u2082", "3Sr\xB2\u207A+2PO\u2084\xB3\u207B \u2192 Sr\u2083(PO\u2084)\u2082\u2193", "\u767D\u8272\u6C89\u6DC0", { s: 9 });
     P("Sr", "SO3", "SrSO\u2083", "Sr\xB2\u207A+SO\u2083\xB2\u207B \u2192 SrSO\u2083\u2193", "\u767D\u8272\u6C89\u6DC0", { s: 8 });
     P("Sr", "SiO3", "SrSiO\u2083", "Sr\xB2\u207A+SiO\u2083\xB2\u207B \u2192 SrSiO\u2083\u2193", "\u767D\u8272\u6C89\u6DC0", { s: 8 });
@@ -779,10 +771,10 @@ function createEngine() {
     RX.unshift(...add);
     R("MnO4 SO3", "", "*MnO\u2082 SO4 OH", "2MnO\u2084\u207B+3SO\u2083\xB2\u207B+H\u2082O \u2192 2MnO\u2082\u2193+3SO\u2084\xB2\u207B+2OH\u207B", { d: 10 }, "crystal", "\u4E2D\u6027\u6761\u4EF6\u4E0B\u751F\u6210\u68D5\u9ED1\u8272\u6C89\u6DC0");
     RX.at(-1).heat = 0;
-    const D = /* @__PURE__ */ __name((p, back, need, eq, see = "\u9178\u6EB6\u89E3\u6C89\u6DC0") => {
+    const D = (p, back, need, eq, see = "\u9178\u6EB6\u89E3\u6C89\u6DC0") => {
       R("*" + p + " " + Array(need).fill("H").join(" "), "", back, eq, { d: 6 }, "bubble", see);
       RX.at(-1).heat = 0;
-    }, "D");
+    };
     D("Sr\u2083(PO\u2084)\u2082", "Sr Sr Sr", 4, "Sr\u2083(PO\u2084)\u2082+4H\u207A \u2192 3Sr\xB2\u207A+2H\u2082PO\u2084\u207B");
     D("SrSO\u2083", "Sr ^SO\u2082", 2, "SrSO\u2083+2H\u207A \u2192 Sr\xB2\u207A+SO\u2082\u2191+H\u2082O");
     D("MnSO\u2083", "Mn2 ^SO\u2082", 2, "MnSO\u2083+2H\u207A \u2192 Mn\xB2\u207A+SO\u2082\u2191+H\u2082O");
@@ -801,12 +793,12 @@ function createEngine() {
   CONDS.push("RT", "PU", "PD");
   const PNAME = { "-1": "\u51CF\u538B", 0: "\u5E38\u538B", 1: "\u52A0\u538B", 2: "\u9AD8\u538B" };
   (() => {
-    const A = /* @__PURE__ */ __name((n, c, g, eq, see, e, fx = "gas", minT) => {
+    const A = (n, c, g, eq, see, e, fx = "gas", minT) => {
       R(n, c, g, eq, e, fx, see);
       const r = RX.at(-1);
       r.heat = 0;
       r.minT = minT;
-    }, "A");
+    };
     A("^N\u2082 ^H\u2082", "PU", "^NH\u2083 ^NH\u2083", "N\u2082+3H\u2082 \u21CC 2NH\u2083", "\u9AD8\u6E29\u3001\u9AD8\u538B\u3001\u50AC\u5316\u5242\uFF1A\u5408\u6210\u6C28", { d: 14 }, "boom", 1);
     A("^SO\u2082 ^O\u2082", "PU", "^SO\u2083 ^SO\u2083", "2SO\u2082+O\u2082 \u21CC 2SO\u2083", "\u52A0\u70ED\u52A0\u538B\uFF0C\u5E73\u8861\u53F3\u79FB", { d: 11 }, "fire", 1);
     C.H2CO3 = ["H\u2082CO\u2083", "\u78B3\u9178", 175, "\u4EA7\u7269"];
@@ -835,10 +827,9 @@ function createEngine() {
     }
     react(f, k, excess2, steps);
   }
-  __name(pressCard, "pressCard");
   POOL.push("PU", "PD", "RT");
   {
-    const t = /* @__PURE__ */ __name((k) => CARD[k] || k, "t"), add = /* @__PURE__ */ __name((n, g, eq, see, fx, c = "") => R(n.split(" ").map(t).join(" "), c, g, eq, { d: 6 }, fx, see), "add");
+    const t = (k) => CARD[k] || k, add = (n, g, eq, see, fx, c = "") => R(n.split(" ").map(t).join(" "), c, g, eq, { d: 6 }, fx, see);
     RAREPPT["PbBr\u2082"] = "#f4f2e8";
     add("Pb Br Br", "*PbBr\u2082", "Pb\xB2\u207A+2Br\u207B \u2192 PbBr\u2082\u2193", "\u767D\u8272\u6C89\u6DC0", "crystal");
     add("Fe2 Fe2 Br2", "Fe Fe Br Br", "2Fe\xB2\u207A+Br\u2082 \u2192 2Fe\xB3\u207A+2Br\u207B", "\u6A59\u8272\u892A\u53BB\uFF0C\u6EB6\u6DB2\u53D8\u9EC4", "water");
@@ -847,7 +838,7 @@ function createEngine() {
     add("Zn OH OH", "ZnO2 ^H\u2082", "Zn+2OH\u207B \u2192 ZnO\u2082\xB2\u207B+H\u2082\u2191", "\u950C\u7C92\u6EB6\u89E3\uFF0C\u5192\u6C14\u6CE1", "bubble");
   }
   {
-    const rev = /* @__PURE__ */ __name((n, g, eq, see, fx, c = "") => (R(n.split(" ").map((k) => CARD[k] || k).join(" "), c, g, eq, { d: 6 }, fx, see), RX.at(-1).rv = eq.includes("Cl\u2082") ? "cl" : eq.includes("Ba") ? "ba" : void 0), "rev");
+    const rev = (n, g, eq, see, fx, c = "") => (R(n.split(" ").map((k) => CARD[k] || k).join(" "), c, g, eq, { d: 6 }, fx, see), RX.at(-1).rv = eq.includes("Cl\u2082") ? "cl" : eq.includes("Ba") ? "ba" : void 0);
     rev("^Cl\u2082", "H Cl HClO", "Cl\u2082+H\u2082O \u21CC H\u207A+Cl\u207B+HClO", "\u51B7\u6C34\u91CC\u6C2F\u6C14\u90E8\u5206\u6EB6\u89E3\uFF0C\u9EC4\u7EFF\u8272\u53D8\u6D45", "water", "ICE");
     rev("H Cl HClO", "^Cl\u2082", "H\u207A+Cl\u207B+HClO \u21CC Cl\u2082\u2191+H\u2082O", "\u9178\u5316\u540E\u5E73\u8861\u5DE6\u79FB\uFF0C\u5192\u51FA\u9EC4\u7EFF\u8272\u6C14\u4F53", "gas");
     rev("^NH\u2083", "^N\u2082 ^H\u2082", "2NH\u2083 \u21CC N\u2082+3H\u2082", "\u9AD8\u6E29\u4E0B\u6C28\u5206\u89E3", "gas", "HI");
@@ -857,7 +848,7 @@ function createEngine() {
     rev("FeSCN OH OH OH", "*Fe(OH)\u2083 SCN SCN SCN", "Fe(SCN)\u2083+3OH\u207B \u21CC Fe(OH)\u2083\u2193+3SCN\u207B", "\u8840\u7EA2\u8272\u892A\u53BB\uFF0C\u51FA\u73B0\u7EA2\u8910\u8272\u6C89\u6DC0", "crystal");
   }
   {
-    const k = /* @__PURE__ */ __name((x) => CARD[x] || x, "k"), dis = /* @__PURE__ */ __name((n, g, eq, see) => R(n.split(" ").map(k).join(" "), "", g, eq, { d: 6 }, "water", see), "dis");
+    const k = (x) => CARD[x] || x, dis = (n, g, eq, see) => R(n.split(" ").map(k).join(" "), "", g, eq, { d: 6 }, "water", see);
     dis("*AgCl NH3w NH3w", "AgNH3 Cl", "AgCl+2NH\u2083\xB7H\u2082O \u2192 [Ag(NH\u2083)\u2082]\u207A+Cl\u207B+2H\u2082O", "\u767D\u8272\u6C89\u6DC0\u6EB6\u89E3");
     dis("*Cu(OH)\u2082 NH3w NH3w NH3w NH3w", "CuNH3 OH OH", "Cu(OH)\u2082+4NH\u2083\xB7H\u2082O \u2192 [Cu(NH\u2083)\u2084]\xB2\u207A+2OH\u207B+4H\u2082O", "\u84DD\u8272\u6C89\u6DC0\u6EB6\u89E3\uFF0C\u6EB6\u6DB2\u53D8\u6DF1\u84DD");
     dis("*Mg(OH)\u2082 NH4 NH4", "Mg NH3w NH3w", "Mg(OH)\u2082+2NH\u2084\u207A \u2192 Mg\xB2\u207A+2NH\u2083\xB7H\u2082O", "\u767D\u8272\u6C89\u6DC0\u6EB6\u89E3");
@@ -878,24 +869,23 @@ function createEngine() {
     { eq: "CO\u2082+H\u2082O \u21CC H\u2082CO\u2083", has: ["H2CO3"], dh: -1, dn: -1 },
     { eq: "NH\u2083+H\u2082O \u21CC NH\u2083\xB7H\u2082O", has: ["NH3w"], dh: -1, dn: -1 }
   ];
-  const inBottle = /* @__PURE__ */ __name((k) => flask.ions.includes(k) || flask.gas.includes(k) || flask.ppt.includes(k), "inBottle");
-  const eqNow = /* @__PURE__ */ __name(() => EQS.filter((e) => e.has.some(inBottle)), "eqNow");
+  const inBottle = (k) => flask.ions.includes(k) || flask.gas.includes(k) || flask.ppt.includes(k);
+  const eqNow = () => EQS.filter((e) => e.has.some(inBottle));
   function eqPos(e) {
     let p = 50;
     const why = [];
-    const push = /* @__PURE__ */ __name((d, w2) => {
+    const push = (d, w2) => {
       if (d) {
         p += d;
         why.push(w2 + (d > 0 ? "\uFF0C\u53F3\u79FB" : "\uFF0C\u5DE6\u79FB"));
       }
-    }, "push");
+    };
     push(e.dh * 15 * flask.t, flask.t > 0 ? "\u5347\u6E29" : "\u964D\u6E29");
     push(-(e.dn || 0) * 10 * Math.sign(flask.p || 0), flask.p > 0 ? "\u52A0\u538B" : "\u51CF\u538B");
     for (const k of e.L || []) if (inBottle(k)) push(15, (SPEC[k] || (C[k] || [k])[0]) + (k == "OH" && (e.R || []).includes("H") ? " \u6D88\u8017 H\u207A" : k == "H" || k == "NH4" ? " \u6D88\u8017\u751F\u6210\u7269" : " \u589E\u591A"));
     for (const k of e.R || []) if (inBottle(k)) push(-15, (SPEC[k] || (C[k] || [k])[0]) + " \u589E\u591A");
     return [Math.max(5, Math.min(95, p)), why];
   }
-  __name(eqPos, "eqPos");
   function openEq() {
     const o = document.createElement("div");
     o.className = "help sheet";
@@ -906,7 +896,6 @@ function createEngine() {
     o.querySelector("button").onclick = () => o.remove();
     document.body.append(o);
   }
-  __name(openEq, "openEq");
   const FIX = { F: -1, Li: 1, Na: 1, K: 1, Rb: 1, Cs: 1, Mg: 2, Ca: 2, Ba: 2, Sr: 2, Zn: 2, Al: 3, Ag: 1, H: 1, O: -2 };
   function oxParse(s) {
     const st = [{}], re = /([A-Z][a-z]?)(\d*)|([(\[])|([)\]])(\d*)/g;
@@ -922,11 +911,10 @@ function createEngine() {
     }
     return st[0];
   }
-  __name(oxParse, "oxParse");
   function states(side) {
-    const out = {}, put = /* @__PURE__ */ __name((k, o, n) => {
+    const out = {}, put = (k, o, n) => {
       for (let i = 0; i < Math.round(n); i++) (out[k] = out[k] || []).push(o);
-    }, "put");
+    };
     for (let p of side.split(/(?<![⁺⁻])\+|(?<=[⁺⁻])\+/)) {
       p = p.trim().replace(/[₀-₉]/g, (c) => "\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089".indexOf(c)).replace(/\((浓|稀|c|aq|s)\)|[↑↓]/g, "");
       let n = +(p.match(/^\d+/) || [1])[0];
@@ -965,7 +953,6 @@ function createEngine() {
     }
     return out;
   }
-  __name(states, "states");
   function electrons(eq) {
     const [l, r] = (eq || "").split("\u2014")[0].split(/→|⇌/);
     if (!r) return 0;
@@ -987,7 +974,6 @@ function createEngine() {
     }
     return Math.round(t);
   }
-  __name(electrons, "electrons");
   function fixed(st) {
     const e = { ...st.e }, eq = (st.eq || "").split("\u2014")[0], z = electrons(st.eq), out = eq.split(/→|⇌/)[1] || "";
     const [bn, b] = st.fx == "boom" || st.fx == "thermite" ? ["\u7206\u70B8", 8] : st.fx == "fire" ? ["\u71C3\u70E7", 8] : z ? ["\u6C27\u5316\u8FD8\u539F(\u7535\u5B50" + z + ")", 4 + Math.min(6, z)] : ["\u975E\u6C27\u5316\u8FD8\u539F", 4];
@@ -998,7 +984,6 @@ function createEngine() {
     Object.defineProperty(e, "how", { value: e.d || e.s || e.h ? `${bn}${b} \xD7 ${pn}${p} \xD7 ${yn}${y} = ${v}` : "" });
     return e;
   }
-  __name(fixed, "fixed");
   const RULES = [
     { n: "\u9178\u96FE", d: "\u6BCF\u56DE\u5408\u5F00\u59CB\uFF0C\u74F6\u91CC\u6EF4\u5165\u4E00\u4E2A H\u207A" },
     { n: "\u51DD\u56FA", d: "\u6C89\u6DC0\u4E0D\u4F1A\u6D88\u5931\uFF1A\u9178\u6EB6\u3001\u8FC7\u6EE4\u90FD\u65E0\u6548\u3002\u751F\u6210\u6C89\u6DC0\u7684\u4E00\u65B9\u83B7\u5F97 4 \u62A4\u76FE" },
@@ -1009,20 +994,19 @@ function createEngine() {
   ];
   const BOOM = 12;
   let rule = 0, risk = 0, fogK = null, LOCK = false;
-  const ruleIs = /* @__PURE__ */ __name((n) => RULES[rule].n == n, "ruleIs");
-  const isPpt = /* @__PURE__ */ __name((p) => !/^(Au|Cs|Hg|Co|Ni|Na|Mg|Al|Fe|Cu|Zn|Ag|Pb|C|Si|S|钝化.*|[A-Z][a-z]?[₂₃]?O[₂₃₄]?)$/.test(p), "isPpt");
-  const riskGain = /* @__PURE__ */ __name((f, steps) => Math.round((8 * f.gas.length + (gear.cool ? 0 : 10 * Math.max(0, f.t - (ruleIs("\u7194\u7089") ? 1 : 0))) + 10 * Math.max(0, f.p || 0) + 5 * steps.length) * gear.k * 0.75) || -8, "riskGain");
-  const riskAfter = /* @__PURE__ */ __name((f, steps) => Math.max(0, Math.min(100, risk + riskGain(f, steps))), "riskAfter");
-  const holdHeat = /* @__PURE__ */ __name(() => {
+  const ruleIs = (n) => RULES[rule].n == n;
+  const isPpt = (p) => !/^(Au|Cs|Hg|Co|Ni|Na|Mg|Al|Fe|Cu|Zn|Ag|Pb|C|Si|S|钝化.*|[A-Z][a-z]?[₂₃]?O[₂₃₄]?)$/.test(p);
+  const riskGain = (f, steps) => Math.round((8 * f.gas.length + (gear.cool ? 0 : 10 * Math.max(0, f.t - (ruleIs("\u7194\u7089") ? 1 : 0))) + 10 * Math.max(0, f.p || 0) + 5 * steps.length) * gear.k * 0.75) || -8;
+  const riskAfter = (f, steps) => Math.max(0, Math.min(100, risk + riskGain(f, steps)));
+  const holdHeat = () => {
     if (ruleIs("\u7194\u7089") && flask.t < 1) flask.t = 1;
-  }, "holdHeat");
+  };
   function arenaStart() {
     rule = cfg.mode == "story" ? cfg.i : Math.random() * RULES.length | 0;
     risk = 0;
     fogK = null;
     LOCK = ruleIs("\u51DD\u56FA");
   }
-  __name(arenaStart, "arenaStart");
   function arenaRound() {
     if (ruleIs("\u9178\u96FE") || ruleIs("\u78B1\u96FE")) {
       const k = ruleIs("\u9178\u96FE") ? "H" : "OH";
@@ -1050,7 +1034,6 @@ function createEngine() {
     }
     showFlask();
   }
-  __name(arenaRound, "arenaRound");
   let calm = 0;
   async function addRisk(w2, el, steps) {
     risk = Math.max(0, riskAfter(flask, steps) - calm);
@@ -1084,15 +1067,14 @@ function createEngine() {
     showFlask();
     await wait(800);
   }
-  __name(addRisk, "addRisk");
   const GEARS = [
     { n: "\u9525\u5F62\u74F6", t: "\u6807\u51C6\u4EEA\u5668\uFF0C\u6CA1\u6709\u4EFB\u4F55\u52A0\u6210\u6216\u60E9\u7F5A", k: 1, p: [[0, -1.62], [1.48, -1.62], [1.62, -1.42], [0.48, 0.65], [0.48, 1.45], [0.64, 1.56]] },
     { n: "\u70E7\u676F", t: "\u655E\u53E3\uFF1A\u4E0D\u7A33\u5B9A\u5EA6\u6DA8\u5F97\u6162\u4E09\u6210\uFF1B\u6BCF\u56DE\u5408\u7ED3\u675F\u65F6\u6C14\u4F53\u5168\u90E8\u8DD1\u6389\uFF08\u201C\u5BC6\u95ED\u201D\u573A\u5730\u9664\u5916\uFF09", k: 0.7, open: 1, p: [[0, -1.62], [1.3, -1.62], [1.38, -1.5], [1.38, 0.95], [1.52, 1.08]] },
-    { n: "\u8BD5\u7BA1", t: "\u7EC6\u957F\uFF1A\u6BCF\u4E2A\u4F24\u5BB3\u53CD\u5E94 +3\uFF1B\u4E0D\u7A33\u5B9A\u5EA6\u6DA8\u5F97\u5FEB\u56DB\u6210\uFF0C\u66F4\u5BB9\u6613\u70B8", k: 1.4, d: /* @__PURE__ */ __name(() => 3, "d"), p: [[0, -1.62], [0.38, -1.55], [0.62, -1.34], [0.68, -1.05], [0.68, 1.45], [0.8, 1.56]] },
-    { n: "\u5706\u5E95\u70E7\u74F6", t: "\u74F6\u6E29\u9AD8\u4E8E\u5BA4\u6E29\u65F6\uFF0C\u6BCF\u4E2A\u4F24\u5BB3\u53CD\u5E94 +4", k: 1, d: /* @__PURE__ */ __name((f) => f.t > 0 ? 4 : 0, "d"), p: [[0, -1.62], [0.6, -1.55], [1.1, -1.3], [1.38, -0.75], [1.3, -0.2], [0.9, 0.25], [0.4, 0.55], [0.4, 1.45], [0.56, 1.56]] },
+    { n: "\u8BD5\u7BA1", t: "\u7EC6\u957F\uFF1A\u6BCF\u4E2A\u4F24\u5BB3\u53CD\u5E94 +3\uFF1B\u4E0D\u7A33\u5B9A\u5EA6\u6DA8\u5F97\u5FEB\u56DB\u6210\uFF0C\u66F4\u5BB9\u6613\u70B8", k: 1.4, d: () => 3, p: [[0, -1.62], [0.38, -1.55], [0.62, -1.34], [0.68, -1.05], [0.68, 1.45], [0.8, 1.56]] },
+    { n: "\u5706\u5E95\u70E7\u74F6", t: "\u74F6\u6E29\u9AD8\u4E8E\u5BA4\u6E29\u65F6\uFF0C\u6BCF\u4E2A\u4F24\u5BB3\u53CD\u5E94 +4", k: 1, d: (f) => f.t > 0 ? 4 : 0, p: [[0, -1.62], [0.6, -1.55], [1.1, -1.3], [1.38, -0.75], [1.3, -0.2], [0.9, 0.25], [0.4, 0.55], [0.4, 1.45], [0.56, 1.56]] },
     { n: "\u5769\u57DA", t: "\u8010\u9AD8\u6E29\uFF1A\u74F6\u6E29\u518D\u9AD8\u4E5F\u4E0D\u4F1A\u589E\u52A0\u4E0D\u7A33\u5B9A\u5EA6", k: 1, cool: 1, clay: 1, p: [[0, -1.62], [0.82, -1.62], [0.96, -1.46], [1.5, -0.05], [1.66, 0.06]] },
     { n: "\u7535\u89E3\u69FD", t: "\u77F3\u58A8\u7535\u6781\u63A5\u7535\u6E90\uFF1A\u53EF\u4EE5\u4E3B\u52A8\u201C\u901A\u7535\u201D\u7535\u89E3\u74F6\u5185\u6EB6\u6DB2\uFF08\u6BCF\u56DE\u5408\u4E00\u6B21\uFF0C\u8017 1 \u884C\u52A8\uFF09", k: 1, rig: "el", act: ["EL", "\u26A1 \u901A\u7535"], p: [[0, -1.62], [1.2, -1.62], [1.28, -1.5], [1.28, 0.45], [1.36, 0.55]] },
-    { n: "\u76D0\u6865\u539F\u7535\u6C60", t: "\u4E24\u4E2A\u534A\u7535\u6C60\u7528\u76D0\u6865\u8FDE\u901A\uFF1A\u6709\u91D1\u5C5E\u53C2\u4E0E\u7684\u53CD\u5E94\u4F24\u5BB3 +5\uFF0C\u4E0D\u7A33\u5B9A\u5EA6\u6DA8\u5F97\u6162\u4E24\u6210", k: 0.8, rig: "salt", d: /* @__PURE__ */ __name((f, st) => /(^|\+)\d*(Zn|Fe|Cu|Al|Mg)(\+|→)/.test(st.eq) ? 5 : 0, "d"), p: [[0, -1.62], [0.95, -1.62], [1.02, -1.52], [1.02, 0.3], [1.1, 0.4]] },
+    { n: "\u76D0\u6865\u539F\u7535\u6C60", t: "\u4E24\u4E2A\u534A\u7535\u6C60\u7528\u76D0\u6865\u8FDE\u901A\uFF1A\u6709\u91D1\u5C5E\u53C2\u4E0E\u7684\u53CD\u5E94\u4F24\u5BB3 +5\uFF0C\u4E0D\u7A33\u5B9A\u5EA6\u6DA8\u5F97\u6162\u4E24\u6210", k: 0.8, rig: "salt", d: (f, st) => /(^|\+)\d*(Zn|Fe|Cu|Al|Mg)(\+|→)/.test(st.eq) ? 5 : 0, p: [[0, -1.62], [0.95, -1.62], [1.02, -1.52], [1.02, 0.3], [1.1, 0.4]] },
     { n: "\u84B8\u998F\u88C5\u7F6E", t: "\u5E26\u51B7\u51DD\u7BA1\u548C\u63A5\u6536\u74F6\uFF1A\u53EF\u4EE5\u4E3B\u52A8\u201C\u84B8\u998F\u201D\uFF0C\u84B8\u51FA\u6EB6\u5242\u3001\u6790\u51FA\u6676\u4F53\uFF08\u6BCF\u56DE\u5408\u4E00\u6B21\uFF0C\u8017 1 \u884C\u52A8\uFF09", k: 1, rig: "still", act: ["EV", "\u2668 \u84B8\u998F"], p: [[0, -1.62], [0.6, -1.55], [1.1, -1.3], [1.38, -0.75], [1.3, -0.2], [0.9, 0.25], [0.4, 0.55], [0.4, 1.45], [0.56, 1.56]] }
   ];
   async function gearAct() {
@@ -1108,20 +1090,17 @@ function createEngine() {
     render();
     if (!acts) foeTurn();
   }
-  __name(gearAct, "gearAct");
   const WHY = ["\u684C\u5B50\u5E95\u4E0B\u4F38\u51FA\u4E00\u53EA\u624B\uFF0C\u628A\u4EEA\u5668\u8C03\u4E86\u5305", "\u70DB\u706B\u6643\u4E86\u4E00\u4E0B\uFF0C\u4EEA\u5668\u5C31\u4E0D\u662F\u539F\u6765\u90A3\u4E2A\u4E86", "\u515C\u5E3D\u4EBA\u6253\u4E86\u4E2A\u54CD\u6307", "\u5899\u4E0A\u7684\u773C\u775B\u7728\u4E86\u4E00\u4E0B", "\u6807\u672C\u7F50\u91CC\u4F20\u6765\u5495\u565C\u4E00\u58F0\uFF0C\u4F60\u7684\u4EEA\u5668\u53D8\u4E86\u6837", "\u4F60\u53D1\u8A93\u521A\u624D\u6CA1\u78B0\u8FC7\u5B83", "\u4E00\u53EA\u4E0D\u5B58\u5728\u7684\u732B\u628A\u5B83\u63A8\u4E0B\u4E86\u684C\uFF0C\u53C8\u8D54\u4E86\u4E00\u4E2A", "\u5B9E\u9A8C\u8BB0\u5F55\u4E0A\u7684\u5B57\u8FF9\u81EA\u5DF1\u6539\u4E86"];
   let gear = GEARS[0], gearMoved = false;
   function setGear(g) {
     gear = g;
     if (S) S.gear(g);
   }
-  __name(setGear, "setGear");
   function gearStart() {
     gearMoved = false;
     me.gear = me.act = 1;
     setGear(GEARS[cfg.mode == "story" ? [0, 1, 4, 3, 6, 5, 7, 2][cfg.i % 8] : Math.random() * GEARS.length | 0]);
   }
-  __name(gearStart, "gearStart");
   function gearRound() {
     me.gear = me.act = 1;
     if (cfg.mode == "story" || gearMoved || round < 4 || Math.random() > 0.1) return;
@@ -1136,7 +1115,6 @@ function createEngine() {
     record("\u795E\u79D8\u4E8B\u4EF6", "\u4EEA\u5668\u6362\u6210" + gear.n, [], why);
     showFlask();
   }
-  __name(gearRound, "gearRound");
   function gearMenu() {
     if (busy) return;
     if (cfg.mode == "story") {
@@ -1163,7 +1141,6 @@ function createEngine() {
     };
     document.body.append(o);
   }
-  __name(gearMenu, "gearMenu");
   const QUESTS = [
     ["\u5236\u51FA\u7EA2\u8910\u8272\u6C89\u6DC0", (s) => s.eq.includes("Fe(OH)\u2083")],
     ["\u5236\u51FA\u84DD\u8272\u6C89\u6DC0", (s) => s.eq.includes("Cu(OH)\u2082\u2193")],
@@ -1176,10 +1153,10 @@ function createEngine() {
   const QBONUS = 12, TOXIC = /Cl₂|SO₂|NO₂|H₂S|NH₃|CO(?!₂)/;
   const CLUE = { Cu: "\u84DD\u8272\u6EB6\u6DB2", Fe: "\u68D5\u9EC4\u8272\u6EB6\u6DB2", Fe2: "\u6D45\u7EFF\u8272\u6EB6\u6DB2", K: "\u9694\u84DD\u8272\u94B4\u73BB\u7483\u770B\uFF0C\u7130\u8272\u5448\u7D2B\u8272", Ba: "\u7130\u8272\u9EC4\u7EFF\u8272", Ca: "\u7130\u8272\u7816\u7EA2\u8272", Li: "\u7130\u8272\u7D2B\u7EA2\u8272", Sr: "\u7130\u8272\u6D0B\u7EA2\u8272", MnO4: "\u7D2B\u7EA2\u8272\u6EB6\u6DB2", Cr2O7: "\u6A59\u8272\u6EB6\u6DB2", CrO4: "\u9EC4\u8272\u6EB6\u6DB2", Br2: "\u6DF1\u7EA2\u68D5\u8272\u6DB2\u4F53\uFF0C\u6613\u6325\u53D1", Cl2g: "\u9EC4\u7EFF\u8272\u6C14\u4F53\uFF0C\u523A\u6FC0\u6027\u6C14\u5473", NH3g: "\u4F7F\u6E7F\u6DA6\u7684\u7EA2\u8272\u77F3\u854A\u8BD5\u7EB8\u53D8\u84DD", NO2g: "\u7EA2\u68D5\u8272\u6C14\u4F53", SO2g: "\u80FD\u4F7F\u54C1\u7EA2\u6EB6\u6DB2\u892A\u8272\u7684\u6C14\u4F53", Cum: "\u7D2B\u7EA2\u8272\u56FA\u4F53", CuO: "\u9ED1\u8272\u56FA\u4F53", Fe2O3: "\u7EA2\u68D5\u8272\u56FA\u4F53", Na2O2: "\u6DE1\u9EC4\u8272\u56FA\u4F53\uFF0C\u9047\u6C34\u5192\u6C14\u6CE1", Ag: "\u9047\u76D0\u9178\u751F\u6210\u4E0D\u6EB6\u4E8E\u785D\u9178\u7684\u767D\u8272\u6C89\u6DC0", CO3: "\u52A0\u9178\u653E\u51FA\u4F7F\u77F3\u7070\u6C34\u53D8\u6D51\u6D4A\u7684\u6C14\u4F53", I: "\u6EF4\u52A0\u6C2F\u6C34\u540E\u80FD\u4F7F\u6DC0\u7C89\u53D8\u84DD", Cl: "\u52A0\u785D\u9178\u94F6\u5F97\u767D\u8272\u6C89\u6DC0\uFF0C\u4E0D\u6EB6\u4E8E\u7A00\u785D\u9178", SO4: "\u52A0\u76D0\u9178\u65E0\u73B0\u8C61\uFF0C\u518D\u52A0\u6C2F\u5316\u94A1\u6709\u767D\u8272\u6C89\u6DC0" };
   let quest = null;
-  const newQuest = /* @__PURE__ */ __name(() => {
+  const newQuest = () => {
     const r = QUESTS.filter((q) => q !== quest);
     quest = r[Math.random() * r.length | 0];
-  }, "newQuest");
+  };
   function questCheck(w2, steps) {
     if (!steps.some(quest[1])) return;
     const o = w2 == me ? foe : me, done = quest[0];
@@ -1188,13 +1165,11 @@ function createEngine() {
     record(w2 == me ? "\u4F60" : cfg.name, "\u5B8C\u6210\u5B9E\u9A8C\u4EFB\u52A1", [], done + "\uFF0C\u989D\u5916\u4F24\u5BB3 " + QBONUS);
     setTimeout(() => banner("\u4EFB\u52A1\u5B8C\u6210\uFF01", done + "<br>\u989D\u5916\u4F24\u5BB3 " + QBONUS, "#8ff5a0", 1800), 900);
   }
-  __name(questCheck, "questCheck");
   function mystery() {
     if (me.hand.some((c) => c.mys) || Math.random() > 0.35) return;
     const list = me.hand.filter((c) => CLUE[c.k]);
     if (list.length) list[Math.random() * list.length | 0].mys = 1;
   }
-  __name(mystery, "mystery");
   function maskCards() {
     for (const c of me.hand) {
       const el = document.querySelector(`[data-id="${c.id}"]`);
@@ -1216,15 +1191,13 @@ function createEngine() {
       $("msg").textContent = "\u672A\u77E5\u8BD5\u5242\uFF1A" + sel.filter((c) => c.mys).map((c) => CLUE[c.k]).join("\uFF1B");
     }
   }
-  __name(maskCards, "maskCards");
-  const toxics = /* @__PURE__ */ __name(() => flask.gas.filter((g) => TOXIC.test(g)), "toxics");
+  const toxics = () => flask.gas.filter((g) => TOXIC.test(g));
   function fume(w2) {
     const t = toxics();
     if (!t.length) return;
     hurt(w2, w2 == me ? "me" : "foe", 3 * t.length);
     record(w2 == me ? "\u4F60" : cfg.name, "\u5438\u5165\u5C3E\u6C14", [], t.join("\u3001") + "\uFF0C\u53D7\u5230 " + 3 * t.length + " \u70B9\u4F24\u5BB3");
   }
-  __name(fume, "fume");
   function absorb() {
     if (busy || !acts || !toxics().length) return;
     acts--;
@@ -1238,7 +1211,6 @@ function createEngine() {
     $("msg").textContent = "\u5C3E\u6C14\u5DF2\u5438\u6536";
     if (!acts) foeTurn();
   }
-  __name(absorb, "absorb");
   async function revealMys(cards, froms) {
     const ghosts = await Promise.all(cards.map(async (c, i) => {
       if (!c.mys) return null;
@@ -1252,8 +1224,8 @@ function createEngine() {
  <div class="reveal-cover"><span class="rc-q">?</span><small>${CLUE[c.k] || ""}</small></div>`;
       document.body.append(g);
       el.style.visibility = "hidden";
-      const at = /* @__PURE__ */ __name((x, y, w2, ry = 0) => `translate(${x - 69}px,${y - 98}px) perspective(700px) scale(${w2 / 138}) rotateY(${ry}deg)`, "at");
-      const go = /* @__PURE__ */ __name((a, b, ms, ease = "ease-out") => g.animate([{ transform: a }, { transform: b }], { duration: ms, easing: ease, fill: "forwards" }).finished, "go");
+      const at = (x, y, w2, ry = 0) => `translate(${x - 69}px,${y - 98}px) perspective(700px) scale(${w2 / 138}) rotateY(${ry}deg)`;
+      const go = (a, b, ms, ease = "ease-out") => g.animate([{ transform: a }, { transform: b }], { duration: ms, easing: ease, fill: "forwards" }).finished;
       await go(at(cx, cy, w0), at(tx, ty, big), 240);
       await go(at(tx, ty, big), at(tx, ty, big, 90), 170, "ease-in");
       g.querySelector(".reveal-cover").remove();
@@ -1266,7 +1238,6 @@ function createEngine() {
     }));
     return ghosts;
   }
-  __name(revealMys, "revealMys");
   function throwGhost(g) {
     sfx("throw");
     const from = getComputedStyle(g).transform, m = new DOMMatrix(from), r = g.getBoundingClientRect(), [px, py] = pot3(), dx = px - (r.x + r.width / 2), dy = py - (r.y + r.height / 2), k = [], N = 24, s0 = r.width / 138;
@@ -1279,20 +1250,19 @@ function createEngine() {
       g.remove();
     });
   }
-  __name(throwGhost, "throwGhost");
   const ALL_EXTRA = "Fem Cum Alm Mgm Cm Sm H2g O2g Cl2g SO2g NH3g N2g CuO Fe2O3 Al2O3 SiO2 Na2O2 H2O2 NH3w dHNO3 cHNO3 cH2SO4 Cr2O7 Br HT HT IG IG HI CAT LT EL EL ICE cHCl cHCl MnO2 MnO2 cHNO3 dHNO3 cH2SO4 Na Fem Fem Cm Cm Alm Mgm Zn O2g H2g HT ICE".split(" ");
-  const POOLS = { all: /* @__PURE__ */ __name(() => [...POOL, ...POOL, ...ALL_EXTRA], "all"), basic: /* @__PURE__ */ __name(() => [...POOL], "basic") };
+  const POOLS = { all: () => [...POOL, ...POOL, ...ALL_EXTRA], basic: () => [...POOL] };
   const COND = ["\u6761\u4EF6", "\u64CD\u4F5C"];
-  const rnd = /* @__PURE__ */ __name((a) => a[Math.random() * a.length | 0], "rnd");
-  const bottle = /* @__PURE__ */ __name((f) => [f.ions.length && "\u6EB6\u6DB2 " + f.ions.map((k) => k == fogK ? "\uFF1F\uFF1F" : SPEC[k] || C[k][0]).join(" "), f.ppt.length && "\u56FA\u4F53 " + f.ppt.join(" "), f.gas.length && "\u6C14\u4F53 " + f.gas.join(" ")].filter(Boolean).join("\uFF1B") || "\u6E05\u6C34", "bottle");
+  const rnd = (a) => a[Math.random() * a.length | 0];
+  const bottle = (f) => [f.ions.length && "\u6EB6\u6DB2 " + f.ions.map((k) => k == fogK ? "\uFF1F\uFF1F" : SPEC[k] || C[k][0]).join(" "), f.ppt.length && "\u56FA\u4F53 " + f.ppt.join(" "), f.gas.length && "\u6C14\u4F53 " + f.gas.join(" ")].filter(Boolean).join("\uFF1B") || "\u6E05\u6C34";
   function createGame(o) {
     let G, ev = [], uid = 0;
-    const P = /* @__PURE__ */ __name(() => G.p, "P");
-    const card2 = /* @__PURE__ */ __name((k) => ({ k, id: ++uid }), "card");
-    const draw = /* @__PURE__ */ __name((w2, n) => {
+    const P = () => G.p;
+    const card2 = (k) => ({ k, id: ++uid });
+    const draw = (w2, n) => {
       while (n-- > 0 && w2.hand.length < 7) w2.hand.push(card2(rnd(G.pool)));
-    }, "draw");
-    const load = /* @__PURE__ */ __name(() => {
+    };
+    const load = () => {
       flask = G.flask;
       risk = G.risk;
       rule = G.rule;
@@ -1301,29 +1271,29 @@ function createEngine() {
       gear = GEARS[G.gear];
       quest = QUESTS[G.quest];
       calm = 0;
-    }, "load");
-    const save = /* @__PURE__ */ __name(() => {
+    };
+    const save = () => {
       G.flask = flask;
       G.risk = risk;
       G.fogK = fogK;
       G.gear = GEARS.indexOf(gear);
       G.quest = QUESTS.indexOf(quest);
-    }, "save");
-    const pub = /* @__PURE__ */ __name((w2) => ({ hp: w2.hp, max: w2.max, s: w2.s, b: w2.b, p: w2.p, r: w2.r, chain: w2.chain, swap: w2.swap, dump: w2.dump, drop: w2.drop, gear: w2.gear, act: w2.act, endCD: w2.endCD, n: w2.hand.length }), "pub");
-    const snap = /* @__PURE__ */ __name(() => {
+    };
+    const pub = (w2) => ({ hp: w2.hp, max: w2.max, s: w2.s, b: w2.b, p: w2.p, r: w2.r, chain: w2.chain, swap: w2.swap, dump: w2.dump, drop: w2.drop, gear: w2.gear, act: w2.act, endCD: w2.endCD, n: w2.hand.length });
+    const snap = () => {
       save();
       ev.push(JSON.parse(JSON.stringify({ k: "snap", flask, risk, rule: G.rule, gear: G.gear, quest: G.quest, fogK, round: G.round, turn: G.turn, acts: G.acts, p: P().map((w2) => ({ ...pub(w2), hand: w2.hand })) })));
-    }, "snap");
-    const E2 = /* @__PURE__ */ __name((k, d) => ev.push({ k, ...d }), "E");
-    const wait2 = /* @__PURE__ */ __name((ms) => E2("wait", { ms }), "wait");
-    const msg = /* @__PURE__ */ __name((seat, text2, mineText) => E2("msg", { seat, text: text2, mineText }), "msg");
-    const record2 = /* @__PURE__ */ __name((seat, act, steps, note) => {
+    };
+    const E2 = (k, d) => ev.push({ k, ...d });
+    const wait2 = (ms) => E2("wait", { ms });
+    const msg = (seat, text2, mineText) => E2("msg", { seat, text: text2, mineText });
+    const record2 = (seat, act, steps, note) => {
       const entry = { turn: G.round, seat, act, steps, note, hp: P().map((w2) => Math.max(0, w2.hp)), bottle: bottle(flask) };
       G.log.push(entry);
       E2("log", { entry });
-    }, "record");
-    const float = /* @__PURE__ */ __name((seat, text2, color) => E2("float", { seat, text: text2, color }), "float");
-    const dead = /* @__PURE__ */ __name(() => P().some((w2) => w2.hp <= 0), "dead");
+    };
+    const float = (seat, text2, color) => E2("float", { seat, text: text2, color });
+    const dead = () => P().some((w2) => w2.hp <= 0);
     function finish(winner, reason) {
       if (G.over) return;
       const stats = P().map((w2) => ({ dmg: w2.dmg, heal: w2.heal, shield: w2.shield, rx: w2.rx, plays: w2.plays, hit: w2.hit, maxChain: w2.maxChain, bestDmg: w2.bestDmg, bestEq: w2.bestEq, hp: Math.max(0, w2.hp) }));
@@ -1331,7 +1301,6 @@ function createEngine() {
       snap();
       E2("over", { winner, reason, stats });
     }
-    __name(finish, "finish");
     function check() {
       if (G.over) return true;
       const [a, b] = P();
@@ -1339,19 +1308,16 @@ function createEngine() {
       finish(a.hp <= 0 && b.hp <= 0 ? 1 - G.turn : a.hp <= 0 ? 1 : 0, "ko");
       return true;
     }
-    __name(check, "check");
     function hurt2(seat, n) {
       const w2 = P()[seat], block = Math.min(w2.s, n);
       w2.s -= block;
       w2.hp -= n - block;
       E2("hurt", { seat, block, n });
     }
-    __name(hurt2, "hurt");
     function useful(w2, c) {
       const a = resolve(c.k, flask);
       return a.steps.length || w2.hand.some((d) => d !== c && resolve(d.k, a).steps.length);
     }
-    __name(useful, "useful");
     function mercy(w2) {
       if (!w2.hand.length || w2.hand.some((c) => useful(w2, c))) return;
       const i = Math.random() * w2.hand.length | 0;
@@ -1360,7 +1326,6 @@ function createEngine() {
         if (useful(w2, w2.hand[i])) return;
       }
     }
-    __name(mercy, "mercy");
     function vent() {
       if (ruleIs("\u5BC6\u95ED")) return;
       const out = [];
@@ -1377,7 +1342,6 @@ function createEngine() {
         msg(null, out.join("\u3001") + " \u9038\u51FA\u74F6\u53E3");
       }
     }
-    __name(vent, "vent");
     function addRisk2(seat, steps) {
       risk = Math.max(0, riskAfter(flask, steps) - calm);
       calm = 0;
@@ -1399,7 +1363,6 @@ function createEngine() {
       snap();
       wait2(800);
     }
-    __name(addRisk2, "addRisk");
     function questCheck2(seat, steps) {
       if (!steps.some(quest[1])) return;
       const done = quest[0];
@@ -1409,7 +1372,6 @@ function createEngine() {
       E2("banner", { seat: null, title: "\u4EFB\u52A1\u5B8C\u6210\uFF01", sub: done + "<br>\u989D\u5916\u4F24\u5BB3 " + QBONUS, color: "#8ff5a0", ms: 1800 });
       wait2(900);
     }
-    __name(questCheck2, "questCheck");
     function play2(seat, cards, ex) {
       const w2 = P()[seat], o2 = P()[1 - seat];
       const names = cards.map((c) => C[c.k][0]).join(" + "), syn = cards.length > 1 ? synthOf(cards.map((c) => c.k)) : null;
@@ -1541,7 +1503,6 @@ function createEngine() {
       snap();
       wait2(300);
     }
-    __name(play2, "play");
     function status(seat) {
       const w2 = P()[seat], evs = [];
       if (w2.r && w2.hp > 0) {
@@ -1577,7 +1538,6 @@ function createEngine() {
         snap();
       }
     }
-    __name(status, "status");
     function fume2(seat) {
       const t = toxics();
       if (!t.length) return;
@@ -1585,7 +1545,6 @@ function createEngine() {
       record2(seat, "\u5438\u5165\u5C3E\u6C14", [], t.join("\u3001") + "\uFF0C\u53D7\u5230 " + 3 * t.length + " \u70B9\u4F24\u5BB3");
       snap();
     }
-    __name(fume2, "fume");
     function arenaRoundS() {
       if (ruleIs("\u9178\u96FE") || ruleIs("\u78B1\u96FE")) {
         const k = ruleIs("\u9178\u96FE") ? "H" : "OH";
@@ -1612,7 +1571,6 @@ function createEngine() {
         if (fogK) msg(null, "\u8FF7\u96FE\uFF1A\u74F6\u91CC\u6709\u4E00\u79CD\u4E1C\u897F\u770B\u4E0D\u6E05\u4E86");
       }
     }
-    __name(arenaRoundS, "arenaRoundS");
     function newRound() {
       G.round++;
       vent();
@@ -1639,7 +1597,6 @@ function createEngine() {
         wait2(1200);
       }
     }
-    __name(newRound, "newRound");
     function startTurn(seat, acts2) {
       const w2 = P()[seat];
       G.turn = seat;
@@ -1664,8 +1621,7 @@ function createEngine() {
       }
       snap();
     }
-    __name(startTurn, "startTurn");
-    const fill = /* @__PURE__ */ __name((w2) => draw(w2, 7 - w2.hand.length), "fill");
+    const fill = (w2) => draw(w2, 7 - w2.hand.length);
     function endTurn() {
       const seat = G.turn;
       fume2(seat);
@@ -1677,11 +1633,10 @@ function createEngine() {
       }
       startTurn(next, 2);
     }
-    __name(endTurn, "endTurn");
-    const afterAct = /* @__PURE__ */ __name(() => {
+    const afterAct = () => {
       if (check()) return;
       if (G.acts <= 0) endTurn();
-    }, "afterAct");
+    };
     const ACT = {
       play(w2, seat, m) {
         const ids = m.ids;
@@ -1775,12 +1730,12 @@ function createEngine() {
         return 1;
       }
     };
-    const flush = /* @__PURE__ */ __name(() => {
+    const flush = () => {
       save();
       const out = ev;
       ev = [];
       return out;
-    }, "flush");
+    };
     return {
       start() {
         const first = Math.random() * 2 | 0;
@@ -1870,18 +1825,16 @@ function createEngine() {
       }
     };
   }
-  __name(createGame, "createGame");
   return {
-    createGame: /* @__PURE__ */ __name((opts) => createGame(opts), "createGame"),
-    restore: /* @__PURE__ */ __name((state) => {
+    createGame: (opts) => createGame(opts),
+    restore: (state) => {
       const g = createGame({ hp: 60, rule: 0, gear: 0, deck: "all" });
       g.loadState(state);
       return g;
-    }, "restore"),
+    },
     info: { rules: RULES.map((r) => r.n), gears: GEARS.map((g) => g.n) }
   };
 }
-__name(createEngine, "createEngine");
 
 // src/ranks.js
 var RANKS = [
@@ -1893,46 +1846,40 @@ var RANKS = [
   { n: "\u5B97\u5E08", pts: 1e3, skin: "\u5E7D\u7130\u4E4B\u4E3B", c: "#ffd36a" },
   { n: "\u964D\u4E34\u8005", pts: 1500, skin: "\u964D\u4E34\u8005", c: "#7dffc8" }
 ];
-var rankOf = /* @__PURE__ */ __name((p) => RANKS.reduce((r, x, i) => p >= x.pts ? i : r, 0), "rankOf");
+var rankOf = (p) => RANKS.reduce((r, x, i) => p >= x.pts ? i : r, 0);
 var QUICK = ["\u4F60\u597D\uFF01", "\u8BF7\u591A\u6307\u6559", "\u6253\u5F97\u597D", "\u624B\u4E0B\u7559\u60C5", "\u8FD9\u6CE2\u5389\u5BB3", "\u6211\u5931\u8BEF\u4E86", "\u5FEB\u51FA\u724C\u5440", "\u54C8\u54C8\u54C8", "\u518D\u6765\u4E00\u5C40", "\u8C22\u8C22\uFF0C\u4E0B\u6B21\u89C1"];
 
 // src/worker.js
 var engine = createEngine();
 var PBKDF2_ITER = 6e3;
-var hex = /* @__PURE__ */ __name((buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join(""), "hex");
-var unhex = /* @__PURE__ */ __name((s) => new Uint8Array(s.match(/../g).map((x) => parseInt(x, 16))), "unhex");
+var hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+var unhex = (s) => new Uint8Array(s.match(/../g).map((x) => parseInt(x, 16)));
 async function sha(s) {
   return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
 }
-__name(sha, "sha");
 async function pbkdf2(pw, saltHex, iter) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
   return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: unhex(saltHex), iterations: iter }, key, 256));
 }
-__name(pbkdf2, "pbkdf2");
-var randHex = /* @__PURE__ */ __name((n) => hex(crypto.getRandomValues(new Uint8Array(n))), "randHex");
+var randHex = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
 async function tokenEq(got, expected) {
   const [a, b] = await Promise.all([sha(String(got)), sha(String(expected))]);
   let d = 0;
   for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
-__name(tokenEq, "tokenEq");
-var keyOf = /* @__PURE__ */ __name((n) => n.normalize("NFKC").toLowerCase(), "keyOf");
-var cleanName = /* @__PURE__ */ __name((n) => {
+var keyOf = (n) => n.normalize("NFKC").toLowerCase();
+var cleanName = (n) => {
   if (typeof n != "string") return null;
   n = n.normalize("NFKC").trim();
   return /^[\p{L}\p{N}_]{2,12}$/u.test(n) ? n : null;
-}, "cleanName");
+};
 var RENAME_MS = 864e5;
-var face = /* @__PURE__ */ __name((u) => ({ av: u.av || 0, pic: u.pic || 0 }), "face");
-var profile = /* @__PURE__ */ __name((u) => ({ ...face(u), renameAt: (u.renamed || 0) + RENAME_MS, uid: u.uid, name: u.name, pts: u.pts, best: u.best, skin: u.skin, wins: u.wins, losses: u.losses }), "profile");
-var badge = /* @__PURE__ */ __name((u) => ({ ...face(u), uid: u.uid, name: u.name, pts: u.pts, rank: rankOf(u.pts), skin: u.skin }), "badge");
-var clean = /* @__PURE__ */ __name((t, n) => typeof t == "string" ? [...t.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e]/g, "").trim()].slice(0, n).join("") : "", "clean");
+var face = (u) => ({ av: u.av || 0, pic: u.pic || 0, toyAvatar: u.toyAvatar || "" });
+var profile = (u) => ({ ...face(u), renameAt: (u.renamed || 0) + RENAME_MS, uid: u.uid, name: u.name, pts: u.pts, best: u.best, skin: u.skin, wins: u.wins, losses: u.losses });
+var badge = (u) => ({ ...face(u), uid: u.uid, name: u.name, pts: u.pts, rank: rankOf(u.pts), skin: u.skin });
+var clean = (t, n) => typeof t == "string" ? [...t.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e]/g, "").trim()].slice(0, n).join("") : "";
 var GameServer = class {
-  static {
-    __name(this, "GameServer");
-  }
   constructor(ctx, env) {
     this.ctx = ctx;
     this.env = env;
@@ -2000,7 +1947,7 @@ var GameServer = class {
       "backup-uid-reassign-20270102",
       JSON.stringify(backup)
     );
-    const swap = /* @__PURE__ */ __name((v) => {
+    const swap = (v) => {
       if (typeof v === "string" && v in map) return map[v];
       if (Array.isArray(v)) return v.map(swap);
       if (v && typeof v === "object") {
@@ -2009,7 +1956,7 @@ var GameServer = class {
         return o;
       }
       return v;
-    }, "swap");
+    };
     for (const [k, u] of this.users) {
       this.users.set(k, swap(u));
       this.saveUser(k);
@@ -2171,7 +2118,7 @@ var GameServer = class {
     this.sql.exec("DELETE FROM rooms WHERE no = ?", no);
   }
   saveKv() {
-    const put = /* @__PURE__ */ __name((k, v) => this.sql.exec("INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", k, JSON.stringify(v)), "put");
+    const put = (k, v) => this.sql.exec("INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", k, JSON.stringify(v));
     put("pairWins", Object.fromEntries(this.pairWins));
     put("missed", [...this.missed]);
   }
@@ -2460,7 +2407,7 @@ var GameServer = class {
     o = o && typeof o == "object" ? o : {};
     const typed = (typeof o.name == "string" ? o.name.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e]/g, "").trim() : "").slice(0, 16);
     const name = typed || u.name + " \u7684\u623F\u95F4";
-    const ranked = !!o.ranked, pick = /* @__PURE__ */ __name((v, list, d) => list.includes(v) ? v : d, "pick"), idx = /* @__PURE__ */ __name((v, n) => Number.isInteger(v) && v >= 0 && v < n ? v : -1, "idx");
+    const ranked = !!o.ranked, pick = (v, list, d) => list.includes(v) ? v : d, idx = (v, n) => Number.isInteger(v) && v >= 0 && v < n ? v : -1;
     let limit = pick(o.limit, [0, 60, 90], 90);
     if (ranked && !limit) limit = 90;
     return {
@@ -2706,7 +2653,7 @@ var GameServer = class {
       const a = ws.deserializeAttachment();
       if (a && a.key && !onlineKeys.includes(a.key)) onlineKeys.push(a.key);
     }
-    const pub = /* @__PURE__ */ __name((k, u) => ({
+    const pub = (k, u) => ({
       name: u.name,
       uid: u.uid,
       pts: u.pts,
@@ -2722,7 +2669,7 @@ var GameServer = class {
       state: onlineKeys.includes(k) ? this.fstate(k) : "off",
       room: this.roomOf(k)?.no || null,
       history: (u.history || []).length
-    }), "pub");
+    });
     const accounts = [...this.users.entries()].map(([k, u]) => pub(k, u)).sort((a, b) => b.pts - a.pts);
     const matchCount = [...this.sql.exec("SELECT COUNT(*) AS n FROM matches")][0]?.n || 0;
     const recentMatches = [...this.sql.exec("SELECT id, data FROM matches ORDER BY rowid DESC LIMIT 20")].map((row) => {
@@ -2766,7 +2713,7 @@ var GameServer = class {
   adminAction(m) {
     const action = m.action, target = typeof m.target == "string" ? m.target.trim() : "";
     const reason = clean(m.reason, 100);
-    const fail = /* @__PURE__ */ __name((error) => ({ ok: false, error }), "fail");
+    const fail = (error) => ({ ok: false, error });
     if (action === "closeRoom") {
       const r = this.rooms.get(String(target));
       if (!r) return fail("\u623F\u95F4\u4E0D\u5B58\u5728");
@@ -2818,10 +2765,10 @@ var GameServer = class {
     return { ok: true, msg: { ban: "\u5DF2\u5C01\u53F7 ", unban: "\u5DF2\u89E3\u5C01 ", kick: "\u5DF2\u8E22\u4E0B\u7EBF ", mute: "\u5DF2\u7981\u8A00 ", unmute: "\u5DF2\u89E3\u7981 " }[action] + u.name };
   }
   async handleAdmin(request, url) {
-    const json = /* @__PURE__ */ __name((o, status = 200) => new Response(JSON.stringify(o), {
+    const json = (o, status = 200) => new Response(JSON.stringify(o), {
       status,
       headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }
-    }), "json");
+    });
     const expected = this.env.ADMIN_TOKEN;
     if (!expected) return json({ ok: false, error: "\u540E\u53F0\u672A\u914D\u7F6E ADMIN_TOKEN secret\uFF0C\u8BF7\u5148\u5728 Cloudflare \u540E\u53F0\u7ED9 youyan-shaoping-online-app \u8BBE\u7F6E" }, 503);
     const got = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "") || request.headers.get("X-Admin-Token") || "";
@@ -2914,6 +2861,47 @@ var PUBLIC = {
     srv.users.set(key, u);
     srv.saveUser(key);
     srv.assign(key, u);
+    await srv.authed(ws, c, u, key, await srv.issue(u, key));
+  },
+  async toy(srv, ws, c, m) {
+    const toyId = srv.env.TOY_ID;
+    if (!toyId) return srv.err(ws, "Toy \u767B\u5F55\u8FD8\u6CA1\u5F00\u901A\uFF08\u670D\u52A1\u5668\u672A\u914D\u7F6E Toy ID\uFF09");
+    if (typeof m.token != "string" || m.token.length > 4096) return srv.err(ws, "Toy \u8EAB\u4EFD\u4EE4\u724C\u4E0D\u5BF9");
+    if (srv.limited("toy:" + c.ip, 30, 6e4)) return srv.err(ws, "\u64CD\u4F5C\u592A\u9891\u7E41\uFF0C\u7A0D\u7B49\u4E00\u4E0B");
+    let data = null;
+    try {
+      const r = await fetch("https://api.bilibili.com/x/toy/open/identity/verify?id=" + encodeURIComponent(toyId) + "&token=" + encodeURIComponent(m.token));
+      data = (await r.json())?.data;
+    } catch (e) {
+    }
+    if (!data?.valid || !data.toy_open_id) return srv.err(ws, "Toy \u8EAB\u4EFD\u9A8C\u8BC1\u6CA1\u901A\u8FC7\uFF0C\u91CD\u65B0\u8FDB\u4E00\u6B21\u8BD5\u8BD5");
+    srv.toyJti ??= /* @__PURE__ */ new Map();
+    const now = Date.now();
+    for (const [j, t] of srv.toyJti) if (t < now) srv.toyJti.delete(j);
+    if (data.jti && srv.toyJti.has(data.jti)) return srv.err(ws, "\u8FD9\u4E2A\u4EE4\u724C\u5DF2\u7ECF\u7528\u8FC7\u4E86\uFF0C\u91CD\u65B0\u8FDB\u4E00\u6B21");
+    if (data.jti) srv.toyJti.set(data.jti, now + 9e5);
+    const openId = String(data.toy_open_id);
+    let key = null, u = null;
+    for (const [k, v] of srv.users) if (v.toyOpenId === openId) {
+      key = k;
+      u = v;
+      break;
+    }
+    const nick = clean(m.nickname, 12).replace(/[^\p{L}\p{N}_]/gu, "") || "\u70E7\u74F6\u73A9\u5BB6";
+    const avatar = typeof m.avatar == "string" && /^https:\/\/[\w.-]+\.hdslb\.com\//.test(m.avatar) ? m.avatar.slice(0, 300) : "";
+    if (!u) {
+      let name = nick.length >= 2 ? nick : nick + "\u73A9\u5BB6";
+      for (let i = 2; srv.users.has(keyOf(name)); i++) name = (nick.slice(0, 9) || "\u70E7\u74F6\u73A9\u5BB6") + i;
+      key = keyOf(name);
+      const salt = randHex(16);
+      u = { name, salt, hash: await pbkdf2(randHex(24), salt, PBKDF2_ITER), iter: PBKDF2_ITER, pts: 0, best: 0, skin: 0, wins: 0, losses: 0, tokens: [], created: now, toyOpenId: openId, toyAvatar: avatar };
+      srv.users.set(key, u);
+      srv.saveUser(key);
+      srv.assign(key, u);
+    } else if (avatar && avatar !== u.toyAvatar) {
+      u.toyAvatar = avatar;
+      srv.saveUser(key);
+    }
     await srv.authed(ws, c, u, key, await srv.issue(u, key));
   },
   async login(srv, ws, c, m) {
@@ -3326,14 +3314,14 @@ var worker_default = {
       const stub = env.GAME.get(env.GAME.idFromName("main"));
       return stub.fetch(request);
     }
-    if (url.pathname === "/" || url.pathname === "/index.html") {
+    if (url.pathname === "/" || url.pathname === "/index.html" || url.pathname === "/online.html" || url.pathname === "/single.html") {
       const res = await env.ASSETS.fetch(request);
       if (!res.ok) return res;
       let text = await res.text();
-      text = text.replace('src="js/net.js"', 'src="js/net.js?v=uid1"').replace('src="js/auto.js"', 'src="js/auto.js?v=uid1"');
+      text = text.replace('src="js/net.js"', 'src="js/net.js?v=merged1"').replace('src="js/auto.js"', 'src="js/auto.js?v=merged1"').replace('src="js/online/net.js"', 'src="js/online/net.js?v=merged1"').replace('src="js/online/auto.js"', 'src="js/online/auto.js?v=merged1"').replace('src="js/online/config.js"', 'src="js/online/config.js?v=merged1"');
       return new Response(text, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
     }
-    if (url.pathname === "/js/net.js") {
+    if (url.pathname === "/js/net.js" || url.pathname === "/js/online/net.js") {
       const res = await env.ASSETS.fetch(request);
       if (!res.ok) return res;
       const anchor = '</form>\n<button class="btn big" id="back">\u8FD4\u56DE</button>';
@@ -3345,7 +3333,7 @@ var worker_default = {
       }
       return new Response(text, { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
     }
-    if (url.pathname === "/js/auto.js") {
+    if (url.pathname === "/js/auto.js" || url.pathname === "/js/online/auto.js") {
       const res = await env.ASSETS.fetch(request);
       if (!res.ok) return res;
       let text = await res.text();
@@ -3359,4 +3347,3 @@ export {
   GameServer,
   worker_default as default
 };
-//# sourceMappingURL=worker.js.map

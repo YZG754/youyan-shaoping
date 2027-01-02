@@ -255,7 +255,7 @@ candles.forEach(c=>{const k=1+Math.sin(s2*13+c.p)*.08+Math.sin(s2*31+c.p*3)*.06+
 shelfL.forEach((l,i)=>l.intensity=(.34+Math.sin(s2*7+i*3)*.03)*lamp);
  mists.forEach(m=>{m.position.x+=m.userData.v*dt;if(m.position.x>10)m.position.x=-10});
 spot.position.x=Math.sin(s2*.8)*.55;spot.target.position.x=-Math.sin(s2*.8)*.35;
-if(now>nextBolt){boltT=.5;nextBolt=now+9000+Math.random()*12000;thunder()}
+if(now>nextBolt){boltT=.5;nextBolt=now+9000+Math.random()*12000;if(typeof thunder=="function")thunder()}
 boltT=Math.max(0,boltT-dt);const f=boltT>0&&(boltT>.38||boltT<.24&&boltT>.12)?1:0;dl.intensity=.2+f*2.4;sc.background.setHex(f?0x1a2138:0x030306)};
 // 打出的牌
 let laid=[],lean=0;

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>幽焰烧瓶</title>
+<meta name="claude:search" content="化学反应主题的单机卡牌对战游戏。从手牌中挑选物质投入 3D 烧瓶，观看分子碰撞重组，按真实化学方程式触发伤害、护盾、治疗和连锁反应，击败电脑对手。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧪</text></svg>">
+<link rel="stylesheet" href="css/single.css">
+<!-- 加载优化：CSS外链可缓存；JS全部defer不阻塞首屏解析，按序执行；Three.js本地化免CDN往返；音效/音乐懒加载见js/audio.js -->
+<script defer src="js/speed.js"></script>
+<script defer src="vendor/three.min.js"></script>
+<script defer src="js/scene.js"></script>
+<script defer src="js/data.js"></script>
+<script defer src="js/chem.js"></script>
+<script defer src="js/rare.js"></script>
+<script defer src="js/pressure.js"></script>
+<script defer src="js/extra.js"></script>
+<script defer src="js/audio.js"></script>
+<script defer src="js/single/modes.js"></script>
+<script defer src="js/arena.js"></script>
+<script defer src="js/score.js"></script>
+<script defer src="js/gear.js"></script>
+<script defer src="js/single/help.js"></script>
+<script defer src="js/single/quest.js"></script>
+<script defer src="js/single/nightmare.js"></script>
+<script defer src="js/equil.js"></script>
+<script defer src="js/single/game.js"></script>
+</head><body>
+<div id="dark"></div><div id="blood"></div><div id="flash"></div><div id="banner"></div><canvas id="fx"></canvas>
+<div id="app">
+<div class="who" id="foe"></div>
+<div id="mid"><div id="stage"></div><div id="flask"></div><div id="pot"></div><div id="msg"></div><div id="quest"></div></div>
+<div class="who" id="me"></div>
+<div id="hand"></div>
+<div id="ctl"><button class="btn go" id="go">投入反应</button><button class="btn" id="ex">适量</button><button class="btn" id="drop">滴管 1</button><button class="btn" id="swap">换牌</button><button class="btn" id="dump">倒瓶</button><button class="btn" id="end">结束回合</button><button class="btn" id="set">⚙</button></div>
+</div>
+<div class="ov" id="ov"></div>
+<div class="ov home" id="menu" style="display:none"></div>
+<div class="ov home" id="home"><div class="home-box">
+<h1>幽焰烧瓶</h1><p class="sub">物质会留在瓶里 · 谁引发反应，效果归谁</p>
+<button class="btn go big" id="home-story">剧情模式</button>
+<button class="btn go big" id="home-free">自由对战</button>
+<button class="btn big" id="home-atlas">✦ 反应图鉴</button>
+<button class="btn big" id="home-set">⚙ 设置</button>
+<button class="btn big nm" onclick="startNightmare()">☠ 噩梦模式</button><button class="btn big" onclick="openHelp()">📖 玩法说明</button>
+<button class="btn big" onclick="location.href='index.html'">⇄ 切换单人 / 联机</button>
+</div></div>
+<div class="ov home" id="atlas" style="display:none"><div class="atlas-box">
+<div class="atlas-head"><div class="atlas-orn">✦ ✦ ✦</div><h1 class="small">反应图鉴</h1>
+<p class="sub">瓶中每一次相遇，都有它的方程式</p>
+<input id="atlas-q" type="search" placeholder="搜离子 / 方程式 / 沉淀，如 Ag、碳酸、AgCl">
+<div class="atlas-tabs" id="atlas-tabs"></div></div>
+<div class="atlas-grid" id="atlas-grid"></div>
+<button class="btn go big" id="atlas-close">关闭图鉴</button>
+</div></div>
+<div class="ov home" id="settings" style="display:none"><div class="home-box">
+<h1 class="small">设置</h1>
+<button class="btn big" id="set-sfx">音效：开</button>
+<button class="btn big" id="set-music">音乐：开</button>
+<button class="btn big" id="set-vib">震动：开</button>
+<button class="btn big" id="set-speed">动画速度</button>
+<button class="btn big" id="set-quality">画质：均衡</button>
+<button class="btn big" id="set-full">⛶ 网页全屏</button>
+<button class="btn big" id="set-home">⌂ 回首页</button>
+<button class="btn go big" id="set-close">关闭</button>
+</div></div>
+</body></html>
