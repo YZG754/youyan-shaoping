@@ -3283,7 +3283,7 @@ input{background:#221a33;color:#eee;border:1px solid #5a4785;border-radius:6px;p
 <h2>\u7BA1\u7406\u64CD\u4F5C\u65E5\u5FD7</h2><div id="log"></div>
 </div><p id="err"></p>
 <script>
-var tok=sessionStorage.getItem('hxadmin')||'',data=null,timer=null;
+var tok=localStorage.getItem('hxadmin')||'',data=null,timer=null;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fmt(t){var d=new Date(t);return t&&!isNaN(d)?d.toLocaleString('zh-CN',{hour12:false}):'-'}
 function api(path,opt){opt=opt||{};opt.headers={'Authorization':'Bearer '+tok,'Content-Type':'application/json'};
@@ -3322,9 +3322,9 @@ function load(){api('/api/admin/stats').then(function(j){data=j;document.getElem
  document.getElementById('login').style.display='none';document.getElementById('main').style.display='';render();
  if(!timer)timer=setInterval(load,5000)}).catch(function(e){document.getElementById('err').textContent=e.message})}
 document.getElementById('go').onclick=function(){tok=document.getElementById('tok').value.trim();
- sessionStorage.setItem('hxadmin',tok);load()};
+ localStorage.setItem('hxadmin',tok);load()};
 document.getElementById('refresh').onclick=load;
-document.getElementById('logout').onclick=function(){sessionStorage.removeItem('hxadmin');location.reload()};
+document.getElementById('logout').onclick=function(){localStorage.removeItem('hxadmin');location.reload()};
 document.getElementById('q').oninput=render;
 document.body.addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(!b)return;
  if(!b.classList.contains('confirm')){b.classList.add('confirm');b.dataset.old=b.textContent;b.textContent='\u786E\u8BA4'+b.dataset.old+'\uFF1F';
@@ -3381,11 +3381,11 @@ var worker_default = {
       const stub = env.GAME.get(env.GAME.idFromName("main"));
       return stub.fetch(request);
     }
-    if (url.pathname === "/" || url.pathname === "/index.html" || url.pathname === "/online.html" || url.pathname === "/single.html") {
+    if (url.pathname === "/" || url.pathname === "/index.html" || url.pathname === "/online.html" || url.pathname === "/online" || url.pathname === "/single.html") {
       const res = await env.ASSETS.fetch(request);
       if (!res.ok) return res;
       let text = await res.text();
-      text = text.replace('src="js/net.js"', 'src="js/net.js?v=merged1"').replace('src="js/auto.js"', 'src="js/auto.js?v=merged1"').replace('src="js/online/net.js"', 'src="js/online/net.js?v=merged1"').replace('src="js/online/auto.js"', 'src="js/online/auto.js?v=merged1"').replace('src="js/online/config.js"', 'src="js/online/config.js?v=merged1"');
+      text = text.replace('src="js/net.js"', 'src="js/net.js?v=merged1"').replace('src="js/auto.js"', 'src="js/auto.js?v=merged1"').replace('src="js/online/net.js"', 'src="js/online/net.js?v=watch2"').replace('src="js/online/auto.js"', 'src="js/online/auto.js?v=merged1"').replace('src="js/online/config.js"', 'src="js/online/config.js?v=merged1"');
       return new Response(text, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
     }
     if (url.pathname === "/js/net.js" || url.pathname === "/js/online/net.js") {
@@ -3399,7 +3399,7 @@ var worker_default = {
 <button class="btn big" id="back">\u8FD4\u56DE</button>`) + "\ndocument.addEventListener('click',e=>{if(e.target&&e.target.id=='admin-btn')window.open('/admin','_blank')});\n";
       }
       text = text.replace("show('end',`<h1>${win?'\u80DC\u5229':'\u843D\u8D25'}</h1>", "show('end',`<h1>${win?'\u80DC\u5229':'\u843D\u8D25'}</h1><p class=\"sub\">${esc(user.name)} vs ${esc(G.players[1-G.seat].name)} \u00B7 UID ${G.players[1-G.seat].uid}</p>");
-      text = text.replace("ws.onopen=()=>{if(sess)", "ws.onopen=()=>{const watchRoom=new URLSearchParams(location.search).get('watch');if(watchRoom){user={name:'watch',uid:0,pts:0,skin:0,best:0};document.getElementById('ctl').style.display='none';send({t:'watch',no:watchRoom,token:sessionStorage.getItem('hxadmin')||prompt('admin token')||''})}else if(sess)");
+      text = text.replace("ws.onopen=()=>{if(sess)", "ws.onopen=()=>{const watchRoom=new URLSearchParams(location.search).get('watch');if(watchRoom){user={name:'watch',uid:0,pts:0,skin:0,best:0};document.getElementById('ctl').style.display='none';send({t:'watch',no:watchRoom,token:localStorage.getItem('hxadmin')||prompt('admin token')||''})}else if(sess)");
       return new Response(text, { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
     }
     if (url.pathname === "/js/auto.js" || url.pathname === "/js/online/auto.js") {
