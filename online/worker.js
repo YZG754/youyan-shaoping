@@ -2679,9 +2679,9 @@ var GameServer = class {
       } catch (e) {
       }
       const at = d.at || parseInt(String(row.id).slice(0, -8), 36) || 0;
-      const over2 = Array.isArray(d.log) ? [...d.log].reverse().find((e) => e && e.t === "over") : null;
-      const winner = d.winner ?? over2?.winner ?? (Array.isArray(d.stats) && d.stats.length === 2 ? d.stats[0].hp > 0 && d.stats[1].hp <= 0 ? 0 : d.stats[1].hp > 0 && d.stats[0].hp <= 0 ? 1 : null : null);
-      return { id: row.id, at, names: d.names || [], winner, reason: d.reason || over2?.reason || "" };
+      const over = Array.isArray(d.log) ? [...d.log].reverse().find((e) => e && e.t === "over") : null;
+      const winner = d.winner ?? over?.winner ?? (Array.isArray(d.stats) && d.stats.length === 2 ? (d.stats[0].hp > 0 && d.stats[1].hp <= 0 ? 0 : d.stats[1].hp > 0 && d.stats[0].hp <= 0 ? 1 : null) : null);
+      return { id: row.id, at, names: d.names || [], winner, reason: d.reason || over?.reason || "" };
     });
     const adminLog = [...this.sql.exec("SELECT at, action, target, detail FROM adminlog ORDER BY id DESC LIMIT 50")];
     return {
@@ -2766,38 +2766,6 @@ var GameServer = class {
     this.logAdmin(action, u.name, reason);
     return { ok: true, msg: { ban: "\u5DF2\u5C01\u53F7 ", unban: "\u5DF2\u89E3\u5C01 ", kick: "\u5DF2\u8E22\u4E0B\u7EBF ", mute: "\u5DF2\u7981\u8A00 ", unmute: "\u5DF2\u89E3\u7981 " }[action] + u.name };
   }
-  adminRoom(no) {
-    const r = this.rooms.get(String(no || ""));
-    if (!r) return { ok: false, error: "\u623F\u95F4\u4E0D\u5B58\u5728\u6216\u5DF2\u89E3\u6563" };
-    const seats = r.seats && r.seats.length ? r.seats : r.players;
-    const base = {
-      ok: true,
-      at: Date.now(),
-      no: r.no,
-      name: r.opts.name,
-      public: !!r.opts.public,
-      ranked: !!r.opts.ranked,
-      ready: !!r.ready,
-      playing: !!r.game,
-      left: r.deadline ? Math.max(0, r.deadline - Date.now()) : 0,
-      players: seats.map((k) => {
-        const u = this.users.get(k);
-        return u ? { name: u.name, uid: u.uid, online: !!this.onlineWs(k) } : { name: k, uid: null, online: false };
-      })
-    };
-    if (!r.game) return { ...base, game: null };
-    const G = r.game.serialize().G;
-    return { ...base, game: {
-      round: G.round,
-      turn: G.turn,
-      acts: G.acts,
-      risk: G.risk,
-      flask: G.flask,
-      over: G.over ? { winner: G.over.winner, reason: G.over.reason } : null,
-      p: G.p.map((w) => ({ hp: w.hp, max: w.max, s: w.s, b: w.b, p: w.p, r: w.r, chain: w.chain, endCD: w.endCD, hand: w.hand.map((c) => c.k) })),
-      log: (G.log || []).slice(-40)
-    } };
-  }
   async handleAdmin(request, url) {
     const json = (o, status = 200) => new Response(JSON.stringify(o), {
       status,
@@ -2812,10 +2780,6 @@ var GameServer = class {
       return json({ ok: false, error: "\u4EE4\u724C\u4E0D\u5BF9" }, 401);
     }
     if (url.pathname === "/api/admin/stats" && request.method === "GET") return json(this.adminStats());
-    if (url.pathname === "/api/admin/room" && request.method === "GET") {
-      const r = this.adminRoom(url.searchParams.get("no"));
-      return json(r, r.ok ? 200 : 404);
-    }
     if (url.pathname === "/api/admin/action" && request.method === "POST") {
       let m;
       try {
@@ -3274,14 +3238,13 @@ input{background:#221a33;color:#eee;border:1px solid #5a4785;border-radius:6px;p
 <span class="muted">\u6BCF 5 \u79D2\u81EA\u52A8\u5237\u65B0\uFF1B\u7BA1\u7406\u64CD\u4F5C\u8981\u70B9\u4E24\u6B21\uFF08\u5148\u70B9\u53D8\u9EC4\uFF0C\u518D\u70B9\u786E\u8BA4\uFF09</span></p>
 <div class="cards" id="cards"></div>
 <h2>\u5728\u7EBF\u73A9\u5BB6</h2><div id="online"></div>
-<h2>\u5F53\u524D\u623F\u95F4</h2><div id="rooms"></div><div id="watch"></div>
+<h2>\u5F53\u524D\u623F\u95F4</h2><div id="rooms"></div>
 <h2>\u5168\u90E8\u8D26\u53F7</h2><p><input id="q" placeholder="\u641C\u540D\u5B57/UID" size="24"></p><div id="accounts"></div>
 <h2>\u6700\u8FD1\u5BF9\u5C40</h2><div id="matches"></div>
 <h2>\u7BA1\u7406\u64CD\u4F5C\u65E5\u5FD7</h2><div id="log"></div>
 </div><p id="err"></p>
-<script src="/js/data.js"><\/script>
 <script>
-var tok=sessionStorage.getItem('hxadmin')||'',data=null,timer=null,watchNo=null,watchTimer=null;
+var tok=sessionStorage.getItem('hxadmin')||'',data=null,timer=null;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fmt(t){var d=new Date(t);return t&&!isNaN(d)?d.toLocaleString('zh-CN',{hour12:false}):'-'}
 function api(path,opt){opt=opt||{};opt.headers={'Authorization':'Bearer '+tok,'Content-Type':'application/json'};
@@ -3298,24 +3261,6 @@ function acctTable(list){if(!list.length)return '<p class="muted">\u65E0</p>';
   +'</td><td>'+esc(a.uid)+'</td><td>'+(a.online?esc(a.state)+(a.room?' \xB7 \u623F '+esc(a.room):''):'\u79BB\u7EBF')
   +'</td><td>'+a.pts+'</td><td>'+a.wins+'/'+a.losses+'</td><td>'+a.history+'</td><td>'+fmt(a.seen)+'</td><td>'+acctBtns(a)+'</td></tr>'});
  return h+'</table>'}
-function cardName(k){return (typeof C!=='undefined'&&C[k])?C[k][0]+' '+C[k][1]:k}
-function flaskText(f){if(!f)return '\u6E05\u6C34';var a=[];if(f.ions&&f.ions.length)a.push('\u6EB6\u6DB2 '+f.ions.map(cardName).join('\u3001'));if(f.ppt&&f.ppt.length)a.push('\u56FA\u4F53 '+f.ppt.map(cardName).join('\u3001'));if(f.gas&&f.gas.length)a.push('\u6C14\u4F53 '+f.gas.map(cardName).join('\u3001'));a.push('\u6E29\u5EA6\u6863 '+(f.t||0)+' \xB7 \u538B\u5F3A\u6863 '+(f.p||0));return a.join('\uFF1B')}
-function renderWatch(d){var el=document.getElementById('watch');if(!watchNo){el.innerHTML='';return}
- var h='<h2>\u89C2\u770B\u623F\u95F4 '+esc(d.no)+' \xB7 '+esc(d.name)+' <button id="watch-stop">\u505C\u6B62\u89C2\u770B</button></h2>';
- h+='<p class="muted">\u6BCF 2 \u79D2\u81EA\u52A8\u5237\u65B0 \xB7 '+(d.playing?'\u5BF9\u5C40\u4E2D':'\u7B49\u5F85\u4E2D')+(d.ranked?' \xB7 \u6392\u4F4D':' \xB7 \u4F11\u95F2')+(d.public?'':' \xB7 \u79C1\u5BC6')+(d.left?' \xB7 \u672C\u56DE\u5408\u5269 '+Math.ceil(d.left/1000)+' \u79D2':'')+'</p>';
- if(!d.game){h+='<p>\u8FD8\u6CA1\u5F00\u5C40\uFF0C\u73A9\u5BB6\uFF1A'+esc(d.players.map(function(x){return x.name+(x.online?'':'\uFF08\u79BB\u7EBF\uFF09')}).join('\u3001'))+'</p>';el.innerHTML=h;return}
- var g=d.game;
- h+='<p>\u7B2C '+g.round+' \u8F6E \xB7 \u8F6E\u5230 <b>'+esc(d.players[g.turn]?d.players[g.turn].name:'?')+'</b> \xB7 \u5269\u4F59\u884C\u52A8 '+g.acts+' \xB7 \u4E0D\u7A33\u5B9A\u5EA6 '+g.risk+'</p>';
- h+='<p>\u70E7\u74F6\uFF1A'+esc(flaskText(g.flask))+'</p>';
- h+='<table><tr><th>\u73A9\u5BB6</th><th>\u8840\u91CF</th><th>\u62A4\u76FE/\u72B6\u6001</th><th>\u624B\u724C\uFF08\u540E\u53F0\u53EF\u89C1\uFF09</th></tr>'+d.players.map(function(x,i){var w=g.p[i]||{};var st=[];if(w.s)st.push('\u62A4\u76FE '+w.s);if(w.b)st.push('\u707C\u70E7 '+w.b);if(w.p)st.push('\u4E2D\u6BD2 '+w.p);if(w.r)st.push('\u56DE\u590D '+w.r);if(w.chain)st.push('\u8FDE\u9501 '+w.chain);if(w.endCD)st.push('\u7ED3\u675F\u51B7\u5374 '+w.endCD);
-  return '<tr><td>'+esc(x.name)+(x.online?'':'\uFF08\u79BB\u7EBF\uFF09')+(g.turn===i?' \u25B6':'')+'</td><td>'+w.hp+'/'+w.max+'</td><td>'+esc(st.join('\u3001')||'\u2014')+'</td><td>'+esc((w.hand||[]).map(cardName).join('\u3001')||'\u65E0')+'</td></tr>'}).join('')+'</table>';
- if(g.over)h+='<p><b>\u5DF2\u7ED3\u675F\uFF0C\u80DC\u8005 '+esc(d.players[g.over.winner]?d.players[g.over.winner].name:'?')+'</b></p>';
- h+='<h2>\u6700\u8FD1\u8FC7\u7A0B</h2>'+(g.log.length?'<table><tr><th>\u56DE\u5408</th><th>\u8C01</th><th>\u52A8\u4F5C</th><th>\u53CD\u5E94/\u5907\u6CE8</th><th>\u8840\u91CF</th></tr>'+g.log.slice().reverse().map(function(e){var steps=(e.steps||[]).map(function(x){return x.eq}).join('\uFF1B');
-  return '<tr><td>'+esc(e.turn)+'</td><td>'+esc(e.seat==null?'\u573A\u5730':(d.players[e.seat]?d.players[e.seat].name:e.seat))+'</td><td>'+esc(e.act)+'</td><td>'+esc([steps,e.note].filter(Boolean).join(' \xB7 '))+'</td><td>'+esc((e.hp||[]).join(' / '))+'</td></tr>'}).join('')+'</table>':'<p class="muted">\u6682\u65E0</p>');
- el.innerHTML=h}
-function loadWatch(){if(!watchNo)return;api('/api/admin/room?no='+encodeURIComponent(watchNo)).then(renderWatch).catch(function(e){document.getElementById('watch').innerHTML='<p id="err">'+esc(e.message)+'</p>';stopWatch()})}
-function startWatch(no){watchNo=no;loadWatch();if(watchTimer)clearInterval(watchTimer);watchTimer=setInterval(loadWatch,2000);document.getElementById('watch').scrollIntoView({behavior:'smooth'})}
-function stopWatch(){watchNo=null;if(watchTimer)clearInterval(watchTimer);watchTimer=null;document.getElementById('watch').innerHTML=''}
 function render(){if(!data)return;var d=data;
  document.getElementById('when').textContent='\u66F4\u65B0\u4E8E '+fmt(d.at);
  var cards=[['\u5728\u7EBF\u8FDE\u63A5',d.connections],['\u5728\u7EBF\u73A9\u5BB6',d.onlineCount],['\u623F\u95F4',d.rooms.length],
@@ -3326,12 +3271,12 @@ function render(){if(!data)return;var d=data;
  document.getElementById('rooms').innerHTML=d.rooms.length?'<table><tr><th>\u623F\u53F7</th><th>\u623F\u540D</th><th>\u623F\u4E3B</th><th>\u73A9\u5BB6</th><th>\u72B6\u6001</th><th>\u64CD\u4F5C</th></tr>'
   +d.rooms.map(function(r){return '<tr><td>'+esc(r.no)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.host)+'</td><td>'+esc(r.players.join('\u3001'))
    +'\uFF08'+r.count+'/2\uFF09</td><td>'+(r.playing?'\u5BF9\u5C40\u4E2D':r.ready?'\u5DF2\u51C6\u5907':'\u7B49\u5F85')+(r.ranked?' \xB7 \u6392\u4F4D':'')+(r.public?'':' \xB7 \u79C1\u5BC6')
-   +'</td><td><button data-watch="'+esc(r.no)+'">\u89C2\u770B</button>'+btn('closeRoom',r.no,'\u5173\u95ED\u623F\u95F4',1)+'</td></tr>'}).join('')+'</table>':'<p class="muted">\u65E0\u623F\u95F4</p>';
+   +'</td><td>'+btn('closeRoom',r.no,'\u5173\u95ED\u623F\u95F4',1)+'</td></tr>'}).join('')+'</table>':'<p class="muted">\u65E0\u623F\u95F4</p>';
  var q=document.getElementById('q').value.trim().toLowerCase();
  document.getElementById('accounts').innerHTML=acctTable(d.accounts.filter(function(a){
   return !q||a.name.toLowerCase().indexOf(q)>=0||String(a.uid).indexOf(q)>=0}));
  document.getElementById('matches').innerHTML=d.recentMatches.length?'<table><tr><th>\u65F6\u95F4</th><th>\u5BF9\u9635</th><th>\u80DC\u8005</th></tr>'
-  +d.recentMatches.map(function(m){return '<tr><td>'+fmt(m.at)+'</td><td>'+esc(m.names.join(' vs '))+'</td><td>'+(m.winner==null?'\u2014':esc(m.names[m.winner]||'\u2014'))+'</td></tr>'}).join('')+'</table>':'<p class="muted">\u65E0\u8BB0\u5F55</p>';
+  +d.recentMatches.map(function(m){return '<tr><td>'+fmt(m.at)+'</td><td>'+esc(m.names.join(' vs '))+'</td><td>'+(m.winner==null?'—':esc(m.names[m.winner]||'—'))+'</td></tr>'}).join('')+'</table>':'<p class="muted">\u65E0\u8BB0\u5F55</p>';
  document.getElementById('log').innerHTML=d.adminLog.length?'<table><tr><th>\u65F6\u95F4</th><th>\u52A8\u4F5C</th><th>\u76EE\u6807</th><th>\u5907\u6CE8</th></tr>'
   +d.adminLog.map(function(l){return '<tr><td>'+fmt(l.at)+'</td><td>'+esc(l.action)+'</td><td>'+esc(l.target)+'</td><td>'+esc(l.detail)+'</td></tr>'}).join('')+'</table>':'<p class="muted">\u65E0</p>'}
 function load(){api('/api/admin/stats').then(function(j){data=j;document.getElementById('err').textContent='';
@@ -3342,7 +3287,7 @@ document.getElementById('go').onclick=function(){tok=document.getElementById('to
 document.getElementById('refresh').onclick=load;
 document.getElementById('logout').onclick=function(){sessionStorage.removeItem('hxadmin');location.reload()};
 document.getElementById('q').oninput=render;
-document.body.addEventListener('click',function(e){if(e.target.id==='watch-stop'){stopWatch();return}var wb=e.target.closest('button[data-watch]');if(wb){startWatch(wb.dataset.watch);return}var b=e.target.closest('button[data-a]');if(!b)return;
+document.body.addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(!b)return;
  if(!b.classList.contains('confirm')){b.classList.add('confirm');b.dataset.old=b.textContent;b.textContent='\u786E\u8BA4'+b.dataset.old+'\uFF1F';
   setTimeout(function(){b.classList.remove('confirm');if(b.dataset.old)b.textContent=b.dataset.old},5000);return}
  var action=b.dataset.a,target=b.dataset.t,reason='';
@@ -3364,7 +3309,7 @@ var worker_default = {
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "no-referrer",
-        "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline'; connect-src 'self'"
+        "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'"
       }
     });
     if (url.pathname === "/ws" || url.pathname.startsWith("/api/admin/") || /^\/avatar\/\d{1,8}$/.test(url.pathname)) {
