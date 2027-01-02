@@ -1,7 +1,10 @@
 name = "youyan-shaoping-online-app"
 main = "worker.js"
 compatibility_date = "2026-12-01"
-routes = [{ pattern = "hx2.slpd.club", custom_domain = true }]
+routes = [
+  { pattern = "hx.slpd.club", custom_domain = true },
+  { pattern = "hx2.slpd.club", custom_domain = true }
+]
 [[durable_objects.bindings]]
 name = "GAME"
 class_name = "GameServer"
@@ -10,6 +13,6 @@ tag = "v1"
 new_sqlite_classes = ["GameServer"]
 [[services]]
 binding = "ASSETS"
-service = "youyan-shaoping-online"
+service = "youyan-shaoping-merged"
 [vars]
 GRACE_MS = "60000"

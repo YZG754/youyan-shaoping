@@ -2578,7 +2578,7 @@ var GameServer = class {
     this.sql.exec(
       "INSERT INTO matches (id, data) VALUES (?, ?)",
       id,
-      JSON.stringify({ uids, names, log: g.log, stats: g.over.stats })
+      JSON.stringify({ at: Date.now(), winner: g.over.winner, reason, uids, names, log: g.log, stats: g.over.stats })
     );
     results.forEach(({ u, win, delta }, i) => {
       const seat = seats.indexOf(keys[i]), o = this.users.get(seats[1 - seat]);
@@ -2678,8 +2678,10 @@ var GameServer = class {
         d = JSON.parse(row.data);
       } catch (e) {
       }
-      const at = parseInt(String(row.id).slice(0, -4), 36) || 0;
-      return { id: row.id, at, names: d.names || [] };
+      const at = d.at || parseInt(String(row.id).slice(0, -8), 36) || 0;
+      const over = Array.isArray(d.log) ? [...d.log].reverse().find((e) => e && e.t === "over") : null;
+      const winner = d.winner ?? over?.winner ?? (Array.isArray(d.stats) && d.stats.length === 2 ? (d.stats[0].hp > 0 && d.stats[1].hp <= 0 ? 0 : d.stats[1].hp > 0 && d.stats[0].hp <= 0 ? 1 : null) : null);
+      return { id: row.id, at, names: d.names || [], winner, reason: d.reason || over?.reason || "" };
     });
     const adminLog = [...this.sql.exec("SELECT at, action, target, detail FROM adminlog ORDER BY id DESC LIMIT 50")];
     return {
@@ -3242,9 +3244,9 @@ input{background:#221a33;color:#eee;border:1px solid #5a4785;border-radius:6px;p
 <h2>\u7BA1\u7406\u64CD\u4F5C\u65E5\u5FD7</h2><div id="log"></div>
 </div><p id="err"></p>
 <script>
-var tok=sessionStorage.getItem('hx2admin')||'',data=null,timer=null;
+var tok=sessionStorage.getItem('hxadmin')||'',data=null,timer=null;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function fmt(t){return t?new Date(t).toLocaleString('zh-CN',{hour12:false}):'-'}
+function fmt(t){var d=new Date(t);return t&&!isNaN(d)?d.toLocaleString('zh-CN',{hour12:false}):'-'}
 function api(path,opt){opt=opt||{};opt.headers={'Authorization':'Bearer '+tok,'Content-Type':'application/json'};
  return fetch(path,opt).then(function(r){return r.json().then(function(j){if(!r.ok||!j.ok)throw new Error(j.error||('HTTP '+r.status));return j})})}
 function btn(action,target,label,danger){return '<button data-a="'+action+'" data-t="'+esc(target)+'"'+(danger?' class="danger"':'')+'>'+label+'</button>'}
@@ -3273,17 +3275,17 @@ function render(){if(!data)return;var d=data;
  var q=document.getElementById('q').value.trim().toLowerCase();
  document.getElementById('accounts').innerHTML=acctTable(d.accounts.filter(function(a){
   return !q||a.name.toLowerCase().indexOf(q)>=0||String(a.uid).indexOf(q)>=0}));
- document.getElementById('matches').innerHTML=d.recentMatches.length?'<table><tr><th>\u65F6\u95F4</th><th>\u5BF9\u9635</th></tr>'
-  +d.recentMatches.map(function(m){return '<tr><td>'+fmt(m.at)+'</td><td>'+esc(m.names.join(' vs '))+'</td></tr>'}).join('')+'</table>':'<p class="muted">\u65E0\u8BB0\u5F55</p>';
+ document.getElementById('matches').innerHTML=d.recentMatches.length?'<table><tr><th>\u65F6\u95F4</th><th>\u5BF9\u9635</th><th>\u80DC\u8005</th></tr>'
+  +d.recentMatches.map(function(m){return '<tr><td>'+fmt(m.at)+'</td><td>'+esc(m.names.join(' vs '))+'</td><td>'+(m.winner==null?'—':esc(m.names[m.winner]||'—'))+'</td></tr>'}).join('')+'</table>':'<p class="muted">\u65E0\u8BB0\u5F55</p>';
  document.getElementById('log').innerHTML=d.adminLog.length?'<table><tr><th>\u65F6\u95F4</th><th>\u52A8\u4F5C</th><th>\u76EE\u6807</th><th>\u5907\u6CE8</th></tr>'
   +d.adminLog.map(function(l){return '<tr><td>'+fmt(l.at)+'</td><td>'+esc(l.action)+'</td><td>'+esc(l.target)+'</td><td>'+esc(l.detail)+'</td></tr>'}).join('')+'</table>':'<p class="muted">\u65E0</p>'}
 function load(){api('/api/admin/stats').then(function(j){data=j;document.getElementById('err').textContent='';
  document.getElementById('login').style.display='none';document.getElementById('main').style.display='';render();
  if(!timer)timer=setInterval(load,5000)}).catch(function(e){document.getElementById('err').textContent=e.message})}
 document.getElementById('go').onclick=function(){tok=document.getElementById('tok').value.trim();
- sessionStorage.setItem('hx2admin',tok);load()};
+ sessionStorage.setItem('hxadmin',tok);load()};
 document.getElementById('refresh').onclick=load;
-document.getElementById('logout').onclick=function(){sessionStorage.removeItem('hx2admin');location.reload()};
+document.getElementById('logout').onclick=function(){sessionStorage.removeItem('hxadmin');location.reload()};
 document.getElementById('q').oninput=render;
 document.body.addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(!b)return;
  if(!b.classList.contains('confirm')){b.classList.add('confirm');b.dataset.old=b.textContent;b.textContent='\u786E\u8BA4'+b.dataset.old+'\uFF1F';
