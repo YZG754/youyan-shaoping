@@ -1925,7 +1925,8 @@ var GameServer = class {
       try { this.migrateOwnerUid(); } catch (e) { this.bootError = 'migrateOwnerUid: ' + (e && e.stack || e); console.error(e); }
       try { await this.seed(); } catch (e) { this.bootError = 'seed: ' + (e && e.stack || e); console.error(e); }
       for (const [k, u] of this.users) if (String(u.uid) === '1' && u.name !== '\u73C2\u5361\u5947') { u.name = '\u73C2\u5361\u5947'; this.saveUser(k); }
-      for (const [k, u] of this.users) if (['5','6'].includes(String(u.uid))) { u.best = Math.max(u.best || 0, RANKS[RANKS.length - 1].pts); u.skin = RANKS.length - 1; this.saveUser(k); }
+      for (const [k, u] of this.users) if (String(u.uid) === '6') { u.best = Math.min(u.best || 0, u.pts || 0); if ((u.skin || 0) > rankOf(u.best)) u.skin = rankOf(u.best); this.saveUser(k); }
+      for (const [k, u] of this.users) if (String(u.uid) === '5') { u.best = Math.max(u.best || 0, RANKS[RANKS.length - 1].pts); u.skin = RANKS.length - 1; this.saveUser(k); }
       for (const [k, u] of this.users) { try { this.assign(k, u); } catch (e) { this.bootError = 'assign ' + k + ': ' + (e && e.stack || e); console.error(e); } }
       try { await this.scheduleAlarm(); } catch (e) { this.bootError = 'scheduleAlarm: ' + (e && e.stack || e); console.error(e); }
       } catch (e) { this.bootError = 'boot: ' + (e && e.stack || e); console.error(e); }
@@ -3352,7 +3353,7 @@ var worker_default = {
       const res = await env.ASSETS.fetch(request);
       if (!res.ok) return res;
       let text = await res.text();
-      text = text.replaceAll("user.name=='YZG754'", "['1','5','6'].includes(String(user.uid))").replaceAll("user.name!='YZG754'", "!['1','5','6'].includes(String(user.uid))").replaceAll("String(user.uid)=='1'", "['1','5','6'].includes(String(user.uid))").replaceAll("String(user.uid)!='1'", "!['1','5','6'].includes(String(user.uid))");
+      text = text.replaceAll("user.name=='YZG754'", "['1','5'].includes(String(user.uid))").replaceAll("user.name!='YZG754'", "!['1','5'].includes(String(user.uid))").replaceAll("String(user.uid)=='1'", "['1','5'].includes(String(user.uid))").replaceAll("String(user.uid)!='1'", "!['1','5'].includes(String(user.uid))");
       return new Response(text, { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
     }
     return env.ASSETS.fetch(request);
