@@ -1936,11 +1936,11 @@ var GameServer = class {
   // 新注册从计数器递增（kv nextUid 持久化，删号不回收）。备份先行，引用全迁移。
   migrateOwnerUid() {
     const entries = [...this.users.entries()];
-    const miaosi = entries.find(([, u]) => String(u.uid) === "10" && u.name === "\u55B5\u65AF");
-    const has8 = entries.some(([, u]) => String(u.uid) === "8");
-    if (!miaosi || has8) return;
-    const map = { "10": "8" };
-    let next = 11;
+    const target11 = entries.find(([, u]) => String(u.uid) === "11");
+    const has9 = entries.some(([, u]) => String(u.uid) === "9");
+    if (!target11 || has9) return;
+    const map = { "11": "9" };
+    let next = 12;
     const kvNext = [...this.sql.exec("SELECT v FROM kv WHERE k = 'nextUid'")];
     const curNext = kvNext.length ? JSON.parse(kvNext[0].v) : 0;
     const finalNext = Math.max(next, curNext, 5);
@@ -2776,6 +2776,25 @@ var GameServer = class {
     this.logAdmin(action, u.name, reason);
     return { ok: true, msg: { ban: "\u5DF2\u5C01\u53F7 ", unban: "\u5DF2\u89E3\u5C01 ", kick: "\u5DF2\u8E22\u4E0B\u7EBF ", mute: "\u5DF2\u7981\u8A00 ", unmute: "\u5DF2\u89E3\u7981 " }[action] + u.name };
   }
+  adminRoom(no) {
+    const r = this.rooms.get(String(no));
+    if (!r) return { ok: false, error: "room not found" };
+    const names = r.players.map((k) => this.users.get(k)?.name || k);
+    let game = null;
+    try {
+      if (r.game) {
+        const st = r.game.serialize();
+        const G = st.G || {};
+        game = {
+          turn: G.turn, turns: G.turns, acts: G.acts, over: G.over || null,
+          flask: G.flask || null,
+          players: (G.W || []).map((w, i) => ({ name: names[i] || ("P" + i), hp: w.hp, max: w.max, shield: w.sh || 0, hand: (w.hand || []).map((c) => c.k), status: { burn: w.b || 0, poison: w.p || 0, regen: w.r || 0 } })),
+          log: (G.log || []).slice(-30)
+        };
+      }
+    } catch (e) { game = { error: String(e && e.message || e) }; }
+    return { ok: true, no: r.no, name: r.opts?.name || "", names, playing: !!r.game, ready: !!r.ready, deadline: r.deadline || 0, game };
+  }
   async handleAdmin(request, url) {
     const json = (o, status = 200) => new Response(JSON.stringify(o), {
       status,
@@ -2790,6 +2809,7 @@ var GameServer = class {
       return json({ ok: false, error: "\u4EE4\u724C\u4E0D\u5BF9" }, 401);
     }
     if (url.pathname === "/api/admin/stats" && request.method === "GET") return json(this.adminStats());
+    if (url.pathname === "/api/admin/room" && request.method === "GET") { const r = this.adminRoom(url.searchParams.get("no") || ""); return json(r, r.ok ? 200 : 404); }
     if (url.pathname === "/api/admin/action" && request.method === "POST") {
       let m;
       try {
@@ -3248,7 +3268,7 @@ input{background:#221a33;color:#eee;border:1px solid #5a4785;border-radius:6px;p
 <span class="muted">\u6BCF 5 \u79D2\u81EA\u52A8\u5237\u65B0\uFF1B\u7BA1\u7406\u64CD\u4F5C\u8981\u70B9\u4E24\u6B21\uFF08\u5148\u70B9\u53D8\u9EC4\uFF0C\u518D\u70B9\u786E\u8BA4\uFF09</span></p>
 <div class="cards" id="cards"></div>
 <h2>\u5728\u7EBF\u73A9\u5BB6</h2><div id="online"></div>
-<h2>\u5F53\u524D\u623F\u95F4</h2><div id="rooms"></div>
+<h2>\u5F53\u524D\u623F\u95F4</h2><div id="rooms"></div><div id="watch"></div>
 <h2>\u5168\u90E8\u8D26\u53F7</h2><p><input id="q" placeholder="\u641C\u540D\u5B57/UID" size="24"></p><div id="accounts"></div>
 <h2>\u6700\u8FD1\u5BF9\u5C40</h2><div id="matches"></div>
 <h2>\u7BA1\u7406\u64CD\u4F5C\u65E5\u5FD7</h2><div id="log"></div>
@@ -3281,7 +3301,7 @@ function render(){if(!data)return;var d=data;
  document.getElementById('rooms').innerHTML=d.rooms.length?'<table><tr><th>\u623F\u53F7</th><th>\u623F\u540D</th><th>\u623F\u4E3B</th><th>\u73A9\u5BB6</th><th>\u72B6\u6001</th><th>\u64CD\u4F5C</th></tr>'
   +d.rooms.map(function(r){return '<tr><td>'+esc(r.no)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.host)+'</td><td>'+esc(r.players.join('\u3001'))
    +'\uFF08'+r.count+'/2\uFF09</td><td>'+(r.playing?'\u5BF9\u5C40\u4E2D':r.ready?'\u5DF2\u51C6\u5907':'\u7B49\u5F85')+(r.ranked?' \xB7 \u6392\u4F4D':'')+(r.public?'':' \xB7 \u79C1\u5BC6')
-   +'</td><td>'+btn('closeRoom',r.no,'\u5173\u95ED\u623F\u95F4',1)+'</td></tr>'}).join('')+'</table>':'<p class="muted">\u65E0\u623F\u95F4</p>';
+   +'</td><td>'+'<button data-watch="'+esc(r.no)+'">\u89C2\u6218</button>'+btn('closeRoom',r.no,'\u5173\u95ED\u623F\u95F4',1)+'</td></tr>'}).join('')+'</table>':'<p class="muted">\u65E0\u623F\u95F4</p>';
  var q=document.getElementById('q').value.trim().toLowerCase();
  document.getElementById('accounts').innerHTML=acctTable(d.accounts.filter(function(a){
   return !q||a.name.toLowerCase().indexOf(q)>=0||String(a.uid).indexOf(q)>=0}));
@@ -3307,6 +3327,21 @@ document.body.addEventListener('click',function(e){var b=e.target.closest('butto
  b.disabled=true;
  api('/api/admin/action',{method:'POST',body:JSON.stringify({action:action,target:target,reason:reason})})
   .then(function(j){alert(j.msg);load()}).catch(function(err){alert(err.message);b.disabled=false})});
+
+var watchNo=null,watchTimer=null;
+function renderWatch(j){var el=document.getElementById('watch');if(!j||!j.ok){el.innerHTML='<p class="muted">\u623F\u95F4\u5DF2\u5173\u95ED</p>';return}
+ var h='<h2>\u89C2\u6218 \u623F '+esc(j.no)+' '+esc(j.names.join(' vs '))+' <button id="watch-stop">\u505C\u6B62\u89C2\u6218</button></h2>';
+ if(!j.game)h+='<p class="muted">\u672A\u5F00\u5C40</p>';
+ else if(j.game.error)h+='<p id="err">'+esc(j.game.error)+'</p>';
+ else{var g=j.game;h+='<p>\u7B2C '+g.turns+' \u8F6E \u00B7 \u5F53\u524D\u884C\u52A8: '+esc(g.players[g.turn]?g.players[g.turn].name:g.turn)+' \u00B7 \u5269\u4F59\u884C\u52A8 '+g.acts+'</p>';
+  h+='<table><tr><th>\u73A9\u5BB6</th><th>\u884C\u52A8</th><th>\u624B\u724C</th></tr>'+g.players.map(function(pl){return '<tr><td>'+esc(pl.name)+'</td><td>'+pl.hp+'/'+pl.max+(pl.shield?' \u62A4\u76FE'+pl.shield:'')+'</td><td>'+esc(pl.hand.join(' '))+'</td></tr>'}).join('')+'</table>';
+  h+='<p class="muted">\u70E7\u74F6: '+esc(JSON.stringify(g.flask))+'</p>';
+  h+='<p class="muted">\u6700\u8FD1\u8BB0\u5F55: '+esc(g.log.map(function(e){return e.t}).join(' \u2192 '))+'</p>'}
+ el.innerHTML=h;var st=document.getElementById('watch-stop');if(st)st.onclick=stopWatch}
+function pollWatch(){if(!watchNo)return;api('/api/admin/room?no='+encodeURIComponent(watchNo)).then(renderWatch).catch(function(e){renderWatch(null)})}
+function stopWatch(){watchNo=null;if(watchTimer)clearInterval(watchTimer);watchTimer=null;document.getElementById('watch').innerHTML=''}
+document.body.addEventListener('click',function(e){var b=e.target.closest('button[data-watch]');if(!b)return;watchNo=b.dataset.watch;pollWatch();if(watchTimer)clearInterval(watchTimer);watchTimer=setInterval(pollWatch,2000)});
+
 if(tok)load();
 <\/script></body></html>`;
 var worker_default = {
