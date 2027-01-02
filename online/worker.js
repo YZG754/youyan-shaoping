@@ -2537,7 +2537,7 @@ var GameServer = class {
     r.seats.forEach((k, s) => {
       if (r.players.includes(k)) this.sendKey(k, this.gameMsg(r, s, ev));
     });
-    for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a && a.watch === r.no) this.send(ws, this.gameMsg(r, 0, ev)); }
+    for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a && a.watch === r.no) this.send(ws, this.gameMsg(r, a.watchSeat || 0, ev)); }
     if (g.over) this.settle(r);
     else this.saveRoom(r);
     this.scheduleAlarm();
@@ -2875,9 +2875,9 @@ var PUBLIC = {
     if (!srv.env.ADMIN_TOKEN || typeof m.token != "string" || !await tokenEq(m.token, srv.env.ADMIN_TOKEN)) return srv.err(ws, "watch token bad");
     const r = srv.rooms.get(String(m.no || ""));
     if (!r || !r.game) return srv.err(ws, "room not playing");
-    c.watch = r.no;
+    c.watch = r.no; c.watchSeat = m.seat === 1 ? 1 : 0;
     ws.serializeAttachment(c);
-    srv.send(ws, srv.gameMsg(r, 0, r.game.resume(), { resume: true, log: r.game.log }));
+    srv.send(ws, srv.gameMsg(r, c.watchSeat, r.game.resume(), { resume: true, log: r.game.log }));
   },
   async token(srv, ws, c, m) {
     let key = typeof m.name == "string" ? keyOf(m.name) : "", u = srv.users.get(key);
@@ -3362,7 +3362,7 @@ function renderWatch(j){var el=document.getElementById('watch');if(!j||!j.ok){el
  el.innerHTML=h;var st=document.getElementById('watch-stop');if(st)st.onclick=stopWatch}
 function pollWatch(){if(!watchNo)return;api('/api/admin/room?no='+encodeURIComponent(watchNo)).then(renderWatch).catch(function(e){renderWatch(null)})}
 function stopWatch(){watchNo=null;if(watchTimer)clearInterval(watchTimer);watchTimer=null;document.getElementById('watch').innerHTML=''}
-document.body.addEventListener('click',function(e){var b=e.target.closest('button[data-watch]');if(!b)return;window.open('/online.html?watch='+encodeURIComponent(b.dataset.watch),'_blank')});
+document.body.addEventListener('click',function(e){var b=e.target.closest('button[data-watch]');if(!b)return;window.open('/online.html?watch='+encodeURIComponent(b.dataset.watch)+'&seat='+(b.dataset.seat||0),'_blank')});
 
 if(tok)load();
 <\/script></body></html>`;
@@ -3402,7 +3402,7 @@ var worker_default = {
 <button class="btn big" id="back">\u8FD4\u56DE</button>`) + "\ndocument.addEventListener('click',e=>{if(e.target&&e.target.id=='admin-btn')window.open('/admin','_blank')});\n";
       }
       text = text.replace("show('end',`<h1>${win?'\u80DC\u5229':'\u843D\u8D25'}</h1>", "show('end',`<h1>${win?'\u80DC\u5229':'\u843D\u8D25'}</h1><p class=\"sub\">${esc(user.name)} vs ${esc(G.players[1-G.seat].name)} \u00B7 UID ${G.players[1-G.seat].uid}</p>");
-      text = text.replace("ws.onopen=()=>{if(sess)", "ws.onopen=()=>{const watchRoom=new URLSearchParams(location.search).get('watch');if(watchRoom){user={name:'watch',uid:0,pts:0,skin:0,best:0};document.getElementById('ctl').style.display='none';send({t:'watch',no:watchRoom,token:localStorage.getItem('hxadmin')||prompt('admin token')||''})}else if(sess)");
+      text = text.replace("ws.onopen=()=>{if(sess)", "ws.onopen=()=>{const watchRoom=new URLSearchParams(location.search).get('watch');if(watchRoom){user={name:'watch',uid:0,pts:0,skin:0,best:0};document.getElementById('ctl').style.display='none';const bk=document.createElement('button');bk.textContent='返回后台';bk.style.cssText='position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99;padding:8px 18px;border-radius:99px;background:#000a;color:#ffe9b0;border:1px solid #ffe9b066;cursor:pointer';bk.onclick=()=>location.href='/admin';document.body.append(bk);send({t:'watch',no:watchRoom,seat:+new URLSearchParams(location.search).get('seat')||0,token:localStorage.getItem('hxadmin')||prompt('admin token')||''})}else if(sess)");
       return new Response(text, { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
     }
     if (url.pathname === "/js/auto.js" || url.pathname === "/js/online/auto.js") {

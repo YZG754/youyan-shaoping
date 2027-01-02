@@ -18,4 +18,4 @@ service = "youyan-shaoping-merged"
 GRACE_MS = "60000"
 [durable_objects.code_update_strategy]
 mode = "deferred"
-max_delay = 86400
+max_delay = 300
