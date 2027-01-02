@@ -3,7 +3,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const store={get(){try{return JSON.parse(localStorage.getItem('hx-token'))}catch(e){return null}},set(v){try{v?localStorage.setItem('hx-token',JSON.stringify(v)):localStorage.removeItem('hx-token')}catch(e){}}};
 let ws=null,user=null,room=null,rooms=[],screen='',pendingName='',wantSkin=false,sess=store.get(),dead=false;
 let G=null; // 当前对局 {seat,players,ranked,deadline,over,result}
-const send=o=>{if(ws&&ws.readyState==1){ws.send(JSON.stringify(o));return true}return false};
+const send=o=>{if(new URLSearchParams(location.search).get('watch')&&!['watch','ping'].includes(o.t))return false;if(ws&&ws.readyState==1){ws.send(JSON.stringify(o));return true}return false};
 // 主页按钮的线条图标
 const ICON={fr:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 5a3.3 3.3 0 0 1 0 6.3M18 14.6c2.2.7 3.6 2.6 3.6 5.4"/>',
   rec:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h7M9 15h7"/>',skin:'<path d="M4 5c5-2 11-2 16 0v6c0 5-3.5 8-8 10-4.500-2-8-5-8-10z"/><path d="M8.5 10h2M13.500 10h2M9 15c2 1.400 4 1.400 6 0"/>',
@@ -40,7 +40,7 @@ async function connect(){
   if(!base){show('nosrv','<h1>幽焰烧瓶</h1><p class="sub">联机版需要通过服务器打开。<br>启动服务器后访问它的网址，或在 js/config.js 里填服务器地址。</p>');return}
   show('conn','<h1>幽焰烧瓶</h1><p class="sub">正在连接服务器…</p>');
   ws=new WebSocket(base.replace(/^http/,'ws').replace(/\/$/,'')+'/ws');
-  ws.onopen=()=>{const watchRoom=new URLSearchParams(location.search).get('watch');if(watchRoom){user={name:'观战',uid:0,pts:0,skin:0,best:0};document.getElementById('ctl').style.display='none';send({t:'watch',no:watchRoom,token:sessionStorage.getItem('hxadmin')||prompt('管理员令牌')||''})}else if(sess)send({t:'token',name:sess.name,token:sess.token});else nameScreen()};
+  ws.onopen=()=>{const watchRoom=new URLSearchParams(location.search).get('watch');if(watchRoom){user={name:'观战',uid:0,pts:0,skin:0,best:0};document.getElementById('ctl').style.display='none';document.getElementById('hand').style.pointerEvents='none';const bk=document.createElement('button');bk.textContent='返回后台';bk.style.cssText='position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99;padding:8px 18px;border-radius:99px;background:#000a;color:#ffe9b0;border:1px solid #ffe9b066;cursor:pointer';bk.onclick=()=>location.href='/admin';document.body.append(bk);send({t:'watch',no:watchRoom,seat:+new URLSearchParams(location.search).get('seat')||0,token:new URLSearchParams(location.hash.slice(1)).get('t')||localStorage.getItem('hxadmin')||prompt('admin token')||''})}else if(sess)send({t:'token',name:sess.name,token:sess.token});else nameScreen()};
   ws.onmessage=e=>{const m=JSON.parse(e.data);ON[m.t]?.(m)};
   ws.onclose=()=>{if(dead)return;queue.length=0;room=null;show('conn','<h1>连接断开</h1><p class="sub">正在重新连接…对局中 60 秒内回来可以继续</p>');setTimeout(connect,2000)}}
 setInterval(()=>send({t:'ping'}),20000);
@@ -128,7 +128,7 @@ ${host?`<button class="btn go big" id="start" ${b&&r.ready?'':'disabled'}>${!b?'
 const queue=[];let pumping=false,pending=false;
 const nameOf=s=>G.players[s].name;
 const tag=i=>{const p=G.players[i?1-G.seat:G.seat];return`${face(p,'mini')}${esc(p.name)} ${rankTag(p.pts)}`};
-const canAct=()=>!!G&&!G.over&&myTurn&&!pumping&&!pending;
+const canAct=()=>!!G&&!G.over&&myTurn&&!pumping&&!pending&&!new URLSearchParams(location.search).get('watch');
 function refresh(){busy=!canAct();if(!me)return;render();showFlask();
   $('me').classList.toggle('turn',myTurn&&!G?.over);$('foe').classList.toggle('turn',!myTurn&&!G?.over);$('go').textContent=G&&!myTurn?'对手回合':'投入反应';$('flask').classList.toggle('wait',busy)}
 function act(a){if(!canAct())return;if(send({t:'act',...a})){pending=true;sel=[];marks=null;refresh()}}

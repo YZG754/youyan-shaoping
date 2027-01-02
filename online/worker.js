@@ -2339,6 +2339,7 @@ var GameServer = class {
         return;
       }
       ws.serializeAttachment(c);
+      if (c.watch) return;
       if (!c.key) return this.send(ws, { t: "relogin" });
       if (Object.hasOwn(HANDLERS, m.t)) HANDLERS[m.t](this, ws, c, m, this.users.get(c.key));
     } catch (e) {
@@ -3403,6 +3404,7 @@ var worker_default = {
       }
       text = text.replace("show('end',`<h1>${win?'\u80DC\u5229':'\u843D\u8D25'}</h1>", "show('end',`<h1>${win?'\u80DC\u5229':'\u843D\u8D25'}</h1><p class=\"sub\">${esc(user.name)} vs ${esc(G.players[1-G.seat].name)} \u00B7 UID ${G.players[1-G.seat].uid}</p>");
       text = text.replace("const canAct=()=>!!G&&!G.over&&myTurn&&!pumping&&!pending;", "const canAct=()=>!!G&&!G.over&&myTurn&&!pumping&&!pending&&!new URLSearchParams(location.search).get('watch');");
+      text = text.replace("const send=o=>{if(ws&&ws.readyState==1)", "const send=o=>{if(new URLSearchParams(location.search).get('watch')&&!['watch','ping'].includes(o.t))return false;if(ws&&ws.readyState==1)");
       text = text.replace("ws.onopen=()=>{if(sess)", "ws.onopen=()=>{const watchRoom=new URLSearchParams(location.search).get('watch');if(watchRoom){user={name:'watch',uid:0,pts:0,skin:0,best:0};document.getElementById('ctl').style.display='none';document.getElementById('hand').style.pointerEvents='none';const bk=document.createElement('button');bk.textContent='返回后台';bk.style.cssText='position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99;padding:8px 18px;border-radius:99px;background:#000a;color:#ffe9b0;border:1px solid #ffe9b066;cursor:pointer';bk.onclick=()=>location.href='/admin';document.body.append(bk);send({t:'watch',no:watchRoom,seat:+new URLSearchParams(location.search).get('seat')||0,token:new URLSearchParams(location.hash.slice(1)).get('t')||localStorage.getItem('hxadmin')||prompt('admin token')||''})}else if(sess)");
       return new Response(text, { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
     }
