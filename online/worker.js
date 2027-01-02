@@ -3312,7 +3312,7 @@ function render(){if(!data)return;var d=data;
  document.getElementById('rooms').innerHTML=d.rooms.length?'<table><tr><th>\u623F\u53F7</th><th>\u623F\u540D</th><th>\u623F\u4E3B</th><th>\u73A9\u5BB6</th><th>\u72B6\u6001</th><th>\u64CD\u4F5C</th></tr>'
   +d.rooms.map(function(r){return '<tr><td>'+esc(r.no)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.host)+'</td><td>'+esc(r.players.join('\u3001'))
    +'\uFF08'+r.count+'/2\uFF09</td><td>'+(r.playing?'\u5BF9\u5C40\u4E2D':r.ready?'\u5DF2\u51C6\u5907':'\u7B49\u5F85')+(r.ranked?' \xB7 \u6392\u4F4D':'')+(r.public?'':' \xB7 \u79C1\u5BC6')
-   +'</td><td>'+'<button data-watch="'+esc(r.no)+'">\u89C2\u6218</button>'+btn('closeRoom',r.no,'\u5173\u95ED\u623F\u95F4',1)+'</td></tr>'}).join('')+'</table>':'<p class="muted">\u65E0\u623F\u95F4</p>';
+   +'</td><td>'+'<button data-watch="'+esc(r.no)+'" data-seat="0">\u89C2\u6218\u623f\u4e3b</button> <button data-watch="'+esc(r.no)+'" data-seat="1">\u89C2\u6218\u5bf9\u624b</button>'+btn('closeRoom',r.no,'\u5173\u95ED\u623F\u95F4',1)+'</td></tr>'}).join('')+'</table>':'<p class="muted">\u65E0\u623F\u95F4</p>';
  var q=document.getElementById('q').value.trim().toLowerCase();
  document.getElementById('accounts').innerHTML=acctTable(d.accounts.filter(function(a){
   return !q||a.name.toLowerCase().indexOf(q)>=0||String(a.uid).indexOf(q)>=0}));
