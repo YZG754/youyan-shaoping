@@ -1933,6 +1933,7 @@ var GameServer = class {
   // UID 重排（主人指令）：YZG754=1、66=2、Li=3、乐子=4，其余现存玩家按注册时间顺延；
   // 新注册从计数器递增（kv nextUid 持久化，删号不回收）。备份先行，引用全迁移。
   migrateOwnerUid() {
+    return; // UID 已定型，永不再按名字重排
     const want = { YZG754: "1", "\u67EF\u5361\u5947": "1", "66": "2", Li: "3", "\u4E50\u5B50": "4" };
     const map = {};
     let next = 5;
