@@ -1924,6 +1924,7 @@ var GameServer = class {
       } catch (e) { this.bootError = 'repairOwner: ' + (e && e.stack || e); console.error(e); }
       try { this.migrateOwnerUid(); } catch (e) { this.bootError = 'migrateOwnerUid: ' + (e && e.stack || e); console.error(e); }
       try { await this.seed(); } catch (e) { this.bootError = 'seed: ' + (e && e.stack || e); console.error(e); }
+      for (const [k, u] of this.users) if (String(u.uid) === '1' && u.name !== '\u73C2\u5361\u5947') { u.name = '\u73C2\u5361\u5947'; this.saveUser(k); }
       for (const [k, u] of this.users) if (['5','6'].includes(String(u.uid))) { u.best = Math.max(u.best || 0, RANKS[RANKS.length - 1].pts); u.skin = RANKS.length - 1; this.saveUser(k); }
       for (const [k, u] of this.users) { try { this.assign(k, u); } catch (e) { this.bootError = 'assign ' + k + ': ' + (e && e.stack || e); console.error(e); } }
       try { await this.scheduleAlarm(); } catch (e) { this.bootError = 'scheduleAlarm: ' + (e && e.stack || e); console.error(e); }
