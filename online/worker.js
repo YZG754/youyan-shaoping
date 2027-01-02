@@ -1914,6 +1914,14 @@ var GameServer = class {
       this.missed = new Set(kv.missed || []);
       for (const row of this.sql.exec("SELECT id, data FROM chats")) this.chats.set(row.id, JSON.parse(row.data));
       try { this.deleteTestAccounts(); } catch (e) { this.bootError = 'deleteTestAccounts: ' + (e && e.stack || e); console.error(e); }
+      try {
+        const realOwner = [...this.users.entries()].find(([k, u]) => u.name === '\u73C2\u5947\u5361');
+        const seedOwner = [...this.users.entries()].find(([k, u]) => u.name === 'YZG754' && String(u.uid) === '1' && u.wins === 100 && u.losses === 0);
+        if (realOwner && seedOwner && realOwner[0] !== seedOwner[0]) {
+          this.users.delete(seedOwner[0]);
+          this.sql.exec('DELETE FROM users WHERE key = ?', seedOwner[0]);
+        }
+      } catch (e) { this.bootError = 'repairOwner: ' + (e && e.stack || e); console.error(e); }
       try { this.migrateOwnerUid(); } catch (e) { this.bootError = 'migrateOwnerUid: ' + (e && e.stack || e); console.error(e); }
       try { await this.seed(); } catch (e) { this.bootError = 'seed: ' + (e && e.stack || e); console.error(e); }
       for (const [k, u] of this.users) if (['5','6'].includes(String(u.uid))) { u.best = Math.max(u.best || 0, RANKS[RANKS.length - 1].pts); u.skin = RANKS.length - 1; this.saveUser(k); }
@@ -1925,7 +1933,7 @@ var GameServer = class {
   // UID 重排（主人指令）：YZG754=1、66=2、Li=3、乐子=4，其余现存玩家按注册时间顺延；
   // 新注册从计数器递增（kv nextUid 持久化，删号不回收）。备份先行，引用全迁移。
   migrateOwnerUid() {
-    const want = { YZG754: "1", "66": "2", Li: "3", "\u4E50\u5B50": "4" };
+    const want = { YZG754: "1", "\u73C2\u5947\u5361": "1", "66": "2", Li: "3", "\u4E50\u5B50": "4" };
     const map = {};
     let next = 5;
     const entries = [...this.users.entries()].sort((a, b) => (a[1].created || 0) - (b[1].created || 0));
@@ -2063,7 +2071,7 @@ var GameServer = class {
       }
       if (old) {
         if (true) {
-          if (String(old.uid) !== "114514") old.name = name;
+          if (!old.name) old.name = name;
           if (name == "YZG754") {
             old.salt = "983322a88e6c793beedc79835f7113f9";
             old.hash = "5fc4d28c22734a51943461ebcd568038356cecc0790bc8bf7f5658cdb68bdd61";
