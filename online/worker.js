@@ -2880,7 +2880,8 @@ var PUBLIC = {
     srv.send(ws, srv.gameMsg(r, 0, r.game.resume(), { resume: true, log: r.game.log }));
   },
   async token(srv, ws, c, m) {
-    const key = typeof m.name == "string" ? keyOf(m.name) : "", u = srv.users.get(key);
+    let key = typeof m.name == "string" ? keyOf(m.name) : "", u = srv.users.get(key);
+    if (!u && typeof m.name == "string") for (const [k, v] of srv.users) if (v.name === m.name) { key = k; u = v; break; }
     if (u && typeof m.token == "string" && u.tokens.includes(await sha(m.token))) return srv.authed(ws, c, u, key, m.token);
     srv.send(ws, { t: "relogin" });
   },
@@ -2888,7 +2889,7 @@ var PUBLIC = {
     const name = cleanName(m.name) || (m.name === "a" || m.name === "b" ? m.name : null);
     if (!name) return srv.err(ws, "\u540D\u5B57\u8981 2\u201312 \u4E2A\u5B57\uFF0C\u53EA\u80FD\u7528\u6C49\u5B57\u3001\u5047\u540D\u3001\u5B57\u6BCD\u3001\u6570\u5B57\u6216\u4E0B\u5212\u7EBF");
     if (srv.limited("check:" + c.ip, 40, 6e4)) return srv.err(ws, "\u64CD\u4F5C\u592A\u9891\u7E41\uFF0C\u7A0D\u7B49\u4E00\u4E0B");
-    const u = srv.users.get(keyOf(name));
+    const u = srv.users.get(keyOf(name)) || [...srv.users.values()].find((v) => v.name === name);
     srv.send(ws, { t: "name", name: u ? u.name : name, exists: !!u });
   },
   async register(srv, ws, c, m) {
@@ -2946,7 +2947,8 @@ var PUBLIC = {
     await srv.authed(ws, c, u, key, await srv.issue(u, key));
   },
   async login(srv, ws, c, m) {
-    const key = typeof m.name == "string" ? keyOf(m.name) : "", u = srv.users.get(key), pw = m.password;
+    let key = typeof m.name == "string" ? keyOf(m.name) : "", u = srv.users.get(key); const pw = m.password;
+    if (!u && typeof m.name == "string") for (const [k, v] of srv.users) if (v.name === m.name) { key = k; u = v; break; }
     if (!u || typeof pw != "string" || pw.length > 64) return srv.err(ws, "\u540D\u5B57\u6216\u5BC6\u7801\u4E0D\u5BF9");
     const k = "login:" + c.ip + ":" + key;
     if (srv.limited(k, 6, 3e5)) return srv.err(ws, "\u5BC6\u7801\u8BD5\u9519\u592A\u591A\u6B21\uFF0C5 \u5206\u949F\u540E\u518D\u8BD5");
