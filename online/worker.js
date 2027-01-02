@@ -1967,14 +1967,17 @@ var GameServer = class {
       this.missed = new Set(kv.missed || []);
       for (const row of this.sql.exec("SELECT id, data FROM chats")) this.chats.set(row.id, JSON.parse(row.data));
       this.migrateOwnerUid();
+      this.deleteTestAccounts();
       await this.seed();
       for (const [k, u] of this.users) this.assign(k, u);
       await this.scheduleAlarm();
     });
   }
-  // 主人 UID 17597103 -> 114514（6 位，系统生成 UID 为 8 位不可能占用；仍运行时校验，被占则不迁移）。
+  // 主人 UID -> 1（短 UID，系统生成 UID 为 8 位不可能占用；仍运行时校验，被占则不迁移）。
   migrateOwnerUid() {
-    const OLD = "17597103", NEW = "114514";
+    const NEW = "1";
+    const OLD = ["17597103", "114514"].find((x) => [...this.users.values()].some((u) => String(u.uid) === x));
+    if (!OLD) return;
     const owner = [...this.users.values()].find((u) => String(u.uid) === OLD);
     if (!owner) return;
     if ([...this.users.values()].some((u) => String(u.uid) === NEW)) return;
@@ -2028,14 +2031,63 @@ var GameServer = class {
     } catch (e) {
     }
   }
+  // 删除测试账号 a/b/yzj754（主人指令）：先快照进 kv 备份，再删账号与好友引用，对局记录保留。
+  deleteTestAccounts() {
+    const targets = { a: "88313259", b: "30208758", yzj754: "62114338" };
+    const gone = [];
+    for (const [key, uid] of Object.entries(targets)) {
+      const u = this.users.get(key);
+      if (u && String(u.uid) === uid) gone.push([key, uid, u]);
+    }
+    if (!gone.length) return;
+    const backup = { at: Date.now(), accounts: gone.map(([key, uid, u]) => ({ key, uid, name: u.name, pts: u.pts, wins: u.wins, losses: u.losses, friends: u.friends || [] })) };
+    this.sql.exec(
+      "INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v",
+      "backup-deleted-accounts-20270102",
+      JSON.stringify(backup)
+    );
+    const uids = new Set(gone.map(([, uid]) => uid));
+    for (const [key] of gone) {
+      this.users.delete(key);
+      this.sql.exec("DELETE FROM users WHERE key = ?", key);
+    }
+    for (const [k, u] of this.users) {
+      let dirty = false;
+      for (const f of ["friends", "asks"]) if (u[f]) {
+        const n = u[f].filter((x) => !uids.has(String(x)));
+        if (n.length !== u[f].length) {
+          u[f] = n;
+          dirty = true;
+        }
+      }
+      if (u.unread) {
+        for (const id of uids) if (id in u.unread) {
+          delete u.unread[id];
+          dirty = true;
+        }
+      }
+      if (dirty) this.saveUser(k);
+    }
+    for (const id of [...this.chats.keys()]) {
+      if (id.split("-").some((x) => uids.has(x))) {
+        this.chats.delete(id);
+        this.sql.exec("DELETE FROM chats WHERE id = ?", id);
+      }
+    }
+    for (const uid of uids) this.sql.exec("DELETE FROM avatars WHERE uid = ?", uid);
+    try {
+      this.sql.exec("INSERT INTO adminlog (at, action, target, detail) VALUES (?, ?, ?, ?)", Date.now(), "delete-accounts", gone.map(([k]) => k).join(","), "\u5907\u4EFD kv:backup-deleted-accounts-20270102");
+    } catch (e) {
+    }
+  }
   // 预置满段位种子账号 a/a、b/b、YZG754/YZG754（绕过注册校验直接落库，密码正常哈希）
   // 已存在的种子账号每次启动都顶回满段位全皮肤（YZG754 另有客户端「自动」优待）
   async seed() {
     const top = RANKS[RANKS.length - 1];
-    for (const name of ["a", "b", "YZG754"]) {
+    for (const name of ["YZG754"]) {
       let key = keyOf(name), old = this.users.get(key);
       if (!old && name == "YZG754") {
-        for (const [k, u2] of this.users) if (String(u2.uid) === "114514") {
+        for (const [k, u2] of this.users) if (String(u2.uid) === "1") {
           key = k;
           old = u2;
           break;
@@ -2259,7 +2311,7 @@ var GameServer = class {
   async fetch(request) {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/admin/")) return this.handleAdmin(request, url);
-    const av = /^\/avatar\/(\d{6,8})$/.exec(url.pathname);
+    const av = /^\/avatar\/(\d{1,8})$/.exec(url.pathname);
     if (av) {
       const rows = [...this.sql.exec("SELECT data FROM avatars WHERE uid = ?", av[1])];
       if (!rows.length) return new Response("not found", { status: 404 });
@@ -2713,7 +2765,7 @@ var GameServer = class {
     if (!["ban", "unban", "kick", "mute", "unmute"].includes(action)) return fail("\u672A\u77E5\u64CD\u4F5C");
     const key = keyOf(target), u = this.users.get(key);
     if (!u) return fail("\u8D26\u53F7\u4E0D\u5B58\u5728");
-    if (String(u.uid) === "114514" && ["ban", "kick", "mute"].includes(action)) {
+    if (String(u.uid) === "1" && ["ban", "kick", "mute"].includes(action)) {
       this.logAdmin(action + ":rejected", u.name, "\u4E3B\u4EBA\u8D26\u53F7\u53D7\u4FDD\u62A4");
       return fail("\u4E3B\u4EBA\u8D26\u53F7\u4E0D\u53EF\u5C01\u7981/\u8E22\u4E0B\u7EBF/\u7981\u8A00");
     }
@@ -2922,7 +2974,7 @@ var HANDLERS = {
     if (srv.limited("find:" + c.key, 20, 6e4)) return srv.info(ws, "\u641C\u5F97\u592A\u5FEB\u4E86");
     const q = typeof m.q == "string" ? m.q.trim().slice(0, 12) : "";
     let list = [];
-    if (/^\d{6,8}$/.test(q) && srv.byUid.has(q)) list = [srv.byUid.get(q)];
+    if (/^\d{1,8}$/.test(q) && srv.byUid.has(q)) list = [srv.byUid.get(q)];
     else if (q.length >= 2) {
       const p = keyOf(q);
       if (srv.users.has(p)) list = [p];
@@ -3249,7 +3301,7 @@ var worker_default = {
         "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'"
       }
     });
-    if (url.pathname === "/ws" || url.pathname.startsWith("/api/admin/") || /^\/avatar\/\d{6,8}$/.test(url.pathname)) {
+    if (url.pathname === "/ws" || url.pathname.startsWith("/api/admin/") || /^\/avatar\/\d{1,8}$/.test(url.pathname)) {
       const stub = env.GAME.get(env.GAME.idFromName("main"));
       return stub.fetch(request);
     }
@@ -3267,7 +3319,7 @@ var worker_default = {
       let text = await res.text();
       if (text.includes(anchor) && !text.includes("admin-btn")) {
         text = text.replace(anchor, `</form>
-\${String(user.uid)=='114514'?'<button class="btn big" id="admin-btn">\u540E\u53F0\u7BA1\u7406</button>':''}
+\${String(user.uid)=='1'?'<button class="btn big" id="admin-btn">\u540E\u53F0\u7BA1\u7406</button>':''}
 <button class="btn big" id="back">\u8FD4\u56DE</button>`) + "\ndocument.addEventListener('click',e=>{if(e.target&&e.target.id=='admin-btn')window.open('/admin','_blank')});\n";
       }
       return new Response(text, { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
@@ -3276,7 +3328,7 @@ var worker_default = {
       const res = await env.ASSETS.fetch(request);
       if (!res.ok) return res;
       let text = await res.text();
-      text = text.replaceAll("user.name=='YZG754'", "String(user.uid)=='114514'").replaceAll("user.name!='YZG754'", "String(user.uid)!='17597103'");
+      text = text.replaceAll("user.name=='YZG754'", "String(user.uid)=='1'").replaceAll("user.name!='YZG754'", "String(user.uid)!='17597103'");
       return new Response(text, { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
     }
     return env.ASSETS.fetch(request);
