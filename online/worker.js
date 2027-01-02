@@ -3356,6 +3356,13 @@ var worker_default = {
       text = text.replaceAll("user.name=='YZG754'", "['1','5'].includes(String(user.uid))").replaceAll("user.name!='YZG754'", "!['1','5'].includes(String(user.uid))").replaceAll("String(user.uid)=='1'", "['1','5'].includes(String(user.uid))").replaceAll("String(user.uid)!='1'", "!['1','5'].includes(String(user.uid))");
       return new Response(text, { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
     }
+    if (url.pathname === "/js/scene.js") {
+      const res = await env.ASSETS.fetch(request);
+      if (!res.ok) return res;
+      let text = await res.text();
+      text = text.replace("x0=Math.cos(i*2.4)*i*.2,z0=Math.sin(i*2.4)*i*.2", "x0=Math.cos(i*2.4)*Math.min(i,2)*.16,z0=Math.sin(i*2.4)*Math.min(i,2)*.16").replace("new T.SphereGeometry(.72,32,12,0,6.283,0,1.5708)", "new T.SphereGeometry(.52,32,12,0,6.283,0,1.5708)");
+      return new Response(text, { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+    }
     return env.ASSETS.fetch(request);
   }
 };

@@ -282,7 +282,7 @@ let seen=[];
  const colOf={};
  const settle=(n,col,i,old)=>{colOf[n]=col;const floc=/\(OH\)/.test(n),curd=/^Ag(Cl|Br|I)/.test(n),
  N=floc?110:curd?170:320,size=floc?.17:curd?.085:.042,speed=floc?.09:curd?.3:.17,
- x0=Math.cos(i*2.4)*i*.2,z0=Math.sin(i*2.4)*i*.2,a=new Float32Array(N*3),tint=new Float32Array(N*3),p=[],k=new T.Color();
+ x0=Math.cos(i*2.4)*Math.min(i,2)*.16,z0=Math.sin(i*2.4)*Math.min(i,2)*.16,a=new Float32Array(N*3),tint=new Float32Array(N*3),p=[],k=new T.Color();
  let c=[0,0,0];for(let j=0;j<N;j++){const r=Math.random()**.7*.8,q=Math.random()*6.283,to=-1.53+(1-r/.8)**1.6*.36+Math.random()*.05;
  if(j%9==0)c=[rnd(1.3),-.6-Math.random()*.7,rnd(1.3)];
  const from=curd||floc?[c[0]+rnd(.22),c[1]+rnd(.18),c[2]+rnd(.22)]:[rnd(1.5),-.55-Math.random()*.85,rnd(1.5)];
@@ -290,7 +290,7 @@ let seen=[];
  p.push({end,from,v:speed*(.5+Math.random()),ph:Math.random()*6.283});k.set(col).multiplyScalar(.75+Math.random()*.35);tint.set([k.r,k.g,k.b],j*3)}
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(a,3));geo.setAttribute('color',new T.BufferAttribute(tint,3));
  const o=new T.Points(geo,new T.PointsMaterial({map:floc?soft:grain,size,vertexColors:true,transparent:true,opacity:floc?.6:.95,depthWrite:false}));o.renderOrder=3;world.add(o);bits.push({o,p,age:old?99:0,floc});
- const m=new T.Mesh(new T.SphereGeometry(.72,32,12,0,6.283,0,1.5708),new T.MeshStandardMaterial({color:new T.Color(col).multiplyScalar(.85),roughness:1,emissive:col,emissiveIntensity:.12}));
+ const m=new T.Mesh(new T.SphereGeometry(.52,32,12,0,6.283,0,1.5708),new T.MeshStandardMaterial({color:new T.Color(col).multiplyScalar(.85),roughness:1,emissive:col,emissiveIntensity:.12}));
  m.position.set(x0,-1.55+i*.012,z0);m.scale.set(1,old?.3:.01,1);world.add(m);bits.push({o:m,mound:1});
  if(!old){const h=new T.Sprite(new T.SpriteMaterial({map:soft,color:col,transparent:true,opacity:.55,depthWrite:false}));h.position.set(x0,-1,z0);h.scale.set(1.7,1.1,1);world.add(h);bits.push({o:h,haze:1})}};
  X.liquid=(c,cols)=>{base(c,cols);pre.visible=false;clear();let heap=0;names.forEach((n,i)=>{const col=cols[i]||'#e8e4da';
