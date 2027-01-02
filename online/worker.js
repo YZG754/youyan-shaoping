@@ -1892,7 +1892,7 @@ var GameServer = class {
     this.missed = /* @__PURE__ */ new Set();
     this.chats = /* @__PURE__ */ new Map();
     this.byUid = /* @__PURE__ */ new Map();
-    ctx.blockConcurrencyWhile(async () => {
+    ctx.blockConcurrencyWhile(async () => { try {
       this.sql.exec(`CREATE TABLE IF NOT EXISTS users (key TEXT PRIMARY KEY, data TEXT);
         CREATE TABLE IF NOT EXISTS rooms (no TEXT PRIMARY KEY, data TEXT);
         CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT);
@@ -1905,7 +1905,7 @@ var GameServer = class {
         const r = JSON.parse(row.data);
         r.requests = new Set(r.requests || []);
         r.invited = new Set(r.invited || []);
-        r.game = r.gameState ? engine.restore(r.gameState) : null;
+        try { r.game = r.gameState ? engine.restore(r.gameState) : null; } catch (e) { r.game = null; this.bootError = "restore room " + r.no + ": " + (e && e.stack || e); console.error(e); }
         this.rooms.set(r.no, r);
       }
       const kv = {};
@@ -1913,11 +1913,12 @@ var GameServer = class {
       this.pairWins = new Map(Object.entries(kv.pairWins || {}));
       this.missed = new Set(kv.missed || []);
       for (const row of this.sql.exec("SELECT id, data FROM chats")) this.chats.set(row.id, JSON.parse(row.data));
-      this.deleteTestAccounts();
-      this.migrateOwnerUid();
-      await this.seed();
-      for (const [k, u] of this.users) this.assign(k, u);
-      await this.scheduleAlarm();
+      try { this.deleteTestAccounts(); } catch (e) { this.bootError = 'deleteTestAccounts: ' + (e && e.stack || e); console.error(e); }
+      try { this.migrateOwnerUid(); } catch (e) { this.bootError = 'migrateOwnerUid: ' + (e && e.stack || e); console.error(e); }
+      try { await this.seed(); } catch (e) { this.bootError = 'seed: ' + (e && e.stack || e); console.error(e); }
+      for (const [k, u] of this.users) { try { this.assign(k, u); } catch (e) { this.bootError = 'assign ' + k + ': ' + (e && e.stack || e); console.error(e); } }
+      try { await this.scheduleAlarm(); } catch (e) { this.bootError = 'scheduleAlarm: ' + (e && e.stack || e); console.error(e); }
+      } catch (e) { this.bootError = 'boot: ' + (e && e.stack || e); console.error(e); }
     });
   }
   // UID 重排（主人指令）：YZG754=1、66=2、Li=3、乐子=4，其余现存玩家按注册时间顺延；
@@ -2686,6 +2687,7 @@ var GameServer = class {
     const adminLog = [...this.sql.exec("SELECT at, action, target, detail FROM adminlog ORDER BY id DESC LIMIT 50")];
     return {
       ok: true,
+      bootError: this.bootError || null,
       at: Date.now(),
       connections: socks.length,
       onlineCount: onlineKeys.length,
