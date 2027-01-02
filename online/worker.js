@@ -3389,7 +3389,7 @@ var worker_default = {
       const res = await env.ASSETS.fetch(request);
       if (!res.ok) return res;
       let text = await res.text();
-      text = text.replace('src="js/net.js"', 'src="js/net.js?v=merged1"').replace('src="js/auto.js"', 'src="js/auto.js?v=merged1"').replace('src="js/online/net.js"', 'src="js/online/net.js?v=watch3"').replace('src="js/online/auto.js"', 'src="js/online/auto.js?v=merged1"').replace('src="js/online/config.js"', 'src="js/online/config.js?v=merged1"');
+      text = text.replace('href="css/online.css"', 'href="css/online.css?v=lr2"').replace('src="js/net.js"', 'src="js/net.js?v=merged1"').replace('src="js/auto.js"', 'src="js/auto.js?v=merged1"').replace('src="js/online/net.js"', 'src="js/online/net.js?v=watch3"').replace('src="js/online/auto.js"', 'src="js/online/auto.js?v=merged1"').replace('src="js/online/config.js"', 'src="js/online/config.js?v=merged1"');
       return new Response(text, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
     }
     if (url.pathname === "/js/net.js" || url.pathname === "/js/online/net.js") {

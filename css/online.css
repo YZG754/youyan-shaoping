@@ -725,3 +725,6 @@ body.low #dark{background:radial-gradient(ellipse 108% 102% at 50% 50%,transpare
 #foe{position:absolute;top:8px;right:8px;left:auto;transform:none;width:27%;max-width:340px;z-index:5}
 #mid{top:150px}
 }
+
+/* 自己左敌人右定版 */
+@media(orientation:landscape) and (min-width:900px){#me{position:absolute;top:8px;left:8px;right:auto;bottom:auto;transform:none;width:27%;max-width:340px;z-index:5}#foe{position:absolute;top:8px;right:8px;left:auto;transform:none;width:27%;max-width:340px;z-index:5}#mid{top:150px}}
