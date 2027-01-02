@@ -3136,6 +3136,18 @@ var worker_default = {
       const stub = env.GAME.get(env.GAME.idFromName("main"));
       return stub.fetch(request);
     }
+    if (url.pathname === "/js/net.js") {
+      const res = await env.ASSETS.fetch(request);
+      if (!res.ok) return res;
+      const anchor = '</form>\n<button class="btn big" id="back">\u8FD4\u56DE</button>';
+      let text = await res.text();
+      if (text.includes(anchor) && !text.includes("admin-btn")) {
+        text = text.replace(anchor, `</form>
+\${user.name=='YZG754'?'<button class="btn big" id="admin-btn">\u540E\u53F0\u7BA1\u7406</button>':''}
+<button class="btn big" id="back">\u8FD4\u56DE</button>`) + "\ndocument.addEventListener('click',e=>{if(e.target&&e.target.id=='admin-btn')window.open('/admin','_blank')});\n";
+      }
+      return new Response(text, { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "public, max-age=0, must-revalidate", "X-Content-Type-Options": "nosniff" } });
+    }
     return env.ASSETS.fetch(request);
   }
 };
