@@ -1966,38 +1966,56 @@ var GameServer = class {
       this.pairWins = new Map(Object.entries(kv.pairWins || {}));
       this.missed = new Set(kv.missed || []);
       for (const row of this.sql.exec("SELECT id, data FROM chats")) this.chats.set(row.id, JSON.parse(row.data));
-      this.migrateOwnerUid();
       this.deleteTestAccounts();
+      this.migrateOwnerUid();
       await this.seed();
       for (const [k, u] of this.users) this.assign(k, u);
       await this.scheduleAlarm();
     });
   }
-  // 主人 UID -> 1（短 UID，系统生成 UID 为 8 位不可能占用；仍运行时校验，被占则不迁移）。
+  // UID 重排（主人指令）：YZG754=1、66=2、Li=3、乐子=4，其余现存玩家按注册时间顺延；
+  // 新注册从计数器递增（kv nextUid 持久化，删号不回收）。备份先行，引用全迁移。
   migrateOwnerUid() {
-    const NEW = "1";
-    const OLD = ["17597103", "114514"].find((x) => [...this.users.values()].some((u) => String(u.uid) === x));
-    if (!OLD) return;
-    const owner = [...this.users.values()].find((u) => String(u.uid) === OLD);
-    if (!owner) return;
-    if ([...this.users.values()].some((u) => String(u.uid) === NEW)) return;
+    const want = { YZG754: "1", "66": "2", Li: "3", "\u4E50\u5B50": "4" };
+    const map = {};
+    let next = 5;
+    const entries = [...this.users.entries()].sort((a, b) => (a[1].created || 0) - (b[1].created || 0));
+    for (const [k, u] of entries) {
+      const target = want[u.name] || String(next++);
+      if (String(u.uid) !== target) map[String(u.uid)] = target;
+      if (want[u.name]) next = Math.max(next, 5);
+    }
+    const kvNext = [...this.sql.exec("SELECT v FROM kv WHERE k = 'nextUid'")];
+    const curNext = kvNext.length ? JSON.parse(kvNext[0].v) : 0;
+    const finalNext = Math.max(next, curNext, 5);
+    if (!Object.keys(map).length) {
+      if (curNext !== finalNext) this.sql.exec("INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", "nextUid", JSON.stringify(finalNext));
+      return;
+    }
+    const targets = new Set(Object.values(map));
+    for (const u of this.users.values()) if (targets.has(String(u.uid)) && !(String(u.uid) in map)) return;
+    const backup = { at: Date.now(), map, accounts: entries.map(([k, u]) => ({ key: k, name: u.name, uid: u.uid, pts: u.pts, wins: u.wins, losses: u.losses })) };
+    this.sql.exec(
+      "INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v",
+      "backup-uid-reassign-20270102",
+      JSON.stringify(backup)
+    );
     const swap = /* @__PURE__ */ __name((v) => {
-      if (v === OLD) return NEW;
+      if (typeof v === "string" && v in map) return map[v];
       if (Array.isArray(v)) return v.map(swap);
       if (v && typeof v === "object") {
         const o = {};
-        for (const [k, val] of Object.entries(v)) o[k === OLD ? NEW : k] = swap(val);
+        for (const [k, val] of Object.entries(v)) o[k in map ? map[k] : k] = swap(val);
         return o;
       }
       return v;
     }, "swap");
     for (const [k, u] of this.users) {
-      const n = swap(u);
-      this.users.set(k, n);
+      this.users.set(k, swap(u));
       this.saveUser(k);
     }
     for (const [id, list] of [...this.chats]) {
-      const nid = id.split("-").map((x) => x === OLD ? NEW : x).join("-");
+      const nid = id.split("-").map((x) => map[x] || x).join("-");
       if (nid !== id) {
         this.sql.exec("DELETE FROM chats WHERE id = ?", id);
         this.chats.delete(id);
@@ -2005,10 +2023,8 @@ var GameServer = class {
       this.chats.set(nid, swap(list));
       this.saveChat(nid);
     }
-    for (const row of [...this.sql.exec("SELECT id, data FROM matches")]) {
-      const d = swap(JSON.parse(row.data));
-      this.sql.exec("UPDATE matches SET data = ? WHERE id = ?", JSON.stringify(d), row.id);
-    }
+    for (const row of [...this.sql.exec("SELECT id, data FROM matches")])
+      this.sql.exec("UPDATE matches SET data = ? WHERE id = ?", JSON.stringify(swap(JSON.parse(row.data))), row.id);
     for (const [no, r] of this.rooms) {
       const { game, ...rest } = r;
       const n = swap(rest);
@@ -2018,16 +2034,19 @@ var GameServer = class {
       this.rooms.set(no, n);
       this.saveRoom(n);
     }
-    this.pairWins = new Map([...this.pairWins].map(([k, v]) => [k.split(">").map((x) => x === OLD ? NEW : x).join(">"), v]));
-    this.missed = new Set([...this.missed].map((x) => x === OLD ? NEW : x));
+    this.pairWins = new Map([...this.pairWins].map(([k, v]) => [k.split(">").map((x) => map[x] || x).join(">"), v]));
+    this.missed = new Set([...this.missed].map((x) => map[x] || x));
     this.saveKv();
-    const av = [...this.sql.exec("SELECT data FROM avatars WHERE uid = ?", OLD)];
-    if (av.length) {
-      this.sql.exec("INSERT INTO avatars (uid, data) VALUES (?, ?) ON CONFLICT(uid) DO UPDATE SET data = excluded.data", NEW, av[0].data);
-      this.sql.exec("DELETE FROM avatars WHERE uid = ?", OLD);
+    for (const [oldUid, newUid] of Object.entries(map)) {
+      const av = [...this.sql.exec("SELECT data FROM avatars WHERE uid = ?", oldUid)];
+      if (av.length) {
+        this.sql.exec("INSERT INTO avatars (uid, data) VALUES (?, ?) ON CONFLICT(uid) DO UPDATE SET data = excluded.data", newUid, av[0].data);
+        this.sql.exec("DELETE FROM avatars WHERE uid = ?", oldUid);
+      }
     }
+    this.sql.exec("INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", "nextUid", JSON.stringify(finalNext));
     try {
-      this.sql.exec("INSERT INTO adminlog (at, action, target, detail) VALUES (?, ?, ?, ?)", Date.now(), "uid-migrate", NEW, "\u4E3B\u4EBA UID " + OLD + " -> " + NEW);
+      this.sql.exec("INSERT INTO adminlog (at, action, target, detail) VALUES (?, ?, ?, ?)", Date.now(), "uid-reassign", JSON.stringify(map), "\u5907\u4EFD kv:backup-uid-reassign-20270102 nextUid=" + finalNext);
     } catch (e) {
     }
   }
@@ -2160,9 +2179,11 @@ var GameServer = class {
   assign(key, u) {
     let dirty = false;
     if (!u.uid) {
-      do
-        u.uid = String(1e7 + crypto.getRandomValues(new Uint32Array(1))[0] % 9e7);
-      while (this.byUid.has(u.uid));
+      const row = [...this.sql.exec("SELECT v FROM kv WHERE k = 'nextUid'")];
+      let n = Math.max(row.length ? JSON.parse(row[0].v) : 5, 5);
+      while (this.byUid.has(String(n))) n++;
+      u.uid = String(n);
+      this.sql.exec("INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", "nextUid", JSON.stringify(n + 1));
       dirty = true;
     }
     this.byUid.set(u.uid, key);
