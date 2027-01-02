@@ -11,7 +11,7 @@ const ICON={fr:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-
   'set-btn':'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'};
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 const serverBase=()=>(window.SERVER||location.origin).replace(/\/$/,'');
-function face(p,cls=''){if(p.av==-1)return`<img class="av ${cls}" src="${serverBase()}/avatar/${+p.uid}?v=${+p.pic}" alt="">`;
+function face(p,cls=''){if(p.toyAvatar&&p.av==0)return`<img class="av ${cls}" src="${esc(p.toyAvatar)}" alt="">`;if(p.av==-1)return`<img class="av ${cls}" src="${serverBase()}/avatar/${+p.uid}?v=${+p.pic}" alt="">`;
   return portrait(p.av>0?p.av-1:+p.skin||0,cls)}
 const portrait=(i,cls='')=>`<img class="av ${cls}" src="${serverBase()}/assets/avatars/skin${i}.jpg" alt="">`;
 // 时间一律按玩家设备的系统时间和时区显示
@@ -191,7 +191,7 @@ function showLog(){panelOv(`<h1 class="small">战报</h1><div class="turns">${tu
 const REASON={ko:'',surrender:'认输',leave:'离开房间',disconnect:'掉线超时'};
 const statsTable=(st,i)=>`<table class="stats"><tr><th></th><th>你</th><th>对手</th></tr>${[['剩余生命','hp'],['造成伤害','dmg'],['治疗','heal'],['护盾','shield'],['引发反应','rx'],['最高连锁','maxChain'],['最强一击','bestDmg']].map(([n,k])=>`<tr><th>${n}</th><td>${st[i][k]}</td><td>${st[1-i][k]}</td></tr>`).join('')}</table>`;
 function endScreen(){const r=G.result,win=r.win,st=G.over.stats,i=G.seat;closeMenu();$('settings').style.display='none';
-  show('end',`<h1>${win?'胜利':'落败'}</h1>${REASON[r.reason]?`<p class="sub">${win?'对方':'你'}${REASON[r.reason]}</p>`:''}
+  show('end',`<h1>${win?'胜利':'落败'}</h1><p class="sub">${esc(user.name)} vs ${esc(G.players[1-G.seat].name)} · UID ${G.players[1-G.seat].uid}</p>${REASON[r.reason]?`<p class="sub">${win?'对方':'你'}${REASON[r.reason]}</p>`:''}
 <div class="card-me"><b>${esc(user.name)}</b> ${rankTag(user.pts)}<span>${r.ranked?(r.delta>=0?'+':'')+r.delta+' 分 → ':''}${user.pts} 分</span>${progress(user)}${r.note?`<small>${r.note}</small>`:''}</div>
 ${r.unlocked.length?`<p class="unlock">✦ 解锁皮肤：${r.unlocked.join('、')}</p>`:''}
 ${statsTable(st,i)}
@@ -307,10 +307,10 @@ function friendScreen(){talking=null;send({t:'lobby',on:false});send({t:'friends
   show('friends',`<div class="lb-head"><div class="lb-top"><button class="btn" id="back" aria-label="返回">←</button><h2>${room?'邀请好友':'好友'}</h2><button class="btn" id="uid">我的 UID ${user.uid}</button></div>
 <form id="f" class="fr-search"><input id="in" maxlength="12" placeholder="输入 UID 或名字找人" autocomplete="off"><button class="btn go">搜索</button></form></div><div id="found"></div><div id="asks"></div><div id="flist"></div>`,'wide');
   click('back',()=>{found=null;room?roomScreen():home()});click('uid',()=>navigator.clipboard?.writeText(user.uid).then(()=>toast('UID 已复制'),()=>toast(user.uid)));
-  submit('f',()=>{const q=$('in').value.trim();if(q.length<2)return toast('至少输入 2 个字');send({t:'find',q})});drawFriends()}
+  submit('f',()=>{const q=$('in').value.trim();if(!q||(q.length<2&&!/^\d$/.test(q)))return toast('名字至少 2 个字，UID 输完整数字');send({t:'find',q})});drawFriends()}
 const person=(p,sub,btns)=>`<div class="fr ${p.on?'':'off'}"><span class="fr-av">${face(p)}<i class="dot"></i></span><div class="lb-info"><div class="lb-name"><b>${esc(p.name)}</b>${rankTag(p.pts)}</div><div class="lb-meta">${sub}</div></div>${btns}</div>`;
 function drawFriends(){if(screen!='friends')return;
-  $('found').innerHTML=found?`<h3>搜索结果</h3>`+(found.list.map(p=>person(p,'UID '+p.uid,p.friend||friends.some(f=>f.uid==p.uid)?'<span class="lb-meta">已是好友</span>':`<button class="btn go" data-add="${p.uid}">添加</button>`)).join('')||'<p class="none">没有找到。名字从开头匹配，UID 要完整 8 位。</p>'):'';
+  $('found').innerHTML=found?`<h3>搜索结果</h3>`+(found.list.map(p=>person(p,'UID '+p.uid,p.friend||friends.some(f=>f.uid==p.uid)?'<span class="lb-meta">已是好友</span>':`<button class="btn go" data-add="${p.uid}">添加</button>`)).join('')||'<p class="none">没有找到。名字从开头匹配，UID 输完整数字。</p>'):'';
   $('asks').innerHTML=asks.length?`<h3>好友申请</h3>`+asks.map(p=>person(p,'UID '+p.uid,`<button class="btn go" data-yes="${p.uid}">同意</button><button class="btn" data-no="${p.uid}">忽略</button>`)).join(''):'';
   const order={idle:0,room:1,playing:2,off:3};
   $('flist').innerHTML=`<h3>我的好友 ${friends.length}</h3>`+([...friends].sort((a,b)=>b.unread-a.unread||order[a.state]-order[b.state]).map(f=>person(f,(f.state=='off'?ago(f.seen):STATE[f.state])+' · UID '+f.uid,
