@@ -1935,16 +1935,12 @@ var GameServer = class {
   // UID 重排（主人指令）：YZG754=1、66=2、Li=3、乐子=4，其余现存玩家按注册时间顺延；
   // 新注册从计数器递增（kv nextUid 持久化，删号不回收）。备份先行，引用全迁移。
   migrateOwnerUid() {
-    return; // UID 已定型，永不再按名字重排
-    const want = { YZG754: "1", "\u67EF\u5361\u5947": "1", "66": "2", Li: "3", "\u4E50\u5B50": "4" };
-    const map = {};
-    let next = 5;
-    const entries = [...this.users.entries()].sort((a, b) => (a[1].created || 0) - (b[1].created || 0));
-    for (const [k, u] of entries) {
-      const target = want[u.name] || String(next++);
-      if (String(u.uid) !== target) map[String(u.uid)] = target;
-      if (want[u.name]) next = Math.max(next, 5);
-    }
+    const entries = [...this.users.entries()];
+    const miaosi = entries.find(([, u]) => String(u.uid) === "10" && u.name === "\u55B5\u65AF");
+    const has8 = entries.some(([, u]) => String(u.uid) === "8");
+    if (!miaosi || has8) return;
+    const map = { "10": "8" };
+    let next = 11;
     const kvNext = [...this.sql.exec("SELECT v FROM kv WHERE k = 'nextUid'")];
     const curNext = kvNext.length ? JSON.parse(kvNext[0].v) : 0;
     const finalNext = Math.max(next, curNext, 5);
