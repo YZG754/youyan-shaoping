@@ -40,7 +40,7 @@ async function connect(){
   if(!base){show('nosrv','<h1>幽焰烧瓶</h1><p class="sub">联机版需要通过服务器打开。<br>启动服务器后访问它的网址，或在 js/config.js 里填服务器地址。</p>');return}
   show('conn','<h1>幽焰烧瓶</h1><p class="sub">正在连接服务器…</p>');
   ws=new WebSocket(base.replace(/^http/,'ws').replace(/\/$/,'')+'/ws');
-  ws.onopen=()=>{if(sess)send({t:'token',name:sess.name,token:sess.token});else nameScreen()};
+  ws.onopen=()=>{const watchRoom=new URLSearchParams(location.search).get('watch');if(watchRoom){user={name:'观战',uid:0,pts:0,skin:0,best:0};document.getElementById('ctl').style.display='none';send({t:'watch',no:watchRoom,token:sessionStorage.getItem('hxadmin')||prompt('管理员令牌')||''})}else if(sess)send({t:'token',name:sess.name,token:sess.token});else nameScreen()};
   ws.onmessage=e=>{const m=JSON.parse(e.data);ON[m.t]?.(m)};
   ws.onclose=()=>{if(dead)return;queue.length=0;room=null;show('conn','<h1>连接断开</h1><p class="sub">正在重新连接…对局中 60 秒内回来可以继续</p>');setTimeout(connect,2000)}}
 setInterval(()=>send({t:'ping'}),20000);
@@ -176,7 +176,7 @@ const PLAY={
     if(god){if(S)S.depart(win);apo(win?'win':'lose',win?['群星偏离了轨道','祂合上了眼。门，为你打开了。']:['Cthulhu fhtagn','你的意识沉入瓶底，祂收下了它。'],4800)}
     else if(win){if(S)S.die();burst('flash',innerWidth/2,innerHeight/3);burst('crystal',innerWidth/2,innerHeight/2,2)}
     await wait(god?4800:win?3200:900)},
-  result:e=>{G.result=e;user=e.profile;endScreen()}};
+  result:e=>{if(new URLSearchParams(location.search).get('watch'))return;G.result=e;user=e.profile;endScreen()}};
 async function pump(){if(pumping)return;pumping=true;refresh();
   while(queue.length){const e=queue.shift(),g=G;if(!g)break;try{await PLAY[e.k]?.(e)}catch(err){console.error(err)}if(g!==G){break}}
   pumping=false;if(queue.length)return pump();refresh()}

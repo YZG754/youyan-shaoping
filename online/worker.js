@@ -2537,6 +2537,7 @@ var GameServer = class {
     r.seats.forEach((k, s) => {
       if (r.players.includes(k)) this.sendKey(k, this.gameMsg(r, s, ev));
     });
+    for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a && a.watch === r.no) this.send(ws, this.gameMsg(r, 0, ev)); }
     if (g.over) this.settle(r);
     else this.saveRoom(r);
     this.scheduleAlarm();
@@ -2870,6 +2871,14 @@ var GameServer = class {
   }
 };
 var PUBLIC = {
+  async watch(srv, ws, c, m) {
+    if (!srv.env.ADMIN_TOKEN || typeof m.token != "string" || !await tokenEq(m.token, srv.env.ADMIN_TOKEN)) return srv.err(ws, "watch token bad");
+    const r = srv.rooms.get(String(m.no || ""));
+    if (!r || !r.game) return srv.err(ws, "room not playing");
+    c.watch = r.no;
+    ws.serializeAttachment(c);
+    srv.send(ws, srv.gameMsg(r, 0, r.game.resume(), { resume: true, log: r.game.log }));
+  },
   async token(srv, ws, c, m) {
     const key = typeof m.name == "string" ? keyOf(m.name) : "", u = srv.users.get(key);
     if (u && typeof m.token == "string" && u.tokens.includes(await sha(m.token))) return srv.authed(ws, c, u, key, m.token);
@@ -3351,7 +3360,7 @@ function renderWatch(j){var el=document.getElementById('watch');if(!j||!j.ok){el
  el.innerHTML=h;var st=document.getElementById('watch-stop');if(st)st.onclick=stopWatch}
 function pollWatch(){if(!watchNo)return;api('/api/admin/room?no='+encodeURIComponent(watchNo)).then(renderWatch).catch(function(e){renderWatch(null)})}
 function stopWatch(){watchNo=null;if(watchTimer)clearInterval(watchTimer);watchTimer=null;document.getElementById('watch').innerHTML=''}
-document.body.addEventListener('click',function(e){var b=e.target.closest('button[data-watch]');if(!b)return;watchNo=b.dataset.watch;pollWatch();if(watchTimer)clearInterval(watchTimer);watchTimer=setInterval(pollWatch,2000)});
+document.body.addEventListener('click',function(e){var b=e.target.closest('button[data-watch]');if(!b)return;window.open('/online.html?watch='+encodeURIComponent(b.dataset.watch),'_blank')});
 
 if(tok)load();
 <\/script></body></html>`;
