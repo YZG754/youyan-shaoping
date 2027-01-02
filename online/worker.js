@@ -1915,7 +1915,7 @@ var GameServer = class {
       for (const row of this.sql.exec("SELECT id, data FROM chats")) this.chats.set(row.id, JSON.parse(row.data));
       try { this.deleteTestAccounts(); } catch (e) { this.bootError = 'deleteTestAccounts: ' + (e && e.stack || e); console.error(e); }
       try {
-        const realOwner = [...this.users.entries()].find(([k, u]) => u.name === '\u73C2\u5947\u5361');
+        const realOwner = [...this.users.entries()].find(([k, u]) => u.name === '\u67EF\u5361\u5947');
         const seedOwner = [...this.users.entries()].find(([k, u]) => u.name === 'YZG754' && String(u.uid) === '1' && u.wins === 100 && u.losses === 0);
         if (realOwner && seedOwner && realOwner[0] !== seedOwner[0]) {
           this.users.delete(seedOwner[0]);
@@ -1933,8 +1933,7 @@ var GameServer = class {
   // UID 重排（主人指令）：YZG754=1、66=2、Li=3、乐子=4，其余现存玩家按注册时间顺延；
   // 新注册从计数器递增（kv nextUid 持久化，删号不回收）。备份先行，引用全迁移。
   migrateOwnerUid() {
-    return; // UID 已定型，永不再按名字重排，改名/删号都不动 UID
-    const want = { YZG754: "1", "\u73C2\u5947\u5361": "1", "66": "2", Li: "3", "\u4E50\u5B50": "4" };
+    const want = { YZG754: "1", "\u67EF\u5361\u5947": "1", "66": "2", Li: "3", "\u4E50\u5B50": "4" };
     const map = {};
     let next = 5;
     const entries = [...this.users.entries()].sort((a, b) => (a[1].created || 0) - (b[1].created || 0));
