@@ -354,8 +354,8 @@ animation:endIn .6s cubic-bezier(.22,1,.36,1)}
 @keyframes riskp{50%{box-shadow:0 0 14px #ff4a3a}}
 #pot.danger{border-color:#ff5a4a;color:#ffb0a0;box-shadow:0 0 18px #ff3a2a99}
 /* 选中的牌原地抬起，不挡住上方的反应与不稳定度预览 */
-#hand .card.sel{transform:rotate(var(--a)) translateY(-14px) scale(1.06)}
-#hand .card.sel:active{transform:rotate(var(--a)) translateY(-11px) scale(1.035)}
+#hand .card.sel{transform:rotate(var(--a)) translateY(-14px)}
+#hand .card.sel:active{transform:rotate(var(--a)) translateY(-11px)}
 .frow i.gear{cursor:pointer;border-color:#c9a0ff;color:#e6d4ff}
 
 #stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 68% at 50% 52%,transparent 55%,#000a)}
@@ -685,4 +685,37 @@ html,body{overflow:hidden}
 #ctl .go{flex:1.6 1 0!important;height:46px!important;font-size:15px!important}
 #hand{width:100%!important;margin-left:auto!important;margin-right:auto!important}
 #flask{position:relative;right:auto;top:auto;width:auto;align-items:center}
+}
+#hand .card .mask b{width:calc(var(--cw)*.3)!important;height:calc(var(--cw)*.3)!important;line-height:calc(var(--cw)*.28)!important;font-size:calc(var(--cw)*.2)!important}
+#hand .card .mask small{display:block!important;flex:0 0 auto;margin:auto 0!important;overflow:visible;line-height:1.25!important;word-break:break-all!important;text-wrap:wrap!important}
+
+/* 受伤红屏：只有红色渐变贴边，不要暗红黑边遮挡 */
+#blood{background:radial-gradient(ellipse 108% 102% at 50% 50%,transparent 56%,rgba(255,30,20,.28) 80%,rgba(220,0,0,.65) 100%)}
+body.low #dark{background:radial-gradient(ellipse 108% 102% at 50% 50%,transparent 58%,rgba(255,30,20,.14) 82%,rgba(200,0,0,.38) 100%)}
+/* 电脑横屏（宽屏）：瓶内信息靠左，不挡中间烧瓶 */
+@media(orientation:landscape) and (min-width:900px){
+#mid{position:absolute;left:max(10px,env(safe-area-inset-left));top:96px;align-items:flex-start;text-align:left;gap:5px;max-width:min(300px,24vw);z-index:3;pointer-events:none}
+#flask{align-items:flex-start;width:auto;pointer-events:auto}
+#flask .frow{justify-content:flex-start}
+#pot{font-size:12.5px;padding:3px 12px;background:#0b1c28b8}
+#msg{font-size:12.5px;max-width:100%;min-height:0}
+#quest{font-size:12px}
+#clock{position:fixed;right:12px;top:84px}
+}
+@media(orientation:landscape) and (min-width:900px){
+#app{justify-content:flex-end}
+#foe{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:min(820px,72vw);z-index:5}
+}
+
+/* 宽屏修复：#mid(z3) 里的 3D 画布全屏铺开，会盖住手牌(z2)和玩家血条，
+   手牌和血条层级必须在画布之上；桌面按钮栏恢复横排（108px 竖排是手机横屏的） */
+@media(orientation:landscape) and (min-width:900px){
+#hand{z-index:4}
+#me{z-index:4}
+}
+@media(orientation:landscape) and (min-width:900px) and (min-height:601px){
+#hand{width:100%!important;margin-left:auto!important;margin-right:auto!important}
+#ctl{position:relative;z-index:9;width:100%!important;max-width:1120px;align-self:center;margin:0 auto;flex-direction:row;justify-content:center;gap:8px}
+#ctl .btn{flex:1 1 0!important;width:auto!important;height:46px!important;font-size:15px!important;padding:0 6px!important}
+#ctl .go{flex:1.6 1 0!important}
 }
